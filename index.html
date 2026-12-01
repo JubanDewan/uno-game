@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect x=%2722%27 y=%2710%27 width=%2756%27 height=%2780%27 rx=%2710%27 fill=%27%23e5383b%27/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:#eef0f3;--fg:#15171a;--pn:#fff;--mut:#6b717b;--ln:#d5d9e0;--R:#e5383b;--Y:#f5b700;--G:#27a05b;--B:#2f6fdb;--P:#ec4899;--T:#06b6d4;--O:#f97316;--V:#8b5cf6}
+:root{color-scheme:light dark;--bg:#eef0f3;--fg:#15171a;--pn:#fff;--mut:#6b717b;--ln:#d5d9e0;--R:#e5383b;--Y:#f5b700;--G:#27a05b;--B:#2f6fdb}
 @media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#eceef2;--pn:#1f2227;--mut:#99a0ab;--ln:#323740}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -41,7 +41,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--B);outline-offs
 .c{width:58px;height:86px;border-radius:9px;border:3px solid #fff;display:grid;place-items:center;color:#fff;font:800 24px system-ui;box-shadow:0 1px 4px #0005;flex:none;user-select:none}
 .c i{font-style:normal;text-shadow:0 1px 2px #0006}
 .c.R{background:var(--R)}.c.Y{background:var(--Y);color:#222}.c.Y i{text-shadow:none}.c.G{background:var(--G)}.c.B{background:var(--B)}
-.c.P{background:var(--P)}.c.T{background:var(--T)}.c.O{background:var(--O)}.c.V{background:var(--V)}
 .c.W{background:conic-gradient(var(--R) 0 25%,var(--B) 0 50%,var(--G) 0 75%,var(--Y) 0)}
 .c.back{background:#202226;font-size:15px;color:#fff;cursor:default}
 .c.big{width:76px;height:112px;font-size:32px}
@@ -67,8 +66,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--B);outline-offs
 .c.back{background:#1b1c20;overflow:hidden;font-size:calc(var(--cw)*.42)}
 .c.back i{display:none}
 .c.back::before{content:'UNO';position:absolute;left:-10%;right:-10%;top:30%;bottom:30%;background:var(--R);border-radius:50%;transform:rotate(-24deg);display:grid;place-items:center;color:var(--Y);font:900 .5em/1 system-ui}
-.c.back.dk{background:#0c0d12;border-color:#14161a}
-.c.back.dk::before{background:var(--V);color:#fff;content:'FLIP'}
 .c.mini{width:calc(var(--cw)*.55);height:calc(var(--ch)*.55);font-size:calc(var(--cw)*.3);border-width:2px;border-radius:6px}
 #app.g{max-width:1100px;padding:8px}
 .gm{height:calc(100vh - 16px);height:calc(100dvh - 16px);display:flex;flex-direction:column;gap:4px}
@@ -133,21 +130,14 @@ button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 14px #00
 button:not(:disabled):active{transform:translateY(0) scale(.96);box-shadow:none}
 .c{border:4px solid #fff;border-radius:11px;font-weight:900}
 .c s{position:absolute;left:7%;right:7%;top:19%;bottom:19%;background:#fff;border-radius:50%;transform:rotate(-28deg)}
-.c i{position:relative;z-index:1;font-size:1.45em;line-height:1;text-shadow:none}
+.c i{position:relative;z-index:1;font-size:1.55em;line-height:1;text-shadow:none}
 .c.R i{color:var(--R)}.c.Y i{color:#e0a400}.c.G i{color:var(--G)}.c.B i{color:var(--B)}
-.c.P i{color:var(--P)}.c.T i{color:var(--T)}.c.O i{color:var(--O)}.c.V i{color:var(--V)}
-.c u{position:absolute;top:2px;left:4px;font:800 .48em/1 system-ui;text-decoration:none;color:#fff}
+.c u{position:absolute;top:2px;left:4px;font:800 .5em/1 system-ui;text-decoration:none;color:#fff}
 .c u.b{top:auto;left:auto;bottom:2px;right:4px;transform:rotate(180deg)}
 .c.Y u{color:#222}
 .c.W{background:#14161a}
 .c.W s{left:50%;right:auto;width:62%;top:50%;bottom:auto;aspect-ratio:1;transform:translate(-50%,-50%);background:conic-gradient(var(--R) 0 25%,var(--B) 0 50%,var(--G) 0 75%,var(--Y) 0)}
-.c.W.dk s{background:conic-gradient(var(--P) 0 25%,var(--T) 0 50%,var(--V) 0 75%,var(--O) 0)}
 .c.W i{color:#fff;font-size:1.05em;text-shadow:0 1px 3px #000c}
-/* Sisi Gelap UNO Flip: bingkai hitam & oval gelap */
-.c.dk{border-color:#14161a}
-.c.dk s{background:#181a20}
-.c.dk u{color:#fff;text-shadow:0 1px 2px #0008}
-.c.dk.W s{background:conic-gradient(var(--P) 0 25%,var(--T) 0 50%,var(--V) 0 75%,var(--O) 0)}
 .hero{display:flex;justify-content:center;padding:26px 0 40px;--cw:50px;--ch:74px}
 .hero .c{margin-left:-14px;transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 120%;transition:transform .2s}
 .hero .c:first-child{margin-left:0}
@@ -178,7 +168,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .von{box-shadow:0 0 0 2px var(--G)}
 .vm{background:var(--R);color:#fff}
 
-/* ===== UI kartun: flat, rounded, gamified ===== */
+/* ===== UI kartun: flat, rounded, gamified (v14) ===== */
 :root{--ol:#232a4a;--navh:76px}
 @media(prefers-color-scheme:dark){:root{--ol:#05070c}}
 html.ing{--navh:0px}
@@ -234,15 +224,8 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .th{border-radius:16px;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)}.th.sel{outline:4px solid var(--Y)}
 .msg{border:2px solid var(--ol);border-radius:18px}.msg.out{background:var(--B)}
 .rk li b{border:2px solid var(--ol)}
-/* lobi & pemilih mode */
+/* lobi */
 .codec{text-align:center}.code{font-size:50px;font-weight:700;letter-spacing:10px;line-height:1.1;padding-left:10px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.mbtn{flex-direction:column;gap:2px;padding:10px 8px;border-radius:16px;font-size:14px}
-.mbtn small{font-size:11px;font-weight:500;opacity:.8}
-.mbtn.on{background:var(--Y);color:#2b1d00}
-.mbtn.on.flip{background:linear-gradient(135deg,var(--V),var(--P));color:#fff}
-.mbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:12px;border:2px solid var(--ol);font-size:12px;font-weight:700;margin-top:8px;background:var(--bg)}
-.mbadge.flip{background:linear-gradient(135deg,var(--V),var(--P));color:#fff}
 .plg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 .pcd{display:flex;align-items:center;gap:8px;background:var(--pn);border:3px solid var(--ol);border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 var(--ol);min-width:0}
 .pcd .av{border:3px solid var(--ol)}.pnm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
@@ -252,8 +235,7 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .gm{gap:6px}.gm .bar{margin:0;align-items:center}
 .chipr{background:var(--Y);color:#2b1d00;border:3px solid var(--ol);border-radius:14px;padding:3px 12px;font-weight:700;box-shadow:0 3px 0 var(--ol);letter-spacing:2px}
 .tbl{position:relative;flex:1;min-height:0;--cw:46px;--ch:68px;--rs:min(36vw,170px)}
-.felt{position:absolute;inset:6% 1%;border-radius:50%;background:#2fb36d;border:4px solid var(--ol);box-shadow:0 6px 0 var(--ol),inset 0 0 0 10px #ffffff1f,inset 0 -14px 0 #0000001f;transition:background .45s ease}
-.tbl.dk .felt{background:#231934;box-shadow:0 6px 0 #05070c,inset 0 0 0 10px #ffffff12,inset 0 -14px 0 #00000040}
+.felt{position:absolute;inset:6% 1%;border-radius:50%;background:#2fb36d;border:4px solid var(--ol);box-shadow:0 6px 0 var(--ol),inset 0 0 0 10px #ffffff1f,inset 0 -14px 0 #0000001f}
 .trk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .trk .flow{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 15;vector-effect:non-scaling-stroke;animation:flow 1.1s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-18}}
@@ -285,8 +267,6 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .me.t .bub{background:var(--Y);color:#2b1d00}.me.t .bub small{color:#2b1d00aa}
 .mehead{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 4px}
 .hand{flex-wrap:nowrap}
-@keyframes flipcard{0%{transform:rotateY(0deg) scale(1)}50%{transform:rotateY(90deg) scale(1.15)}100%{transform:rotateY(0deg) scale(1)}}
-.flipping .hand .c,.flipping #dp,.flipping #disc{animation:flipcard .55s ease-in-out}
 @media(orientation:landscape) and (max-height:520px){
   .tbl{--cw:34px;--ch:51px}.sav{--av:36px;font-size:16px}.sx{width:64px}.sx .nm{display:none}.felt{inset:6% 6%}
   .me{position:static}.mehead{position:relative;z-index:3;flex-direction:row;padding:0}.hand{padding:30px 16px 6px;margin-top:-16px}
@@ -295,7 +275,7 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
   h1.logo{font-size:40px}.hero{display:none}
 }
 @media(max-width:380px){.stats{gap:6px}.chip b{font-size:15px}h1.logo{font-size:52px}}
-/* dialog konfirmasi & tombol salin/tempel */
+/* dialog konfirmasi (pengganti alert) & tombol salin/tempel */
 .dov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:24px;z-index:200;animation:dfade .15s ease-out}
 @keyframes dfade{from{opacity:0}}
 .dbox{position:relative;background:var(--pn);color:var(--fg);border:3px solid var(--ol);border-radius:26px;box-shadow:0 6px 0 var(--ol);max-width:340px;width:100%;padding:44px 20px 20px;text-align:center;animation:dpop .28s cubic-bezier(.2,.9,.3,1.4)}
@@ -326,7 +306,7 @@ button.chipr{gap:6px;cursor:pointer}button.chipr .mdi{font-size:14px}
 #app.dealing .hand .c,#app.dealing #disc{visibility:hidden}
 #app.dealing .sav .cnt{visibility:hidden}#app.dealrun .sav .cnt{visibility:visible}
 @keyframes cpop{from{transform:translateY(70px) scale(.3);opacity:0}}
-/* perbaikan tumpang tindih & pemotongan */
+/* perbaikan tumpang tindih & pemotongan (v19) */
 .sx{transform:translate(-50%,-50%) scale(var(--ss,1))}
 .hand{margin-top:0;padding:30px 16px 8px}
 .mehead{z-index:auto}
@@ -342,17 +322,23 @@ html.ing #toast{bottom:230px}
 @media(orientation:landscape) and (max-height:520px){.tbl{--mx:40px;--my:26px}.felt{inset:calc(var(--my) - 12px) 0}
   .pile small{display:none}
   .bar .ib{width:38px;height:38px}.bar .ib .mdi{font-size:20px}button.chipr{padding:2px 10px;font-size:14px}
+  /* tata letak landscape: balon status di kiri, kartu di kanan */
   .me{display:grid;grid-template-columns:minmax(140px,28%) 1fr;grid-template-areas:"b h" "b s";column-gap:8px;align-items:end}
   .mehead{grid-area:b;flex-direction:column;align-items:stretch;padding:0 0 4px}.hand{grid-area:h}.hs{grid-area:s;margin:2px 10px 0}.spec{grid-area:h}
 }
+/* transisi bulat: #app selalu setinggi layar agar lingkaran tidak terpotong kotak isi halaman */
+#shell{min-height:100vh;min-height:100dvh;width:100%}
+#app{min-height:100vh;min-height:100dvh}
+#zr{position:fixed;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:7px solid var(--Y);box-shadow:0 0 0 4px var(--ol),inset 0 0 0 4px var(--ol);z-index:60;display:none;pointer-events:none;transform:scale(0)}
 </style>
 </head>
 <body>
-<div id="app"><p class="mut" style="padding:20px">Memuat…</p></div>
+<div id="shell"><div id="app"><p class="mut" style="padding:20px">Memuat…</p></div></div>
 <div id="toast"></div>
 <div id="ntf" role="alert"></div>
 <div id="pnl"></div>
 <div id="dlg"></div>
+<div id="zr" aria-hidden="true"></div>
 <div id="zt" aria-hidden="true"><div class="zc"><div class="c back"></div><span>Memuat…</span></div></div>
 <div id="vc" style="position:fixed;left:-9999px;top:0"></div>
 <script>
@@ -365,164 +351,62 @@ const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
 const APP_VER='21';
-const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
+const VOICE_API='https://uno-game-voice.jubandewan.workers.dev'; // isi dengan URL Worker penerbit token LiveKit, mis. https://uno-voice.namamu.workers.dev (lihat voice-worker.js) // naikkan setiap rilis; dipakai untuk mendeteksi versi baru
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-let pid=null,authErr=null,ct,sdkMsg='Memuat Firebase…',sdkErr='';
+let pid=null,authErr=null,ct,sdkMsg='Memuat Firebase…',sdkErr=''; // pid = uid akun Google (sama di semua perangkat), diisi setelah login
 let room=null,S=null,unsub=null,pick=null,lastRect=null,tt,leaving=false;
-const COL={R:'Merah',Y:'Kuning',G:'Hijau',B:'Biru',P:'Pink',T:'Tosca',O:'Oranye',V:'Ungu'};
+const COL={R:'Merah',Y:'Kuning',G:'Hijau',B:'Biru'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)};
 
-/* ===== Aturan permainan (UNO Klasik & UNO Flip) ===== */
+/* ===== Aturan permainan ===== */
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const isFlip=s=>s&&s.mode==='flip';
-const sideCols=side=>side==='D'?['P','T','O','V']:['R','Y','G','B'];
-const face=(c,side='L')=>{if(!c)return'';const i=c.indexOf('|');if(i<0)return c;return side==='D'?c.slice(i+1):c.slice(0,i)};
-
-// Dek Klasik (108 kartu)
+// Kartu: warna(R/Y/G/B/W)+nilai(0-9, S=skip, R=reverse, D=+2, W=wild, F=+4)
 const mkDeck=()=>{const d=[];for(const c of'RYGB'){d.push(c+'0');for(let i=1;i<10;i++)d.push(c+i,c+i);for(const v of'SRD')d.push(c+v,c+v)}for(let i=0;i<4;i++)d.push('WW','WF');return shuffle(d)};
-// Dek UNO Flip (112 kartu dua sisi: Light Side + Dark Side)
-const mkFlipDeck=()=>{
-  const L=[],D=[];
-  for(const c of'RYGB'){for(let i=1;i<10;i++)L.push(c+i,c+i);for(const v of['D1','S','R','F'])L.push(c+v,c+v)}
-  for(let i=0;i<4;i++)L.push('WW','WD2');
-  for(const c of'PTOV'){for(let i=1;i<10;i++)D.push(c+i,c+i);for(const v of['D5','SE','R','F'])D.push(c+v,c+v)}
-  for(let i=0;i<4;i++)D.push('WW','WC');
-  shuffle(L);shuffle(D);
-  return L.map((l,i)=>l+'|'+D[i]);
-};
-
-const lab=f=>({S:'⊘',SE:'⊘!',R:'⇄',D:'+2',D1:'+1',D5:'+5',F:'⟲',W:'W',WF:'+4',WD2:'+2',WC:'+C'}[f.slice(1)]||f.slice(1));
-const symName=f=>({S:'Skip',SE:'Skip Everyone',R:'Reverse',D:'+2',D1:'Draw One (+1)',D5:'Draw Five (+5)',F:'Flip',W:'Wild',WF:'+4',WD2:'Wild +2',WC:'Wild Draw Color'}[f.slice(1)]||f.slice(1));
-const nm=(c,col,side='L')=>{const f=face(c,side);return f[0]==='W'?symName(f)+' ('+COL[col]+')':COL[f[0]]+' '+symName(f)};
+const lab=c=>({S:'⊘',R:'⇄',D:'+2',W:'W',F:'+4'}[c.slice(1)]||c.slice(1));
+const nm=(c,col)=>c[0]==='W'?(c==='WF'?'+4':'Wild')+' ('+COL[col]+')':COL[c[0]]+' '+lab(c);
 const top=s=>s.discard[s.discard.length-1];
-const ok=(s,c)=>{
-  const sd=isFlip(s)?(s.side||'L'):'L';
-  const f=face(c,sd),tf=face(top(s),sd);
-  return f[0]==='W'||f[0]===s.color||f.slice(1)===tf.slice(1);
-};
-const step=s=>{const n=s.players.length;do{s.turn=((s.turn+s.dir)%n+n)%n}while(!s.players[s.turn].hand.length)};
+const ok=(s,c)=>c[0]==='W'||c[0]===s.color||c.slice(1)===top(s).slice(1);
+const step=s=>{const n=s.players.length;do{s.turn=((s.turn+s.dir)%n+n)%n}while(!s.players[s.turn].hand.length)}; // lompat ke pemain berikutnya yang masih punya kartu
 const adv=(s,k=1)=>{for(let i=0;i<k;i++)step(s);s.drew=false};
 const nxt=s=>{const n=s.players.length;let i=s.turn;do{i=((i+s.dir)%n+n)%n}while(!s.players[i].hand.length);return s.players[i]};
-function take(s,p,k){
-  for(let i=0;i<k;i++){
-    if(!s.draw.length){
-      if(s.discard.length<=1)break;
-      const t=s.discard.pop();s.draw=shuffle(s.discard);s.discard=[t]
-    }
-    if(s.draw.length)p.hand.push(s.draw.pop())
-  }
-}
-function cardPts(c,side){
-  const f=face(c,side),v=f.slice(1);
-  if(f==='WW')return 40;
-  if(f==='WD2')return 50;
-  if(f==='WC')return 60;
-  if(v==='D1')return 10;
-  if(v==='D5'||v==='R'||v==='S'||v==='F')return 20;
-  if(v==='SE')return 30;
-  return parseInt(v,10)||0;
-}
-function flipTable(s){
-  s.side=s.side==='D'?'L':'D';
-  s.draw.reverse();
-  s.discard.reverse();
-  const nf=face(top(s),s.side);
-  s.color=nf[0]==='W'?sideCols(s.side)[Math.random()*4|0]:nf[0];
-}
-function eff(s,c,empty=false){
-  const sd=isFlip(s)?(s.side||'L'):'L';
-  const f=face(c,sd),v=f.slice(1),na=s.players.filter(p=>p.hand.length).length;
-  if(f==='WF'){take(s,nxt(s),4);adv(s,2)}
-  else if(f==='WD2'){take(s,nxt(s),2);adv(s,2)}
-  else if(f==='WC'){
-    const t=nxt(s);let drawn=0;
-    while(true){
-      const b=t.hand.length;take(s,t,1);
-      if(t.hand.length===b)break;
-      drawn++;
-      if(face(t.hand[t.hand.length-1],s.side)[0]===s.color)break;
-    }
-    s.log+=` — ${t.name} mengambil ${drawn} kartu hingga mendapat ${COL[s.color]}!`;
-    adv(s,2);
-  }
+function take(s,p,k){for(let i=0;i<k;i++){if(!s.draw.length){const t=s.discard.pop();s.draw=shuffle(s.discard);s.discard=[t]}if(s.draw.length)p.hand.push(s.draw.pop())}}
+function eff(s,c){
+  const v=c.slice(1),na=s.players.filter(p=>p.hand.length).length;
+  if(c==='WF'){take(s,nxt(s),4);adv(s,2)}
   else if(v==='D'){take(s,nxt(s),2);adv(s,2)}
-  else if(v==='D1'){take(s,nxt(s),1);adv(s,2)}
-  else if(v==='D5'){take(s,nxt(s),5);adv(s,2)}
   else if(v==='S')adv(s,2);
-  else if(v==='SE'){
-    s.log+=' — Semua pemain lain dilewati!';
-    if(empty)adv(s,1);else adv(s,0);
-  }
-  else if(v==='R'){s.dir*=-1;adv(s,na==2&&!empty&&s.players[s.turn].hand.length?0:1)}
-  else if(v==='F'){
-    flipTable(s);
-    s.log+=` — Dibalik ke ${s.side==='D'?'Sisi Gelap':'Sisi Terang'} (${COL[s.color]})!`;
-    adv(s,1);
-  }
+  else if(v==='R'){s.dir*=-1;adv(s,na==2&&s.players[s.turn].hand.length?0:1)} // tersisa 2 pemain: reverse = main lagi
   else adv(s)
 }
 function deal(s){
   if(s.host!==pid)throw'Hanya host yang bisa memulai';
   if(s.players.length<2)throw'Minimal 2 pemain';
-  const flip=isFlip(s);
-  if(flip&&(s.matchDone||!s.scores))s.scores={};
-  s.matchDone=false;s.roundPts=0;s.roundDetail=[];
-  s.side='L';
-  s.draw=flip?mkFlipDeck():mkDeck();
-  s.dir=1;s.drew=false;s.winner=null;s.log='Permainan dimulai!';
-  const gid=Math.random().toString(36).slice(2,9);
-  s.players.forEach(p=>{p.hand=[];p.rank=0;p.w=0;p.l=0;p.g=gid;p.n=s.players.length;take(s,p,7)});
-  let c,f0;
-  do{
-    c=s.draw.pop();f0=face(c,'L');
-    if(f0==='WF'||f0==='WD2')s.draw.unshift(c);
-  }while(f0==='WF'||f0==='WD2');
-  s.discard=[c];s.color=f0[0]==='W'?'RYGB'[Math.random()*4|0]:f0[0];
-  const n=s.players.length;s.turn=((Math.random()*n|0)+n-1)%n;
-  eff(s,c,false);
-  s.status='playing';
-  s.log=(flip?'[UNO Flip] ':'')+'Permainan dimulai! '+s.players[s.turn].name+' jalan pertama';
+  s.draw=mkDeck();s.dir=1;s.drew=false;s.winner=null;s.log='Permainan dimulai!';
+  const gid=Math.random().toString(36).slice(2,9); // id unik tiap permainan, dipakai agar skor dicatat tepat sekali
+  s.players.forEach(p=>{p.hand=[];p.rank=0;p.w=0;p.l=0;p.g=gid;p.n=s.players.length;take(s,p,7)}); // w=1: penonton, n: jumlah pemain awal
+  let c;do{c=s.draw.pop();if(c==='WF')s.draw.unshift(c)}while(c==='WF');
+  s.discard=[c];s.color=c[0]==='W'?'RYGB'[Math.random()*4|0]:c[0];
+  const n=s.players.length;s.turn=((Math.random()*n|0)+n-1)%n;eff(s,c);s.status='playing'; // pemain pertama acak
+  s.log='Permainan dimulai! '+s.players[s.turn].name+' jalan pertama'
 }
 function play(s,i,col){
   const p=s.players[s.turn],c=p.hand[i];
   if(s.status!=='playing'||p.id!==pid||!c)throw'Bukan giliranmu';
   if(s.drew&&i!==p.hand.length-1)throw'Hanya kartu yang baru diambil yang boleh dimainkan';
   if(!ok(s,c))throw'Kartu tidak cocok';
-  const sd=isFlip(s)?(s.side||'L'):'L';
-  const f=face(c,sd);
-  p.hand.splice(i,1);s.discard.push(c);s.color=f[0]==='W'?col:f[0];
-  s.log=p.name+' memainkan '+nm(c,s.color,sd);
-  if(!p.hand.length){
+  p.hand.splice(i,1);s.discard.push(c);s.color=c[0]==='W'?col:c[0];
+  s.log=p.name+' memainkan '+nm(c,s.color);
+  if(!p.hand.length){ // pemain ini habis kartu: dapat peringkat, permainan lanjut sampai tersisa 1 pemain
     p.rank=nextRank(s);s.log+=' dan selesai di peringkat '+p.rank+'!';
     const rest=s.players.filter(q=>q.hand.length);
-    if(isFlip(s)){
-      const activeSd=s.side||'L';
-      let total=0;const det=[];
-      rest.forEach(q=>{
-        const qp=q.hand.reduce((sum,card)=>sum+cardPts(card,activeSd),0);
-        total+=qp;
-        det.push({name:q.name,cards:q.hand.length,pts:qp});
-      });
-      rest.sort((a,b)=>a.hand.length-b.hand.length).forEach((q,idx)=>{q.rank=p.rank+idx+1;if(idx===rest.length-1)q.l=1});
-      s.scores=s.scores||{};
-      s.scores[p.id]=(s.scores[p.id]||0)+total;
-      s.roundPts=total;
-      s.roundDetail=det;
-      if(s.scores[p.id]>=500)s.matchDone=true;
-      s.status='finished';s.winner=p.name;
-      s.log=`${p.name} menang ronde (+${total} poin dari sisa kartu lawan)!`;
-      return;
-    }
-    if(rest.length<=1){if(rest[0]){rest[0].rank=nextRank(s);rest[0].l=1}s.status='finished';s.winner=p.name;return}
-    eff(s,c,true);
-    return;
+    if(rest.length<=1){if(rest[0]){rest[0].rank=nextRank(s);rest[0].l=1}s.status='finished';s.winner=p.name;return} // l=1: pemain terakhir yang kalah // winner = pemain yang mengakhiri permainan (tetap sesuai rules); juara = rank 1
   }
-  eff(s,c,false)
+  eff(s,c)
 }
 const nextRank=s=>Math.max(0,...s.players.map(q=>q.rank||0))+1;
-function removeP(s,id){
+function removeP(s,id){ // pemain keluar: hilang dari room; kartunya kembali ke tumpukan; sisa 1 pemain aktif = menang (yang keluar menyerah)
   const i=s.players.findIndex(p=>p.id===id);if(i<0)return false;
   const p=s.players[i],pl=s.status==='playing',was=pl&&s.turn===i;
   if(pl&&p.hand.length)s.draw=shuffle([...s.draw,...p.hand]);
@@ -552,19 +436,19 @@ async function act(fn,code=room){
     });return true
   }catch(e){toast(typeof e==='string'?e:'Gagal: '+(e.code||e.message));sfx('err');return false}
 }
-const delRoom=async c=>{
-  try{const q=await getDocs(collection(db,'rooms',c,'chat'));await Promise.all(q.docs.map(d=>deleteDoc(doc(db,'rooms',c,'chat',d.id))))}catch(e){}
+const delRoom=async c=>{ // tutup room: riwayat chat ikut dihapus
+  try{const q=await getDocs(collection(db,'rooms',c,'chat'));await Promise.all(q.docs.map(d=>deleteDoc(doc(db,'rooms',c,'chat',d.id))))}catch(e){/* hapus semampunya */}
   try{await deleteDoc(doc(db,'rooms',c));return true}catch(e){return false}
 };
 function enter(code){
   room=code;st.set('room',code);unsub&&unsub();
   unsub=onSnapshot(doc(db,'rooms',code),sn=>{
     const prev=S;
-    if(!sn.exists()){const l=leaving;detach();if(!l)toast('Room ditutup oleh host');return}
+    if(!sn.exists()){const l=leaving;detach();if(!l)toast('Room ditutup oleh host');return} // host menutup room: semua anggota otomatis keluar
     S=sn.data();
     if(!S.players.some(p=>p.id===pid)){const l=leaving;detach();if(!l)toast('Kamu tidak lagi berada di room');return}
     if(!rcUn)listenRoomChat(code);
-    try{recordGame(S)}catch(e){console.error(e)}
+    try{recordGame(S)}catch(e){console.error(e)} // skor dicatat lebih dulu & tidak terhalang error tampilan
     try{render();fx(prev,S)}catch(e){console.error(e)}
   },e=>{detach();toast('Firestore error: '+e.code)})
 }
@@ -572,14 +456,11 @@ function detach(){voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Masuk dengan username dulu');return null}return ME.name};
 
 const A=window.A={
-  async create(mode='classic'){
+  async create(){
     const name=myName();if(!name)return;
     const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
-    try{await setDoc(doc(db,'rooms',code),{host:pid,mode,side:'L',scores:{},status:'lobby',pids:[pid],players:[{id:pid,name,hand:[],c:ME.color}],draw:[],discard:[],turn:0,dir:1,color:'R',drew:false,log:'',winner:null});enter(code)}
+    try{await setDoc(doc(db,'rooms',code),{host:pid,status:'lobby',pids:[pid],players:[{id:pid,name,hand:[],c:ME.color}],draw:[],discard:[],turn:0,dir:1,color:'R',drew:false,log:'',winner:null});enter(code)}
     catch(e){toast('Gagal membuat room: '+(e.code||e.message))}
-  },
-  setMode(m){
-    act(s=>{if(s.host!==pid||s.status!=='lobby')return false;s.mode=m;s.scores={};s.matchDone=false});
   },
   async join(){
     const name=myName();if(!name)return;
@@ -587,34 +468,29 @@ const A=window.A={
     const done=await act(s=>{
       if(s.pids.includes(pid))return false;
       if(s.players.length>=10)throw'Room penuh (maks. 10 pemain)';
-      s.players.push({id:pid,name,hand:[],c:ME.color,w:s.status==='lobby'?0:1});s.pids.push(pid)
+      s.players.push({id:pid,name,hand:[],c:ME.color,w:s.status==='lobby'?0:1});s.pids.push(pid) // room yang sedang berjalan: masuk sebagai penonton
     },code);
     if(done)enter(code)
   },
   start:()=>act(deal),
   async leave(){
     const code=room;
-    if(S&&S.host===pid){
+    if(S&&S.host===pid){ // host keluar = menutup room
       if(!(await askConfirm({title:'Tutup room?',text:'Semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, tutup',icon:'alert',danger:true})))return;
       leaving=true;if(!(await delRoom(code))){leaving=false;return toast('Gagal menutup room — periksa rules Firestore')}
     }else if(S){leaving=true;await act(s=>removeP(s,pid))}
     detach()
   },
-  tap(i,ev){
-    lastRect=ev&&ev.currentTarget.getBoundingClientRect();
-    const sd=isFlip(S)?(S.side||'L'):'L';
-    const c=S.players[S.turn].hand[i],f=face(c,sd);
-    if(f[0]==='W'){if(!ok(S,c))return;pick=i;render()}else act(s=>play(s,i))
-  },
+  tap(i,ev){lastRect=ev&&ev.currentTarget.getBoundingClientRect();const c=S.players[S.turn].hand[i];if(c[0]==='W'){if(!ok(S,c))return;pick=i;render()}else act(s=>play(s,i))},
   col(c){const i=pick;pick=null;render();act(s=>play(s,i,c))},
   cancel(){pick=null;render()},
   draw:()=>act(drawCard),
   snd(){mute=!mute;st.set('mute',mute?'1':'0');render();sfx('turn')},
   pass:()=>act(s=>{if(!s.drew||s.players[s.turn].id!==pid)throw'Tidak bisa melewati';adv(s)}),
-  again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.side='L';s.players.forEach(p=>{p.hand=[];p.w=0})})
+  again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.players.forEach(p=>{p.hand=[];p.w=0})}) // peringkat & id permainan dipertahankan sampai permainan berikutnya, supaya skor tetap bisa dicatat
 };
 
-/* ===== Suara (sintesis WebAudio) ===== */
+/* ===== Suara (sintesis WebAudio, tanpa file) ===== */
 let AC,mute=st.get('mute')==='1';
 const ac=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch{}return AC};
 function tone(f,d,type='sine',g=.12,to=0,at=0){const x=ac();if(!x||mute)return;const t=x.currentTime+at,o=x.createOscillator(),v=x.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(x.destination);o.start(t);o.stop(t+d+.02)}
@@ -625,7 +501,6 @@ const SFX={
   draw:()=>{noise(.12,.1,1500);tone(300,.1,'sine',.08,520)},
   skip:()=>{tone(520,.08,'square',.06);tone(390,.12,'square',.06,0,.09)},
   rev:()=>tone(300,.28,'sawtooth',.05,900),
-  flip:()=>{noise(.16,.16,1200);seq([330,494,659,988],.11,'triangle',.1,.05)},
   plus:()=>{tone(140,.25,'sawtooth',.09,90);tone(180,.25,'square',.04,110,.05)},
   wild:()=>seq([392,523,659,784],.12,'triangle',.09,.06),
   turn:()=>{tone(660,.12,'sine',.12);tone(880,.2,'sine',.12,0,.11)},
@@ -649,16 +524,16 @@ function fly(from,to,html,delay,after,dur=420){
   const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
   c.animate([{transform:`translate(${dx}px,${dy}px) scale(${from.width/to.width}) rotate(-12deg)`},{transform:'none'}],{duration:dur,delay,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}).onfinish=()=>{c.remove();after&&after()}
 }
-function bindHS(){
+function bindHS(){ // indikator posisi geser kartu di tangan
   const h=$('.hand'),t=$('.hs'),i=t&&t.firstChild;if(!h||!i)return;
   const u=()=>{const r=h.clientWidth/h.scrollWidth;t.style.visibility=r>=.995?'hidden':'visible';i.style.width=(r*100)+'%';i.style.marginLeft=(h.scrollLeft/h.scrollWidth*100)+'%'};
   h.addEventListener('scroll',u,{passive:true});u()
 }
-function throwCard(from,t,c,col,sd='L'){
+function throwCard(from,t,c,col){ // kartu dilempar dengan efek 3D sederhana (translate3d + rotateX/Z)
   const d=$('#disc');if(!from||!t||!d)return;
   const dr=d.getBoundingClientRect(),w=document.createElement('div');
   w.style.cssText=`position:fixed;left:${dr.left}px;top:${dr.top}px;width:${dr.width}px;height:${dr.height}px;perspective:520px;pointer-events:none;z-index:50`;
-  w.innerHTML=card(c,col,'dtop','',sd);const k=w.firstChild;k.style.cssText=`position:absolute;left:0;top:0;width:100%;height:100%;font-size:${getComputedStyle(t).fontSize}`;
+  w.innerHTML=card(c,col,'dtop');const k=w.firstChild;k.style.cssText=`position:absolute;left:0;top:0;width:100%;height:100%;font-size:${getComputedStyle(t).fontSize}`;
   document.body.appendChild(w);t.style.visibility='hidden';
   const dx=from.left+from.width/2-(dr.left+dr.width/2),dy=from.top+from.height/2-(dr.top+dr.height/2),sc=Math.max(.35,from.width/dr.width);
   k.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${sc}) rotateZ(-26deg) rotateX(50deg)`},
@@ -669,22 +544,22 @@ const RX=40,RY=38;
 let ellC={k:'',cum:null};
 function ellTable(a,b){const k=Math.round(a)+'x'+Math.round(b);if(ellC.k===k)return ellC.cum;const N=360,cum=[0];let x0=0,y0=b;for(let i=1;i<=N;i++){const f=Math.PI/2+i/N*2*Math.PI,x=a*Math.cos(f),y=b*Math.sin(f);cum.push(cum[i-1]+Math.hypot(x-x0,y-y0));x0=x;y0=y}ellC={k,cum};return cum}
 function ellPt(u,a,b,cum){const L=cum[cum.length-1],s=(((u%1)+1)%1)*L;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const t=(s-cum[lo])/((cum[hi]-cum[lo])||1),f=Math.PI/2+((lo+t)/(cum.length-1))*2*Math.PI;return[a*Math.cos(f),b*Math.sin(f)]}
-function placeSeats(rot){
+function placeSeats(rot){ // kursi berjarak sama sepanjang keliling meja; ukuran kursi menyesuaikan agar tidak saling menimpa
   const t=$('#tbl');if(!t)return;const n=+t.dataset.n,W=t.clientWidth,H=t.clientHeight;if(!W||!H)return;
   const cs=getComputedStyle(t),mx=parseFloat(cs.getPropertyValue('--mx'))||44,my=parseFloat(cs.getPropertyValue('--my'))||52;
   const a=Math.max(60,W/2-mx),b=Math.max(40,H/2-my),cum=ellTable(a,b);
   const ss=Math.max(.5,Math.min(1,cum[cum.length-1]/n/108));t.style.setProperty('--ss',ss.toFixed(3));
-  const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,av=land?36:48;
+  const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,av=land?36:48; // tumpukan kartu mengecil agar tidak menyentuh kursi atas/bawah
   const ext=Math.max(av*.61+(land?6:27),av*.61+12)*ss,half=b-ext-4,cw=Math.max(24,Math.min(land?34:46,(2*half-(land?0:17))/1.92));
   t.style.setProperty('--cw',cw.toFixed(1)+'px');t.style.setProperty('--ch',(cw*1.48).toFixed(1)+'px');
   const fl=t.querySelector('.trk .flow');if(fl){fl.setAttribute('rx',a/W*100);fl.setAttribute('ry',b/H*100)}
   t.querySelectorAll('.sx').forEach(e=>{const[x,y]=ellPt(+e.dataset.r/n+rot/360,a,b,cum);e.style.left=(W/2+x)+'px';e.style.top=(H/2+y)+'px'})
 }
-function ringTarget(){
+function ringTarget(){ // pemain yang sedang jalan dibawa ke posisi atas meja
   if(!S||S.status!=='playing'||!follow())return 0;
   const n=S.players.length,mi=S.players.findIndex(p=>p.id===pid);return 180-((S.turn-mi+n)%n)*360/n
 }
-function animRing(){
+function animRing(){ // meja berputar halus; arah putar mengikuti arah permainan
   const tgt=ringTarget();let d=((tgt-ringRot)%360+360)%360;
   if(d>359.5||d<.5){ringRot=tgt;placeSeats(ringRot);return}
   if(S.dir===1)d-=360;
@@ -692,38 +567,29 @@ function animRing(){
   const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ringRot=from+(to-from)*e;placeSeats(ringRot);if(k<1)ringRaf=requestAnimationFrame(step);else ringRot=to%360};
   ringRaf=requestAnimationFrame(step)
 }
-function fx(a,b){
+function fx(a,b){ // bandingkan state lama & baru: animasi + suara
   if(!a||!b)return;
-  const sd=isFlip(b)?(b.side||'L'):'L';
   if(a.status!=='playing'){
-    if(b.status==='playing'){sfx('start');if(zoomOn()&&b.players.some(p=>p.id===pid&&!p.w)){dealState=1;if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}}}
+    if(b.status==='playing'){sfx('start');if(zoomOn()&&b.players.some(p=>p.id===pid&&!p.w)){dealState=1;if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}}} // kartu dibagikan ke setiap pemain
     return
   }
-  const me=b.players.findIndex(p=>p.id===pid),ap=a.turn;
-  if(a.players.length!==b.players.length){if(b.status==='finished'&&me>=0&&b.players[me].rank)setTimeout(sfx,300,'win');return}
-  const flipped=isFlip(b)&&a.side!==b.side;
-  if(flipped){
-    sfx('flip');
-    const gm=$('.gm');if(gm){gm.classList.add('flipping');setTimeout(()=>gm.classList.remove('flipping'),600)}
-  }
+  const me=b.players.findIndex(p=>p.id===pid),ap=a.turn,tp=b.players.filter(p=>!p.w).length;
+  if(a.players.length!==b.players.length){if(b.status==='finished'&&me>=0&&b.players[me].rank)setTimeout(sfx,300,'win');return} // ada yang masuk/keluar
   if(b.discard.length>a.discard.length){
-    const c=b.discard[b.discard.length-1],t=$('#disc .c:last-child'),f=face(c,sd),v=f.slice(1);
+    const c=b.discard[b.discard.length-1],t=$('#disc .c:last-child'),v=c.slice(1);
     const from=ap===me&&lastRect?lastRect:rect(`.sx[data-p="${ap}"] .sav`);lastRect=null;
-    if(!flipped)throwCard(from,t,c,b.color,sd);
-    sfx('play');
-    const k=(f==='WF'||f==='WD2'||f==='WC'||v==='D'||v==='D1'||v==='D5')?'plus':{S:'skip',SE:'skip',R:'rev',W:'wild'}[v];
-    if(k&&!flipped)setTimeout(sfx,150,k)
+    throwCard(from,t,c,b.color);
+    sfx('play');const k=c==='WF'||v==='D'?'plus':{S:'skip',R:'rev',W:'wild'}[v];k&&setTimeout(sfx,150,k)
   }
   b.players.forEach((p,i)=>{
     const o=a.players[i],g=o?p.hand.length-o.hand.length:0;
     if(g>0){
       sfx('draw');
-      const lim=Math.min(g,8);
-      for(let k=0;k<lim;k++){
-        if(i===me){const idx=p.hand.length-lim+k,t=document.querySelector(`.hand [data-i="${idx}"]`);
-          if(t){t.scrollIntoView({block:'nearest',inline:'center'});t.style.visibility='hidden';fly(rect('#dp'),t.getBoundingClientRect(),card(p.hand[idx],'','','',sd),k*100,()=>t.style.visibility='')}}
+      for(let k=0;k<g;k++){
+        if(i===me){const idx=p.hand.length-g+k,t=document.querySelector(`.hand [data-i="${idx}"]`);
+          if(t){t.scrollIntoView({block:'nearest',inline:'center'});t.style.visibility='hidden';fly(rect('#dp'),t.getBoundingClientRect(),card(p.hand[idx],''),k*120,()=>t.style.visibility='')}}
         else{const f=rect(`.sx[data-p="${i}"] .sav`),w=cwv()*.55;
-          f&&fly(rect('#dp'),{left:f.left+f.width/2-w/2,top:f.top,width:w,height:w*1.5},`<div class="c back mini ${sd==='D'?'dk':''}"></div>`,k*100)}
+          f&&fly(rect('#dp'),{left:f.left+f.width/2-w/2,top:f.top,width:w,height:w*1.5},'<div class="c back mini"></div>',k*120)}
       }
     }
     if(o&&p.hand.length===1&&o.hand.length>1)setTimeout(sfx,350,'uno')
@@ -736,15 +602,16 @@ function fx(a,b){
 }
 addEventListener('resize',()=>{if(room&&S)render()});
 
-/* ===== Profil, teman & papan peringkat ===== */
+/* ===== Profil, teman & papan peringkat (dengan cache) ===== */
 const COLORS=['#e5383b','#f5b700','#27a05b','#2f6fdb','#8e44ad','#e67e22','#16a085','#34495e'],UNRE=/^@[a-z0-9_]{3,16}$/;
 let ME=null,AU=null,ready=false,pcol=null,authStarted=false;
 const C={get:k=>{try{return JSON.parse(localStorage.getItem('uno_'+k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('uno_'+k):localStorage.setItem('uno_'+k,JSON.stringify(v))}catch{}}};
 const errMsg=e=>typeof e==='string'?e:e&&e.code==='permission-denied'?'Ditolak Firestore rules — pastikan rules terbaru sudah dipublish':'Gagal: '+((e&&(e.code||e.message))||e);
 const avatar=(p,z=30)=>`<i class="av" style="background:${p.color};width:${z}px;height:${z}px;font-size:${z*.45}px">${esc((p.name||'?')[0].toUpperCase())}</i>`;
+// Versi data publik: meta/app.v naik setiap ada perubahan profil/skor. Cache dipakai selama versinya sama.
 const ver=async()=>{const d=await getDoc(doc(db,'meta','app'));return d.exists()?d.data().v:0};
 const bump=()=>setDoc(doc(db,'meta','app'),{v:increment(1)},{merge:true}).catch(()=>{});
-async function loadMe(){
+async function loadMe(){ // selalu ambil dari server: akun yang sama bisa dipakai di banyak perangkat
   const d=await getDoc(doc(db,'players',pid));ME=d.exists()?{uid:pid,...d.data()}:null;C.set('me',ME)
 }
 const gp=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
@@ -757,7 +624,7 @@ function authMsg(e){
    :c==='auth/account-exists-with-different-credential'?'Email ini sudah dipakai metode login lain.'
    :'Gagal masuk: '+(c||(e&&e.message)||e)
 }
-function resetSession(){
+function resetSession(){ // dipanggil saat keluar akun
   unsubIn&&unsubIn();unsubIn=null;inbox={};NB=0;updBadge();ME=null;pid=null;
   ['me','fr','lb','rg','last'].forEach(k=>C.set(k,null));if(room)detach()
 }
@@ -766,14 +633,14 @@ function startAuth(){
   getRedirectResult(auth).catch(e=>toast(authMsg(e)));
   onAuthStateChanged(auth,async u=>{
     try{
-      if(u&&u.isAnonymous){pid=u.uid;await loadMe();if(!ME){await signOut(auth);return}}
+      if(u&&u.isAnonymous){pid=u.uid;await loadMe();if(!ME){await signOut(auth);return}} // sesi anonim lama dipertahankan hanya jika sudah punya profil
       AU=u||null;
       if(u){pid=u.uid;await loadMe()}else resetSession()
     }catch(e){toast(errMsg(e))}
     ready=true;stat();render();
     if(ME){listenInbox();const r=st.get('room');if(r)enter(r);const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>goTo(g),600)}}
   });
-  document.addEventListener('visibilitychange',async()=>{
+  document.addEventListener('visibilitychange',async()=>{ // data akun bisa berubah dari perangkat lain
     if(document.hidden||!ME||!pid)return;const o=JSON.stringify(ME);
     try{await loadMe();if(JSON.stringify(ME)!==o&&!room)render()}catch(e){}
   })
@@ -797,7 +664,7 @@ Object.assign(A,{
     if(!(await askConfirm({title:'Keluar akun?',text:anon?'Akun ini belum terhubung ke Google. Jika keluar, progresmu TIDAK bisa dipulihkan. Hubungkan Google dulu.':'Kamu bisa masuk lagi dengan akun Google yang sama di perangkat mana pun.',ok:'Keluar',icon:'logout',danger:anon})))return;
     A.close();await signOut(auth)
   },
-  async setup(){
+  async setup(){ // profil pertama setelah daftar: nickname wajib, username opsional
     const nm=$('#nm').value.trim(),un=$('#un').value.trim().toLowerCase().replace(/^(?!@)(?=.)/,'@'),err=m=>{$('#serr').textContent=m};
     if(!nm||nm.length>14)return err('Nickname wajib diisi (maks. 14 karakter)');
     if(un&&!UNRE.test(un))return err('Username diawali @, lalu 3–16 huruf kecil, angka, atau _');
@@ -812,13 +679,11 @@ Object.assign(A,{
     }catch(e){err(errMsg(e))}
   }
 });
-async function recordGame(S){
+async function recordGame(S){ // dipanggil di setiap pembaruan room; mencatat skor tepat sekali per permainan (berdasarkan id permainan)
   const mp=S.players.find(p=>p.id===pid);
   if(!ME||!mp||!mp.g||!(mp.rank>0)||S.status==='playing'||C.get('rg')===mp.g)return;
   C.set('rg',mp.g);
-  const r=mp.rank,n=mp.n||S.players.length;
-  const pts=isFlip(S)?(r===1?Math.max(10,S.roundPts||10):Math.max(0,n-r)*5):(Math.max(0,n-r)*10+(r===1?10:0));
-  const w=r===1?1:0;
+  const r=mp.rank,n=mp.n||S.players.length,pts=Math.max(0,n-r)*10+(r===1?10:0),w=r===1?1:0;
   try{
     await setDoc(doc(db,'players',pid),{games:increment(1),wins:increment(w),points:increment(pts)},{merge:true});
     ME={...ME,games:ME.games+1,wins:ME.wins+w,points:ME.points+pts};C.set('me',ME);C.set('lb',null);bump();toast('+'+pts+' poin')
@@ -853,7 +718,7 @@ async function openLB(tab='all'){
     const r=tab==='all'?await getLB():await getFriends();
     const rows=[...(tab==='all'?r.rows:[...r.rows,ME])].map(x=>x.uid===pid?{...x,...ME}:x).filter((x,i,a)=>a.findIndex(y=>y.uid===x.uid)===i).sort((a,b)=>b.points-a.points).slice(0,20);
     const el=$('#pb');if(!el)return;el.className='';
-    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,`<b>${i+1}</b>`)).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${r.src}. Skor Klasik: menang +10 & +10 per lawan. Skor Flip: total nilai kartu sisa lawan.</p>`:'Belum ada data.'
+    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,`<b>${i+1}</b>`)).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${r.src}. Skor: menang +10, ditambah 10 poin per pemain yang dikalahkan.</p>`:'Belum ada data.'
   }catch(e){const el=$('#pb');if(el)el.textContent=errMsg(e)}
 }
 async function listFriends(){
@@ -891,7 +756,7 @@ Object.assign(A,{
     if(!un&&old)return err('Username tidak bisa dikosongkan, hanya bisa diganti');
     e.style.color='';e.textContent='Menyimpan…';
     try{
-      if(un&&un!==old){
+      if(un&&un!==old){ // klaim username baru, lepas yang lama (satu transaksi)
         await runTransaction(db,async t=>{
           const nr=doc(db,'usernames',un),n=await t.get(nr);
           if(n.exists()&&n.data().uid!==pid)throw'Username sudah dimiliki pemain lain';
@@ -913,7 +778,7 @@ Object.assign(A,{
   async befriend(uid){
     const x=PN().__f;
     try{await setDoc(doc(db,'players',pid,'friends',uid),{uid});
-      const c=C.get('fr');if(c&&!c.rows.some(r=>r.uid===uid)){c.rows.push(x);C.set('fr',c)}
+      const c=C.get('fr');if(c&&!c.rows.some(r=>r.uid===uid)){c.rows.push(x);C.set('fr',c)} // perbarui cache lokal, tanpa baca ulang
       $('#fres').textContent='Ditambahkan ke daftar teman';listFriends()}
     catch(e){$('#fres').textContent=errMsg(e)}
   },
@@ -950,31 +815,31 @@ const inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.stan
 let curTab='main',ringRot=0,ringRaf=0,ringSeen=false;
 const ic=n=>`<i class="mdi mdi-${n}"></i>`;
 const colOf=p=>p.c||p.color||COLORS[[...(p.name||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-const follow=()=>C.get('follow')!==0;
+const follow=()=>C.get('follow')!==0; // meja berputar mengikuti pemain yang sedang jalan
 const setTab=()=>document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('on',b.dataset.t===curTab));
 const navHTML=home=>`<nav class="bnav">${[['main',home?'home':'cards-playing',home?'Beranda':'Room'],['lb','trophy','Peringkat'],['fr','account-group','Teman'],['pf','account-circle','Profil'],...(home?[['st','cog','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}">${ic(i)}<span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
-const hero=()=>`<div class="hero">${[['WW',-22,16],['GS',-13,6],['PF',-5,0,'D'],['R3',4,0],['TD5',12,6,'D'],['Y3',21,16]].map(([c,r,y,sd])=>card(c,'','',`style="--r:${r}deg;--y:${y}px"`,sd||'L')).join('')}</div>`;
+const hero=()=>`<div class="hero">${[['WW',-22,16],['GS',-13,6],['RS',-5,0],['R3',4,0],['B2',12,6],['Y3',21,16]].map(([c,r,y])=>card(c,'','',`style="--r:${r}deg;--y:${y}px"`)).join('')}</div>`;
 const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
 const osOn=()=>C.get('os')===1&&'Notification' in window&&Notification.permission==='granted';
-async function osNotify(t,b,act){
+async function osNotify(t,b,act){ // notifikasi sistem hanya saat aplikasi terbuka di latar belakang; klik -> buka sumbernya
   if(!document.hidden||!osOn())return;
   try{
     const o={body:b,icon:'icon-192.png',data:{act:act||''}};
     const reg=navigator.serviceWorker?await navigator.serviceWorker.getRegistration().catch(()=>null):null;
-    if(reg)await reg.showNotification(t,o);
+    if(reg)await reg.showNotification(t,o); // klik ditangani sw.js
     else{const x=new Notification(t,o);x.onclick=()=>{window.focus();goTo(act)}}
   }catch{}
 }
 let rcUn=null,rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
-const goTo=a=>{
+const goTo=a=>{ // tujuan notifikasi: 'friends' | 'chat:UID' | 'rchat'
   if(!a)return;
   if(a==='friends')openFriends();
   else if(a.startsWith('chat:'))openChat(a.slice(5));
   else if(a==='rchat'&&room)openRoomChat();
   else if(a==='reload')location.reload()
 };
-function notify(msg,act,title){
+function notify(msg,act,title){ // banner yang bisa diklik
   const n=$('#ntf');n.textContent=msg;n.onclick=()=>{n.className='';goTo(act)};n.className='s';
   clearTimeout(ntT);ntT=setTimeout(()=>n.className='',6000);sfx('turn');osNotify(title||'UNO',msg,act)
 }
@@ -1033,7 +898,7 @@ async function openChat(uid){
   },e=>{const el=$('#cm');if(el)el.textContent=errMsg(e)})
 }
 Object.assign(A,{
-  panel(n){if(n==='st'&&room)return;
+  panel(n){if(n==='st'&&room)return; // pengaturan & suara hanya di tampilan awal
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openFriends():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
@@ -1072,12 +937,12 @@ Object.assign(A,{
   },
   async install(){if(!dip)return;dip.prompt();await dip.userChoice.catch(()=>{});dip=null;const b=$('#inst');if(b)b.hidden=true}
 });
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b&&!inApp())b.hidden=false});
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go')goTo(e.data.act)});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b&&!inApp())b.hidden=false}); // tombol hanya ada di layar awal
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go')goTo(e.data.act)}); // klik notifikasi sistem
 const inField=t=>{const e=t&&t.nodeType===3?t.parentElement:t;return !!(e&&e.closest&&e.closest('input,textarea'))};
-['selectstart','contextmenu','copy','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(!inField(e.target))e.preventDefault()}));
+['selectstart','contextmenu','copy','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(!inField(e.target))e.preventDefault()})); // cegah seleksi/salin teks (kecuali kolom input)
 let updShown=false;
-async function checkUpdate(){
+async function checkUpdate(){ // bandingkan dengan versi terbaru di server; di beranda langsung dimuat ulang, di room tampilkan banner
   try{
     const t=await (await fetch(location.pathname,{cache:'no-store'})).text();
     const m=t.match(/const APP_VER='([^']+)'/);
@@ -1092,9 +957,9 @@ if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;
 addEventListener('appinstalled',()=>{dip=null;const b=$('#inst');if(b)b.hidden=true});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-/* ===== Voice (LiveKit) ===== */
+/* ===== Voice (LiveKit): hanya aktif di dalam room ===== */
 let vLK=null,vRoom=null,vOn=false,vMuted=false,vBusy=false,vSess=0,speakers=new Set(),vPeers=new Set();
-async function loadLK(){
+async function loadLK(){ // library dimuat hanya saat voice dipakai
   if(vLK)return vLK;const bad=[];
   for(const u of['https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.esm.mjs','https://esm.sh/livekit-client@2']){
     try{vLK=await import(u);return vLK}catch(e){bad.push(new URL(u).host)}
@@ -1110,8 +975,8 @@ function updPeers(){vPeers=new Set(vRoom?[...vRoom.remoteParticipants.values()].
 function voiceCleanup(){vRoom=null;vOn=false;vMuted=false;vBusy=false;speakers=new Set();vPeers=new Set();const c=$('#vc');if(c)c.innerHTML='';updVoice();updSpeak()}
 function voiceLeave(){vSess++;const r=vRoom;vRoom=null;if(r){try{r.disconnect()}catch{}}voiceCleanup()}
 async function voiceJoin(){
-  if(vBusy||vOn||!room||!S)return;
-  if(!VOICE_API){toast('Voice belum disiapkan: isi VOICE_API di index.html');return}
+  if(vBusy||vOn||!room||!S)return; // voice hanya bisa dipakai setelah room dibuat/dimasuki
+  if(!VOICE_API){toast('Voice belum disiapkan: isi VOICE_API di index.html (lihat voice-worker.js)');return}
   const my=++vSess,code=room;vBusy=true;updVoice();
   try{
     const[lk,idt]=await Promise.all([loadLK(),auth.currentUser.getIdToken()]);
@@ -1140,7 +1005,7 @@ async function voiceMute(){
 }
 Object.assign(A,{voice(){vOn?voiceMute():voiceJoin()},vleave(){voiceLeave()}});
 
-/* ===== Salin / tempel kode room & dialog konfirmasi ===== */
+/* ===== Salin / tempel kode room & dialog konfirmasi (CSS, bukan alert) ===== */
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
@@ -1175,33 +1040,40 @@ Object.assign(A,{
 
 /* ===== Transisi Zoom-to-Reveal & animasi membagi kartu ===== */
 const zoomOn=()=>C.get('zoom')!==0;
-let zt=null,lastKind=null,dealState=0;
+let zt=null,lastKind=null,dealState=0; // dealState: 0 tidak, 1 menunggu, 2 berjalan
 const screenKind=()=>!room||!S?(!ready?'load':!AU?'login':!ME?'setup':'home'):S.status==='lobby'?'lobby':'game';
-function render(){
+function render(){ // pergantian halaman memakai transisi; pembaruan di halaman yang sama langsung
   const k=screenKind();
   if(zt){zt.dirty=true;return}
   if(lastKind===null||k===lastKind||!zoomOn()){renderNow();lastKind=k;maybeDeal();return}
   zoomTo()
 }
 function zoomTo(){
-  const el=$('#app'),ov=$('#zt'),f=ov.firstElementChild;zt={dirty:false};
-  ov.style.display='grid';el.style.background='var(--bgi,var(--bg))';el.style.backgroundAttachment='fixed';
+  window.scrollTo(0,0); // lingkaran selalu berpusat di tengah layar
+  const el=$('#shell'),ov=$('#zt'),f=ov.firstElementChild,rg=$('#zr');zt={dirty:false}; // #shell selalu selebar & setinggi layar, jadi lingkaran tidak terpotong
+  const R=Math.hypot(innerWidth,innerHeight)/2+28;
+  const circ=r=>{const b=el.getBoundingClientRect();return `circle(${r}px at ${innerWidth/2-b.left}px ${innerHeight/2-b.top}px)`};
+  ov.style.display='grid';rg.style.display='block';el.style.background='var(--bgi,var(--bg))';el.style.backgroundAttachment='fixed';
   let wd;
-  const fin=()=>{clearTimeout(wd);el.getAnimations().forEach(a=>a.cancel());f.getAnimations().forEach(a=>a.cancel());
-    el.style.background='';el.style.backgroundAttachment='';ov.style.display='none';const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
+  const fin=()=>{clearTimeout(wd);[el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
+    el.style.background='';el.style.backgroundAttachment='';ov.style.display='none';rg.style.display='none';const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4000);
+  const eOut='cubic-bezier(.55,0,.85,.4)',eIn='cubic-bezier(.15,.75,.2,1)',sc=r=>`scale(${2*r/100})`;
+  // 1) zoom-out: halaman lama menyusut menjadi lingkaran ke titik fokus, kartu fokus muncul
   f.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1.4)',fill:'forwards'});
-  el.animate([{clipPath:'circle(75% at 50% 50%)'},{clipPath:'circle(0% at 50% 50%)'}],{duration:260,easing:'cubic-bezier(.55,0,.85,.4)',fill:'forwards'}).finished.then(()=>{
-    renderNow();lastKind=screenKind();zt.dirty=false;
-    setTimeout(()=>{
+  rg.animate([{transform:sc(R)},{transform:'scale(0)'}],{duration:260,easing:eOut,fill:'forwards'});
+  el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:260,easing:eOut,fill:'forwards'}).finished.then(()=>{
+    renderNow();lastKind=screenKind();zt.dirty=false; // halaman diganti saat tertutup
+    setTimeout(()=>{ // 2) zoom-in: kartu fokus membesar, halaman baru terungkap dalam lingkaran yang melebar
       if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
-      f.getAnimations().forEach(a=>a.cancel());el.getAnimations().forEach(a=>a.cancel());
+      [el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
       f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(16)',opacity:0}],{duration:560,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
-      el.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],{duration:560,easing:'cubic-bezier(.15,.75,.2,1)'}).finished.then(fin).catch(fin)
+      rg.animate([{transform:'scale(0)'},{transform:sc(R)}],{duration:560,easing:eIn});
+      el.animate([{clipPath:circ(0)},{clipPath:circ(R)}],{duration:560,easing:eIn}).finished.then(fin).catch(fin)
     },220)
   }).catch(fin)
 }
-function maybeDeal(){
+function maybeDeal(){ // membagikan 7 kartu ke setiap pemain satu per satu dari tumpukan ambil
   if(dealState!==1||zt||screenKind()!=='game'||!S)return;
   const pile=rect('#dp'),np=S.players.length,w=cwv()*.5;
   if(!pile){dealState=0;renderNow();return}
@@ -1220,20 +1092,16 @@ function maybeDeal(){
 function finishDeal(){
   dealState=0;const el=$('#app');if(!el||!S)return;
   el.classList.remove('dealing','dealrun');
-  const sd=isFlip(S)?(S.side||'L'):'L';
   S.players.forEach((p,i)=>{const c=$(`.sx[data-p="${i}"] .cnt`);if(c&&!c.querySelector('.mdi')&&!p.rank)c.textContent=p.hand.length});
   document.querySelectorAll('.hand .c').forEach((e,k)=>{e.style.animation=`cpop .35s ${k*45}ms cubic-bezier(.2,.9,.3,1.5) backwards`;setTimeout(()=>{e.style.animation=''},900+k*45)});
-  const t=$('#disc .c:last-child');if(t&&S.discard.length)throwCard(rect('#dp'),t,S.discard[S.discard.length-1],S.color,sd);
+  const t=$('#disc .c:last-child');if(t&&S.discard.length)throwCard(rect('#dp'),t,S.discard[S.discard.length-1],S.color); // kartu pembuka dibuka ke tumpukan buang
   sfx('play')
 }
 
 /* ===== Tampilan ===== */
-const card=(c,col,cls='',at='',sd='L')=>{
-  const f=face(c,sd),w=f[0]==='W',cc=w&&!col?'W':col||f[0],l=lab(f);
-  const big=w&&!col?(f==='WF'?'+4':f==='WD2'?'+2':f==='WC'?'+C':''):l;
-  const cor=w&&!col&&f==='WW'?'':l;
-  return `<div class="c ${cc} ${sd==='D'?'dk':''} ${cls}" ${at}><s></s><i>${big}</i>${cor?`<u>${cor}</u><u class="b">${cor}</u>`:''}</div>`;
-};
+const card=(c,col,cls='',at='')=>{ // kartu ala UNO asli: sisi berwarna, oval putih, angka besar, angka kecil di sudut
+  const w=c[0]==='W',cc=w&&!col?'W':col||c[0],l=lab(c),big=w&&!col?(c==='WF'?'+4':''):l,cor=w&&!col&&c!=='WF'?'':l;
+  return `<div class="c ${cc} ${cls}" ${at}><s></s><i>${big}</i>${cor?`<u>${cor}</u><u class="b">${cor}</u>`:''}</div>`};
 function renderNow(){
   const el=$('#app'),game=!!(room&&S&&S.status!=='lobby');
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));
@@ -1261,55 +1129,44 @@ function renderNow(){
       <div class="xp"><i style="width:${xp}%"></i></div><div class="mut" style="font-size:11px">${xp}/100 XP menuju Lv ${lv+1}</div></div></section>
     <section class="stats">${[['cards-playing',ME.games,'Main'],['trophy',ME.wins,'Menang'],['percent',wr+'%','Rasio'],['star',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip">${ic(i)}<b>${v}</b><small>${l}</small></div>`).join('')}</section>
     ${AU.isAnonymous?`<section class="card"><b>Akun belum terhubung</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Hubungkan Google agar progresmu aman dan bisa dipakai di perangkat lain.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></section>`:''}
-    <div class="col" style="margin-top:14px">
-      <div class="row"><button class="p big need" style="flex:1" onclick="A.create('classic')">${ic('plus-circle')} Room Klasik</button><button class="big need" style="flex:1;background:linear-gradient(135deg,var(--V),var(--P));color:#fff" onclick="A.create('flip')">${ic('autorenew')} Room Flip</button></div>
-      <div class="row"><input id="code" placeholder="KODE ROOM" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:4px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode room" title="Tempel kode room">${ic('content-paste')}</button><button class="g need" onclick="A.join()">${ic('login')} Gabung</button></div>
-      <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
-      <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">uno v${APP_VER}</div>
-    </div>${navHTML(1)}`;
+    <div class="col" style="margin-top:14px"><button class="p big need" onclick="A.create()">${ic('plus-circle')} Buat room baru</button>
+    <div class="row"><input id="code" placeholder="KODE ROOM" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:4px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode room" title="Tempel kode room">${ic('content-paste')}</button><button class="g need" onclick="A.join()">${ic('login')} Gabung</button></div>
+    <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
+    <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">uno v${APP_VER}</div></div>${navHTML(1)}`;
     stat();return
   }
   const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></div>`;
   if(S.status==='lobby'){
-    ringSeen=false;const host=S.host===pid,flip=isFlip(S);
-    const modeUI=host
-      ?`<div class="modes"><button class="mbtn ${!flip?'on':''}" onclick="A.setMode('classic')"><span>${ic('cards-playing')} UNO Klasik</span><small>108 kartu standar</small></button><button class="mbtn flip ${flip?'on':''}" onclick="A.setMode('flip')"><span>${ic('autorenew')} UNO Flip</span><small>112 kartu Sisi Terang &amp; Gelap</small></button></div>`
-      :`<div class="mbadge ${flip?'flip':''}">${ic(flip?'autorenew':'cards-playing')} Mode: ${flip?'UNO Flip (Sisi Terang & Gelap)':'UNO Klasik'}</div>`;
-    const scoreBoard=flip&&S.scores&&Object.keys(S.scores).length?`<div class="card" style="padding:10px 14px"><b style="font-size:13px">Skor Match (Target 500 Poin)</b><ul class="rk" style="margin:6px 0 0">${S.players.map(p=>`<li><span style="font-weight:600">${esc(p.name)}</span><b>${S.scores[p.id]||0}</b></li>`).join('')}</ul></div>`:'';
-    el.innerHTML=`${bar}<div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div><div class="mut" style="font-size:13px">Bagikan kode ini ke temanmu · ${S.players.length}/10 pemain</div>${modeUI}<button class="cpb" onclick="A.copy(this)">${ic('content-copy')} Salin kode</button></div>
-    ${scoreBoard}
+    ringSeen=false;const host=S.host===pid;
+    el.innerHTML=`${bar}<div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div><div class="mut" style="font-size:13px">Bagikan kode ini ke temanmu · ${S.players.length}/10 pemain</div><button class="cpb" onclick="A.copy(this)">${ic('content-copy')} Salin kode</button></div>
     <div class="plg">${S.players.map(p=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}">${avatar({name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
     ${host?`<button class="p big" style="width:100%" onclick="A.start()" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai permainan'}</button>`:'<p class="mut" style="text-align:center">Menunggu host memulai…</p>'}${navHTML()}`;
     return
   }
-  const flip=isFlip(S),sd=flip?(S.side||'L'):'L';
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid,n=me.hand.length,np=S.players.length;
-  const last=n-1,can=i=>mine&&ok(S,me.hand[i])&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
+  const last=n-1,can=i=>mine&&ok(S,me.hand[i])&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew; // boleh mengambil kartu walau ada yang cocok (bisa mengecoh lawan)
   const msg=!play?'':mine?(S.drew?'Mainkan kartu yang baru diambil, atau lewati':any?'Giliranmu! Mainkan kartu atau ketuk tumpukan':'Tidak ada kartu cocok — ketuk tumpukan'):'Giliran '+esc(cur.name);
-  const mg=8;
-  const order=me.hand.map((c,i)=>[c,i]).sort((a,b)=>{const fa=face(a[0],sd),fb=face(b[0],sd);return fa<fb?-1:fa>fb?1:0});
+  const mg=8; // kartu tidak bertumpuk; jika banyak, area tangan bisa digeser kiri-kanan
+  const order=me.hand.map((c,i)=>[c,i]).sort((a,b)=>a[0]<b[0]?-1:1);
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
   const seat=i=>{const p=S.players[i],r=(i-meI+np)%np,c=p.hand.length;
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt">${c}</span>`;
     return `<div class="sx ${play&&i===S.turn?'t':''} ${play&&!c&&!p.w?'done':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}" style="left:50%;top:50%"><div class="sav" style="--c:${colOf(p)}">${esc((p.name||'?')[0].toUpperCase())}${badge}${c===1?'<em class="uno">UNO!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8;
-    return card(c,tp?S.color:'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd)}).join('');
+    return card(c,tp?S.color:'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`)}).join('');
   const ring=`<div class="ringw" style="transform:scaleX(${S.dir})"><svg class="ring" style="animation-delay:-${((Date.now()/1000)%8).toFixed(2)}s" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs><path d="M16 30A40 40 0 0 1 84 30" marker-end="url(#ah)"/><path d="M84 70A40 40 0 0 1 16 70" marker-end="url(#ah)"/></svg></div>`;
-  const hsl=($('.hand')||{}).scrollLeft||0;
-  const pickCols=sideCols(sd);
-  const finScores=flip&&S.scores?`<div style="margin:10px 0;text-align:left"><b style="font-size:13px">${S.matchDone?'🎉 Juara Match (500+ Poin)!':'Total Skor Match (Target 500 Poin)'}</b><ul class="rk" style="margin-top:4px">${S.players.filter(x=>!x.w).sort((a,b)=>(S.scores[b.id]||0)-(S.scores[a.id]||0)).map(x=>`<li><span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span><em style="font-style:normal;font-weight:700">${S.scores[x.id]||0} pts</em></li>`).join('')}</ul></div>`:'';
+  const hsl=($('.hand')||{}).scrollLeft||0; // pertahankan posisi geser saat tampilan diperbarui
   el.innerHTML=`<div class="gm">${bar}
-  <div class="tbl ${sd==='D'?'dk':''}" id="tbl" data-n="${np}"><div class="felt"></div>
+  <div class="tbl" id="tbl" data-n="${np}"><div class="felt"></div>
    <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
-   <div class="piles">${ring}<div class="pile"><div id="dp" class="c back ${sd==='D'?'dk':''} big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}" ${canDraw?'onclick="A.draw()" role="button" tabindex="0"':''}></div><small>${S.draw.length}${canDraw?' · ambil':''}</small></div><div id="disc" class="d3">${stack}</div></div>
+   <div class="piles">${ring}<div class="pile"><div id="dp" class="c back big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}" ${canDraw?'onclick="A.draw()" role="button" tabindex="0"':''}></div><small>${S.draw.length}${canDraw?' · ambil':''}</small></div><div id="disc" class="d3">${stack}</div></div>
    ${S.players.map((_,i)=>seat(i)).join('')}</div>
   <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
-  ${play&&!n?`<div class="spec">${me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.':`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`}</div>`:''}<div class="hand">${order.map(([c,i],k)=>card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` onclick="A.tap(${i},event)"`:''}`,sd)).join('')}</div><div class="hs"><i></i></div></div></div>
-  ${pick!==null?`<div class="ov"><div><b>Pilih warna ${sd==='D'?'Sisi Gelap':'Sisi Terang'}</b><div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}
-  ${S.status==='finished'?`<div class="ov"><div><h2 style="margin:0 0 6px">${me.w?'Permainan selesai':me.rank===1?(flip?`Menang Ronde (+${S.roundPts||0} pts)!`:'Kamu juara 1!'):me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>
-    <ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li><b>${x.rank}</b><span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${flip&&x.rank>1?`<em class="mut">${x.hand.length} kartu</em>`:x.l?'<em class="mut">kalah</em>':''}</li>`).join('')}</ol>
-    ${finScores}
-    ${S.host===pid?`<div class="row" style="justify-content:center"><button class="p" onclick="A.again()">${flip&&!S.matchDone?'Ronde berikutnya':'Main lagi'}</button><button onclick="A.leave()">Tutup room</button></div>`:'<p class="mut" style="font-size:13px;margin:0 0 10px">Menunggu host melanjutkan…</p><button onclick="A.leave()">Keluar</button>'}</div></div>`:''}`
+  ${play&&!n?`<div class="spec">${me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.':`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`}</div>`:''}<div class="hand">${order.map(([c,i],k)=>card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` onclick="A.tap(${i},event)"`:''}`)).join('')}</div><div class="hs"><i></i></div></div></div>
+  ${pick!==null?`<div class="ov"><div><b>Pilih warna</b><div class="cp">${['R','Y','G','B'].map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}
+  ${S.status==='finished'?`<div class="ov"><div><h2 style="margin:0 0 6px">${me.w?'Permainan selesai':me.rank===1?'Kamu juara 1!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>
+    <ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li><b>${x.rank}</b><span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${x.l?'<em class="mut">kalah</em>':''}</li>`).join('')}</ol>
+    ${S.host===pid?'<div class="row" style="justify-content:center"><button class="p" onclick="A.again()">Main lagi</button><button onclick="A.leave()">Tutup room</button></div>':'<p class="mut" style="font-size:13px;margin:0 0 10px">Menunggu host menekan Main lagi…</p><button onclick="A.leave()">Keluar</button>'}</div></div>`:''}`
   placeSeats(ringRot);
   {const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}}
   if(needAnim)animRing()
