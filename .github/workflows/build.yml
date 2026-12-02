@@ -25,7 +25,7 @@ jobs:
 
       - name: Generate config.js from secrets
         run: |
-          cat << 'EOF' > config.js
+          cat << 'EOF' > uno-game-main/config.js
           export const CFG = {
             apiKey: "${{ secrets.FIREBASE_API_KEY }}",
             authDomain: "${{ secrets.FIREBASE_AUTH_DOMAIN }}",
@@ -43,7 +43,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "." # ubah jika file web ada di subfolder, misalnya "./public" atau "./dist"
+          path: "." # ubah ke "./uno-game-main" jika ingin root website langsung ke folder tersebut
 
       - name: Deploy to GitHub Pages
         id: deployment
