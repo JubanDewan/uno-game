@@ -1,17 +1,112 @@
-// Service worker sederhana: jaringan dulu, cadangan dari cache. Permintaan Firebase tidak disentuh.
-const V='uno-v19';
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./'))));
+
+// UNO Game Service Worker
+// Network-first strategy with safe cache fallback.
+
+const V = 'uno-v20';
+
+self.addEventListener('install', event => {
+  event.waitUntil(self.skipWaiting());
 });
-// Klik notifikasi sistem: fokus ke aplikasi dan arahkan ke sumber notifikasi
-self.addEventListener('notificationclick',e=>{
-  e.notification.close();const act=(e.notification.data||{}).act||'';
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cl=>{
-    if(cl.length){cl[0].postMessage({type:'go',act});return cl[0].focus()}
-    return self.clients.openWindow('./?go='+encodeURIComponent(act))
-  }))
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key !== V)
+            .map(key => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  // Ignore non-GET and external requests.
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin
+  ) {
+    return;
+  }
+
+  // Firebase configuration must always be requested
+  // from the network, never from an old cache entry.
+  if (url.pathname.endsWith('/config.js')) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+    );
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      try {
+        const response = await fetch(request, {
+          cache: 'no-store'
+        });
+
+        // Cache only successful responses.
+        if (response.ok && response.type === 'basic') {
+          const cache = await caches.open(V);
+          await cache.put(request, response.clone());
+        }
+
+        return response;
+
+      } catch (error) {
+        // Use an existing cached response if available.
+        const cached = await caches.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        // Only navigation requests may fall back to the app shell.
+        if (request.mode === 'navigate') {
+          const fallback = await caches.match('./');
+
+          if (fallback) {
+            return fallback;
+          }
+        }
+
+        return new Response('Resource unavailable offline.', {
+          status: 503,
+          statusText: 'Service Unavailable'
+        });
+      }
+    })()
+  );
+});
+
+// Handle notification clicks.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const act = (event.notification.data || {}).act || '';
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    }).then(clients => {
+      if (clients.length) {
+        clients[0].postMessage({
+          type: 'go',
+          act
+        });
+
+        return clients[0].focus();
+      }
+
+      return self.clients.openWindow(
+        './?go=' + encodeURIComponent(act)
+      );
+    })
+  );
 });
