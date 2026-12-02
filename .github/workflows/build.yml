@@ -1,8 +1,12 @@
-name: Build and Deploy Static Web to GitHub Pages
+
+name: Build and Deploy UNO Game to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,22 +14,26 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: github-pages
+  cancel-in-progress: true
 
 jobs:
   deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
-    runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repo
+      # 1. Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate config.js from secrets
+      # 2. Generate Firebase configuration
+      - name: Generate config.js from GitHub Secrets
+        shell: bash
         env:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
@@ -36,58 +44,105 @@ jobs:
           FIREBASE_MEASUREMENT_ID: ${{ secrets.FIREBASE_MEASUREMENT_ID }}
 
         run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-
-          const config = {
-            apiKey: process.env.FIREBASE_API_KEY,
-            authDomain: process.env.FIREBASE_AUTH_DOMAIN,
-            projectId: process.env.FIREBASE_PROJECT_ID,
-            storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-            messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
-            appId: process.env.FIREBASE_APP_ID,
-            measurementId: process.env.FIREBASE_MEASUREMENT_ID || undefined
+          cat > config.js <<'EOF'
+          export const CFG = {
+            apiKey: "__API_KEY__",
+            authDomain: "__AUTH_DOMAIN__",
+            projectId: "__PROJECT_ID__",
+            storageBucket: "__STORAGE_BUCKET__",
+            messagingSenderId: "__MESSAGING_SENDER_ID__",
+            appId: "__APP_ID__",
+            measurementId: "__MEASUREMENT_ID__"
           };
+          EOF
 
-          const required = [
-            'apiKey',
-            'authDomain',
-            'projectId',
-            'appId'
-          ];
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
-          const missing = required.filter(key => !config[key]);
+          config = Path("config.js")
+          content = config.read_text()
 
-          if (missing.length > 0) {
-            console.error(
-              'Missing Firebase configuration: ' + missing.join(', ')
-            );
-            process.exit(1);
+          replacements = {
+              "__API_KEY__": "FIREBASE_API_KEY",
+              "__AUTH_DOMAIN__": "FIREBASE_AUTH_DOMAIN",
+              "__PROJECT_ID__": "FIREBASE_PROJECT_ID",
+              "__STORAGE_BUCKET__": "FIREBASE_STORAGE_BUCKET",
+              "__MESSAGING_SENDER_ID__": "FIREBASE_MESSAGING_SENDER_ID",
+              "__APP_ID__": "FIREBASE_APP_ID",
+              "__MEASUREMENT_ID__": "FIREBASE_MEASUREMENT_ID",
           }
 
-          fs.writeFileSync(
-            'config.js',
-            'export const CFG = ' +
-            JSON.stringify(config, null, 2) + ';\n'
-          );
+          for placeholder, variable in replacements.items():
+              value = os.environ.get(variable, "")
+              if not value and variable in (
+                  "FIREBASE_API_KEY",
+                  "FIREBASE_AUTH_DOMAIN",
+                  "FIREBASE_PROJECT_ID",
+                  "FIREBASE_APP_ID",
+              ):
+                  raise SystemExit(f"Missing required secret: {variable}")
 
-          console.log('config.js generated successfully.');
-          NODE
+              content = content.replace(
+                  f'"{placeholder}"',
+                  __import__("json").dumps(value)
+              )
 
-      - name: Verify Firebase configuration
+          config.write_text(content)
+          print("config.js generated successfully.")
+          PY
+
+      # 3. Verify required files
+      - name: Verify deployment files
+        shell: bash
         run: |
-          test -s config.js
-          grep -q "export const CFG" config.js
-          echo "Firebase configuration file exists and is not empty."
+          echo "Checking project files..."
 
-      - name: Setup Pages
+          test -s index.html || {
+            echo "ERROR: index.html missing"
+            exit 1
+          }
+
+          test -s config.js || {
+            echo "ERROR: config.js missing"
+            exit 1
+          }
+
+          test -s sw.js || {
+            echo "ERROR: sw.js missing"
+            exit 1
+          }
+
+          node --check config.js
+
+          echo "Checking config.js exists:"
+          ls -lh config.js
+
+          echo "Checking project structure:"
+          find . -maxdepth 2 -type f \
+            ! -path './.git/*' \
+            ! -path './.github/*'
+
+          echo "All deployment files verified."
+
+      # 4. Configure GitHub Pages
+      - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      # 5. Upload complete project
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: '.'
+          retention-days: 7
 
+      # 6. Deploy website
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # 7. Deployment information
+      - name: Deployment completed
+        run: |
+          echo "UNO Game deployed successfully!"
+          echo "Website: ${{ steps.deployment.outputs.page_url }}"
