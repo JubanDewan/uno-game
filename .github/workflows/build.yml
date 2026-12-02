@@ -1,8 +1,8 @@
-name: Deploy Static Web to GitHub Pages
+name: Build and Deploy Static Web to GitHub Pages
 
 on:
   push:
-    branches: ["main"] # sesuaikan dengan nama branch utama
+    branches: ["main"] # ganti ke "master" jika branch utamanya master
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
 
       - name: Generate config.js from secrets
         run: |
-          cat << 'EOF' > uno-game-main/config.js
+          cat << 'EOF' > config.js
           export const CFG = {
             apiKey: "${{ secrets.FIREBASE_API_KEY }}",
             authDomain: "${{ secrets.FIREBASE_AUTH_DOMAIN }}",
@@ -43,7 +43,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "." # ubah ke "./uno-game-main" jika ingin root website langsung ke folder tersebut
+          path: "."
 
       - name: Deploy to GitHub Pages
         id: deployment
