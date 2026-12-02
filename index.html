@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#eef0f3">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect x=%2722%27 y=%2710%27 width=%2756%27 height=%2780%27 rx=%2710%27 fill=%27%23e5383b%27/%3E%3C/svg%3E">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{color-scheme:light dark;--bg:#eef0f3;--fg:#15171a;--pn:#fff;--mut:#6b717b;--ln:#d5d9e0;--R:#e5383b;--Y:#f5b700;--G:#27a05b;--B:#2f6fdb}
 @media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#eceef2;--pn:#1f2227;--mut:#99a0ab;--ln:#323740}}
@@ -198,7 +199,6 @@ h1.logo span:nth-child(2){transform:rotate(3deg) translateY(-3px)}
 .chip{border:3px solid var(--ol);border-radius:18px;background:var(--pn);text-align:center;padding:8px 2px 6px;box-shadow:0 4px 0 var(--ol)}
 .chip .mdi{font-size:22px;margin:0 auto 2px;width:fit-content;color:var(--B)}.chip:nth-child(2) .mdi{color:var(--Y)}.chip:nth-child(3) .mdi{color:var(--G)}.chip:nth-child(4) .mdi{color:var(--R)}
 .chip b{display:block;font-size:17px;line-height:1.1}.chip small{font-size:10px;color:var(--mut);font-weight:600}
-/* navigasi bawah */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--pn);border:3px solid var(--ol);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 var(--ol);max-width:560px;margin:0 auto}
 button.ni{flex:1;flex-direction:column;gap:2px;border:0;background:none;box-shadow:none;padding:4px 0 2px;font-size:11px;font-weight:600;color:var(--mut);position:relative;border-radius:16px}
 button.ni .mdi{font-size:24px;width:48px;height:32px;display:grid;place-items:center;border-radius:14px;border:3px solid transparent;transition:transform .18s cubic-bezier(.2,.9,.3,1.6),background .15s}
@@ -224,14 +224,12 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .th{border-radius:16px;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)}.th.sel{outline:4px solid var(--Y)}
 .msg{border:2px solid var(--ol);border-radius:18px}.msg.out{background:var(--B)}
 .rk li b{border:2px solid var(--ol)}
-/* lobi */
 .codec{text-align:center}.code{font-size:50px;font-weight:700;letter-spacing:10px;line-height:1.1;padding-left:10px}
 .plg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 .pcd{display:flex;align-items:center;gap:8px;background:var(--pn);border:3px solid var(--ol);border-radius:18px;padding:8px 10px;box-shadow:0 4px 0 var(--ol);min-width:0}
 .pcd .av{border:3px solid var(--ol)}.pnm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .pcd .mdi{font-size:18px;color:var(--Y)}.pcd .mdi-microphone{color:var(--G)}
 .pcd.spk{box-shadow:0 0 0 4px var(--G),0 4px 0 4px var(--ol)!important}
-/* permainan */
 .gm{gap:6px}.gm .bar{margin:0;align-items:center}
 .chipr{background:var(--Y);color:#2b1d00;border:3px solid var(--ol);border-radius:14px;padding:3px 12px;font-weight:700;box-shadow:0 3px 0 var(--ol);letter-spacing:2px}
 .tbl{position:relative;flex:1;min-height:0;--cw:46px;--ch:68px;--rs:min(36vw,170px)}
@@ -275,7 +273,6 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
   h1.logo{font-size:40px}.hero{display:none}
 }
 @media(max-width:380px){.stats{gap:6px}.chip b{font-size:15px}h1.logo{font-size:52px}}
-/* dialog konfirmasi (pengganti alert) & tombol salin/tempel */
 .dov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:24px;z-index:200;animation:dfade .15s ease-out}
 @keyframes dfade{from{opacity:0}}
 .dbox{position:relative;background:var(--pn);color:var(--fg);border:3px solid var(--ol);border-radius:26px;box-shadow:0 6px 0 var(--ol);max-width:340px;width:100%;padding:44px 20px 20px;text-align:center;animation:dpop .28s cubic-bezier(.2,.9,.3,1.4)}
@@ -290,23 +287,22 @@ button.r{background:var(--R);color:#fff}
 .cpb{margin-top:10px}
 button.chipr{gap:6px;cursor:pointer}button.chipr .mdi{font-size:14px}
 .row .ib{flex:none}
-/* tangan: kartu tidak bertumpuk, bisa digeser kiri-kanan */
 .mehead{position:relative;z-index:3}
 .hand{justify-content:flex-start;pointer-events:auto;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .hand::-webkit-scrollbar{display:none}
 .hand .c:first-child{margin-left:auto}.hand .c:last-child{margin-right:auto}
 .hs{height:10px;margin:2px 26px 0;border:2px solid var(--ol);border-radius:6px;background:#0002;overflow:hidden}
 .hs i{display:block;height:100%;background:var(--Y);border-radius:3px;min-width:14px}
-/* transisi Zoom-to-Reveal */
-#zt{position:fixed;inset:0;z-index:-1;display:none;place-items:center;background:var(--ol);pointer-events:none}
-#zt .zc{display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;font-weight:700;letter-spacing:2px}
-#zt .c{--cw:84px;--ch:124px;width:84px;height:124px;font-size:34px;animation:zwob .9s ease-in-out infinite alternate}
-@keyframes zwob{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-5px)}}
+#zb{position:fixed;inset:0;z-index:54;display:none;background:radial-gradient(circle at 50% 50%,#2b3868 0%,#151c36 55%,#090c18 100%);pointer-events:none}
+#zt{position:fixed;inset:0;z-index:57;display:none;place-items:center;background:transparent;pointer-events:none}
+#zt .zc{display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;font-weight:700;letter-spacing:2px;will-change:transform,opacity}
+#zt .zc span{text-shadow:0 2px 10px #0008;will-change:opacity,transform}
+#zt .c{--cw:84px;--ch:124px;width:84px;height:124px;font-size:34px;box-shadow:0 12px 30px #0008,0 0 0 3px var(--ol);animation:zwob 1.1s ease-in-out infinite alternate}
+@keyframes zwob{from{transform:rotate(-5deg) translateY(2px)}to{transform:rotate(5deg) translateY(-4px)}}
 #app.dealing{pointer-events:none}
 #app.dealing .hand .c,#app.dealing #disc{visibility:hidden}
 #app.dealing .sav .cnt{visibility:hidden}#app.dealrun .sav .cnt{visibility:visible}
 @keyframes cpop{from{transform:translateY(70px) scale(.3);opacity:0}}
-/* perbaikan tumpang tindih & pemotongan (v19) */
 .sx{transform:translate(-50%,-50%) scale(var(--ss,1))}
 .hand{margin-top:0;padding:30px 16px 8px}
 .mehead{z-index:auto}
@@ -322,14 +318,17 @@ html.ing #toast{bottom:230px}
 @media(orientation:landscape) and (max-height:520px){.tbl{--mx:40px;--my:26px}.felt{inset:calc(var(--my) - 12px) 0}
   .pile small{display:none}
   .bar .ib{width:38px;height:38px}.bar .ib .mdi{font-size:20px}button.chipr{padding:2px 10px;font-size:14px}
-  /* tata letak landscape: balon status di kiri, kartu di kanan */
   .me{display:grid;grid-template-columns:minmax(140px,28%) 1fr;grid-template-areas:"b h" "b s";column-gap:8px;align-items:end}
   .mehead{grid-area:b;flex-direction:column;align-items:stretch;padding:0 0 4px}.hand{grid-area:h}.hs{grid-area:s;margin:2px 10px 0}.spec{grid-area:h}
 }
-/* transisi bulat: #app selalu setinggi layar agar lingkaran tidak terpotong kotak isi halaman */
 #shell{min-height:100vh;min-height:100dvh;width:100%}
+#shell.zting{position:relative;z-index:55;will-change:clip-path}
 #app{min-height:100vh;min-height:100dvh}
-#zr{position:fixed;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:7px solid var(--Y);box-shadow:0 0 0 4px var(--ol),inset 0 0 0 4px var(--ol);z-index:60;display:none;pointer-events:none;transform:scale(0)}
+#shell.zting #app{will-change:transform,opacity;transform-origin:50% 50%}
+#zr{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:56;display:none;pointer-events:none;overflow:visible}
+#zr circle{fill:none;cx:50%;cy:50%}
+#zr .zo{stroke:var(--ol);stroke-width:14}
+#zr .zi{stroke:var(--Y);stroke-width:7}
 </style>
 </head>
 <body>
@@ -338,156 +337,138 @@ html.ing #toast{bottom:230px}
 <div id="ntf" role="alert"></div>
 <div id="pnl"></div>
 <div id="dlg"></div>
-<div id="zr" aria-hidden="true"></div>
+<div id="zb" aria-hidden="true"></div>
+<svg id="zr" aria-hidden="true"><circle class="zo" cx="50%" cy="50%" r="0px"/><circle class="zi" cx="50%" cy="50%" r="0px"/></svg>
 <div id="zt" aria-hidden="true"><div class="zc"><div class="c back"></div><span>Memuat…</span></div></div>
 <div id="vc" style="position:fixed;left:-9999px;top:0"></div>
 <script>
 (function(){var show=function(m){var a=document.getElementById('app');if(a&&!window.__ok)a.innerHTML='<p style="padding:20px;color:#c0392b;font:15px system-ui">'+m+'</p>'};
-addEventListener('error',function(e){show('Game gagal dimuat: '+(e.message||'skrip tidak bisa diunduh (Firebase SDK terblokir atau tidak ada internet).'))},true);
-setTimeout(function(){show('Game belum termuat. Cek internet, buka file lewat hosting atau server (bukan pratinjau chat), lalu muat ulang tanpa cache (Ctrl+Shift+R).')},22000)})();
+addEventListener('error',function(e){show('Game gagal dimuat: '+(e.message||'skrip tidak bisa diunduh.'))},true);
+setTimeout(function(){show('Game belum termuat. Cek internet lalu muat ulang tanpa cache (Ctrl+Shift+R).')},22000)})();
 </script>
 <script type="module">
-const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
-let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,linkWithPopup,db,auth;
-
-const APP_VER='21';
-const VOICE_API='https://uno-game-voice.jubandewan.workers.dev'; // isi dengan URL Worker penerbit token LiveKit, mis. https://uno-voice.namamu.workers.dev (lihat voice-worker.js) // naikkan setiap rilis; dipakai untuk mendeteksi versi baru
+const APP_VER='22';
+const API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-let pid=null,authErr=null,ct,sdkMsg='Memuat Firebase…',sdkErr=''; // pid = uid akun Google (sama di semua perangkat), diisi setelah login
-let room=null,S=null,unsub=null,pick=null,lastRect=null,tt,leaving=false;
+let pid=null,authErr=null,sdkMsg='Menghubungkan ke server…',sdkErr='';
+let room=null,S=null,roomTimer=null,roomEtag='',pick=null,lastRect=null,tt,leaving=false,actBusy=false;
 const COL={R:'Merah',Y:'Kuning',G:'Hijau',B:'Biru'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)};
 
-/* ===== Aturan permainan ===== */
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// Kartu: warna(R/Y/G/B/W)+nilai(0-9, S=skip, R=reverse, D=+2, W=wild, F=+4)
-const mkDeck=()=>{const d=[];for(const c of'RYGB'){d.push(c+'0');for(let i=1;i<10;i++)d.push(c+i,c+i);for(const v of'SRD')d.push(c+v,c+v)}for(let i=0;i<4;i++)d.push('WW','WF');return shuffle(d)};
-const lab=c=>({S:'⊘',R:'⇄',D:'+2',W:'W',F:'+4'}[c.slice(1)]||c.slice(1));
-const nm=(c,col)=>c[0]==='W'?(c==='WF'?'+4':'Wild')+' ('+COL[col]+')':COL[c[0]]+' '+lab(c);
-const top=s=>s.discard[s.discard.length-1];
-const ok=(s,c)=>c[0]==='W'||c[0]===s.color||c.slice(1)===top(s).slice(1);
-const step=s=>{const n=s.players.length;do{s.turn=((s.turn+s.dir)%n+n)%n}while(!s.players[s.turn].hand.length)}; // lompat ke pemain berikutnya yang masih punya kartu
-const adv=(s,k=1)=>{for(let i=0;i<k;i++)step(s);s.drew=false};
-const nxt=s=>{const n=s.players.length;let i=s.turn;do{i=((i+s.dir)%n+n)%n}while(!s.players[i].hand.length);return s.players[i]};
-function take(s,p,k){for(let i=0;i<k;i++){if(!s.draw.length){const t=s.discard.pop();s.draw=shuffle(s.discard);s.discard=[t]}if(s.draw.length)p.hand.push(s.draw.pop())}}
-function eff(s,c){
-  const v=c.slice(1),na=s.players.filter(p=>p.hand.length).length;
-  if(c==='WF'){take(s,nxt(s),4);adv(s,2)}
-  else if(v==='D'){take(s,nxt(s),2);adv(s,2)}
-  else if(v==='S')adv(s,2);
-  else if(v==='R'){s.dir*=-1;adv(s,na==2&&s.players[s.turn].hand.length?0:1)} // tersisa 2 pemain: reverse = main lagi
-  else adv(s)
-}
-function deal(s){
-  if(s.host!==pid)throw'Hanya host yang bisa memulai';
-  if(s.players.length<2)throw'Minimal 2 pemain';
-  s.draw=mkDeck();s.dir=1;s.drew=false;s.winner=null;s.log='Permainan dimulai!';
-  const gid=Math.random().toString(36).slice(2,9); // id unik tiap permainan, dipakai agar skor dicatat tepat sekali
-  s.players.forEach(p=>{p.hand=[];p.rank=0;p.w=0;p.l=0;p.g=gid;p.n=s.players.length;take(s,p,7)}); // w=1: penonton, n: jumlah pemain awal
-  let c;do{c=s.draw.pop();if(c==='WF')s.draw.unshift(c)}while(c==='WF');
-  s.discard=[c];s.color=c[0]==='W'?'RYGB'[Math.random()*4|0]:c[0];
-  const n=s.players.length;s.turn=((Math.random()*n|0)+n-1)%n;eff(s,c);s.status='playing'; // pemain pertama acak
-  s.log='Permainan dimulai! '+s.players[s.turn].name+' jalan pertama'
-}
-function play(s,i,col){
-  const p=s.players[s.turn],c=p.hand[i];
-  if(s.status!=='playing'||p.id!==pid||!c)throw'Bukan giliranmu';
-  if(s.drew&&i!==p.hand.length-1)throw'Hanya kartu yang baru diambil yang boleh dimainkan';
-  if(!ok(s,c))throw'Kartu tidak cocok';
-  p.hand.splice(i,1);s.discard.push(c);s.color=c[0]==='W'?col:c[0];
-  s.log=p.name+' memainkan '+nm(c,s.color);
-  if(!p.hand.length){ // pemain ini habis kartu: dapat peringkat, permainan lanjut sampai tersisa 1 pemain
-    p.rank=nextRank(s);s.log+=' dan selesai di peringkat '+p.rank+'!';
-    const rest=s.players.filter(q=>q.hand.length);
-    if(rest.length<=1){if(rest[0]){rest[0].rank=nextRank(s);rest[0].l=1}s.status='finished';s.winner=p.name;return} // l=1: pemain terakhir yang kalah // winner = pemain yang mengakhiri permainan (tetap sesuai rules); juara = rank 1
-  }
-  eff(s,c)
-}
-const nextRank=s=>Math.max(0,...s.players.map(q=>q.rank||0))+1;
-function removeP(s,id){ // pemain keluar: hilang dari room; kartunya kembali ke tumpukan; sisa 1 pemain aktif = menang (yang keluar menyerah)
-  const i=s.players.findIndex(p=>p.id===id);if(i<0)return false;
-  const p=s.players[i],pl=s.status==='playing',was=pl&&s.turn===i;
-  if(pl&&p.hand.length)s.draw=shuffle([...s.draw,...p.hand]);
-  s.players.splice(i,1);s.pids=s.pids.filter(x=>x!==id);
-  const n=s.players.length;
-  if(!pl||!n){s.log=p.name+' keluar';return}
-  if(i<s.turn)s.turn--;else if(was){s.turn=((s.dir>0?i:i-1)%n+n)%n;s.drew=false}
-  s.turn=((s.turn%n)+n)%n;
-  const rest=s.players.filter(q=>q.hand.length);
-  if(rest.length<=1){if(rest[0])rest[0].rank=nextRank(s);s.status='finished';s.winner=rest[0]?rest[0].name:p.name;s.log=p.name+' keluar (menyerah)'}
-  else{if(!s.players[s.turn].hand.length)step(s);s.log=p.name+' keluar dari permainan'}
-}
-function drawCard(s){
-  const p=s.players[s.turn];
-  if(s.status!=='playing'||p.id!==pid||s.drew)throw'Tidak bisa mengambil kartu';
-  const n=p.hand.length;take(s,p,1);s.log=p.name+' mengambil kartu';
-  if(p.hand.length>n&&ok(s,p.hand[n]))s.drew=true;else adv(s)
+/* ===== Client API Helper (Zero Firebase SDK) ===== */
+let JWT=st.get('uno_jwt')||'';
+let PUB={googleClientId:''};
+async function api(path,opt={}){
+  const headers={'Content-Type':'application/json',...(opt.headers||{})};
+  if(JWT)headers.Authorization='Bearer '+JWT;
+  const res=await fetch(API+path,{method:opt.method||'GET',headers,body:opt.body?JSON.stringify(opt.body):undefined});
+  if(res.status===304)return{_304:true};
+  const data=await res.json().catch(()=>({}));
+  if(res.status===401&&JWT){JWT='';st.set('uno_jwt',null);resetSession();ready=true;render()}
+  if(!res.ok)throw data.error||('Server error ('+res.status+')');
+  data._etag=res.headers.get('ETag')||'';
+  return data
 }
 
-/* ===== Firebase ===== */
-async function act(fn,code=room){
+/* ===== Pembantu Kartu Lokal ===== */
+const lab=c=>({S:'⊘',R:'⇄',D:'+2',W:'W',F:'+4'}[c.slice(1)]||c.slice(1));
+const top=s=>s.discard[s.discard.length-1];
+const ok=(s,c)=>c[0]==='W'||c[0]===s.color||c.slice(1)===top(s).slice(1);
+const hcnt=p=>p.id===pid?p.hand.length:(p.handCount??p.hand.length);
+
+/* ===== Sinkronisasi Room (Polling + ETag) ===== */
+function applyRoomSnapshot(next){
+  const prev=S;
+  S=next;
+  if(!S||!Array.isArray(S.players)||!S.players.some(p=>p.id===pid)){
+    const l=leaving;detach();if(!l)toast('Kamu tidak lagi berada di room');return
+  }
+  try{recordGame(S)}catch(e){console.error(e)}
+  try{render();fx(prev,S)}catch(e){console.error(e)}
+}
+
+async function pollRoom(){
+  if(!room)return;
+  const code=room;
   try{
-    await runTransaction(db,async t=>{
-      const ref=doc(db,'rooms',code),sn=await t.get(ref);
-      if(!sn.exists())throw'Room tidak ditemukan';
-      const s=sn.data();if(fn(s)!==false)t.set(ref,s)
-    });return true
-  }catch(e){toast(typeof e==='string'?e:'Gagal: '+(e.code||e.message));sfx('err');return false}
+    const d=await api('/api/room/'+code,{headers:roomEtag?{'If-None-Match':roomEtag}:{}});
+    if(room!==code||d._304)return;
+    if(d._etag)roomEtag=d._etag;
+    if(d.closed){const l=leaving;detach();if(!l)toast('Room ditutup oleh host');return}
+    if(d.kicked){const l=leaving;detach();if(!l)toast('Kamu tidak lagi berada di room');return}
+    if(Array.isArray(d.chat))updateRoomChat(d.chat);
+    if(d.room)applyRoomSnapshot(d.room)
+  }catch{}
 }
-const delRoom=async c=>{ // tutup room: riwayat chat ikut dihapus
-  try{const q=await getDocs(collection(db,'rooms',c,'chat'));await Promise.all(q.docs.map(d=>deleteDoc(doc(db,'rooms',c,'chat',d.id))))}catch(e){/* hapus semampunya */}
-  try{await deleteDoc(doc(db,'rooms',c));return true}catch(e){return false}
-};
-function enter(code){
-  room=code;st.set('room',code);unsub&&unsub();
-  unsub=onSnapshot(doc(db,'rooms',code),sn=>{
-    const prev=S;
-    if(!sn.exists()){const l=leaving;detach();if(!l)toast('Room ditutup oleh host');return} // host menutup room: semua anggota otomatis keluar
-    S=sn.data();
-    if(!S.players.some(p=>p.id===pid)){const l=leaving;detach();if(!l)toast('Kamu tidak lagi berada di room');return}
-    if(!rcUn)listenRoomChat(code);
-    try{recordGame(S)}catch(e){console.error(e)} // skor dicatat lebih dulu & tidak terhalang error tampilan
-    try{render();fx(prev,S)}catch(e){console.error(e)}
-  },e=>{detach();toast('Firestore error: '+e.code)})
+
+function enter(code,initial=null){
+  room=code;st.set('room',code);roomEtag='';rcMsgs=[];rcUnread=0;rcFirst=true;
+  clearInterval(roomTimer);
+  if(initial)applyRoomSnapshot(initial);
+  pollRoom();
+  roomTimer=setInterval(()=>{if(!document.hidden)pollRoom()},1200)
 }
-function detach(){voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;pick=null;st.set('room',null);render()}
+
+function detach(){
+  voiceLeave();clearInterval(roomTimer);roomTimer=null;roomEtag='';
+  rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}
+  leaving=false;room=null;S=null;pick=null;st.set('room',null);render()
+}
+
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Masuk dengan username dulu');return null}return ME.name};
+
+async function roomAction(action,extra={}){
+  if(!room||actBusy)return false;
+  actBusy=true;
+  try{
+    const d=await api('/api/room/'+room+'/action',{method:'POST',body:{action,...extra}});
+    roomEtag='';
+    if(d.closed){detach();return true}
+    if(d.room)applyRoomSnapshot(d.room);
+    return true
+  }catch(e){toast(typeof e==='string'?e:'Gagal');sfx('err');return false}
+  finally{actBusy=false}
+}
 
 const A=window.A={
   async create(){
     const name=myName();if(!name)return;
-    const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
-    try{await setDoc(doc(db,'rooms',code),{host:pid,status:'lobby',pids:[pid],players:[{id:pid,name,hand:[],c:ME.color}],draw:[],discard:[],turn:0,dir:1,color:'R',drew:false,log:'',winner:null});enter(code)}
-    catch(e){toast('Gagal membuat room: '+(e.code||e.message))}
+    try{
+      const d=await api('/api/room/create',{method:'POST'});
+      enter(d.code,d.room)
+    }catch(e){toast(typeof e==='string'?e:'Gagal membuat room')}
   },
   async join(){
     const name=myName();if(!name)return;
     const code=$('#code').value.trim().toUpperCase();if(code.length!==4)return toast('Kode room terdiri dari 4 huruf');
-    const done=await act(s=>{
-      if(s.pids.includes(pid))return false;
-      if(s.players.length>=10)throw'Room penuh (maks. 10 pemain)';
-      s.players.push({id:pid,name,hand:[],c:ME.color,w:s.status==='lobby'?0:1});s.pids.push(pid) // room yang sedang berjalan: masuk sebagai penonton
-    },code);
-    if(done)enter(code)
+    try{
+      const d=await api('/api/room/'+code+'/join',{method:'POST'});
+      enter(d.code,d.room)
+    }catch(e){toast(typeof e==='string'?e:'Gagal bergabung')}
   },
-  start:()=>act(deal),
+  start:()=>roomAction('start'),
   async leave(){
-    const code=room;
-    if(S&&S.host===pid){ // host keluar = menutup room
+    if(S&&S.host===pid){
       if(!(await askConfirm({title:'Tutup room?',text:'Semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, tutup',icon:'alert',danger:true})))return;
-      leaving=true;if(!(await delRoom(code))){leaving=false;return toast('Gagal menutup room — periksa rules Firestore')}
-    }else if(S){leaving=true;await act(s=>removeP(s,pid))}
+    }
+    leaving=true;
+    await roomAction('leave');
     detach()
   },
-  tap(i,ev){lastRect=ev&&ev.currentTarget.getBoundingClientRect();const c=S.players[S.turn].hand[i];if(c[0]==='W'){if(!ok(S,c))return;pick=i;render()}else act(s=>play(s,i))},
-  col(c){const i=pick;pick=null;render();act(s=>play(s,i,c))},
+  tap(i,ev){
+    lastRect=ev&&ev.currentTarget.getBoundingClientRect();
+    const c=S.players[S.turn].hand[i];
+    if(c[0]==='W'){if(!ok(S,c))return;pick=i;render()}
+    else roomAction('play',{index:i})
+  },
+  col(c){const i=pick;pick=null;render();roomAction('play',{index:i,color:c})},
   cancel(){pick=null;render()},
-  draw:()=>act(drawCard),
+  draw:()=>roomAction('draw'),
   snd(){mute=!mute;st.set('mute',mute?'1':'0');render();sfx('turn')},
-  pass:()=>act(s=>{if(!s.drew||s.players[s.turn].id!==pid)throw'Tidak bisa melewati';adv(s)}),
-  again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.players.forEach(p=>{p.hand=[];p.w=0})}) // peringkat & id permainan dipertahankan sampai permainan berikutnya, supaya skor tetap bisa dicatat
+  pass:()=>roomAction('pass'),
+  again:()=>roomAction('again')
 };
 
 /* ===== Suara (sintesis WebAudio, tanpa file) ===== */
@@ -524,12 +505,12 @@ function fly(from,to,html,delay,after,dur=420){
   const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
   c.animate([{transform:`translate(${dx}px,${dy}px) scale(${from.width/to.width}) rotate(-12deg)`},{transform:'none'}],{duration:dur,delay,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}).onfinish=()=>{c.remove();after&&after()}
 }
-function bindHS(){ // indikator posisi geser kartu di tangan
+function bindHS(){
   const h=$('.hand'),t=$('.hs'),i=t&&t.firstChild;if(!h||!i)return;
   const u=()=>{const r=h.clientWidth/h.scrollWidth;t.style.visibility=r>=.995?'hidden':'visible';i.style.width=(r*100)+'%';i.style.marginLeft=(h.scrollLeft/h.scrollWidth*100)+'%'};
   h.addEventListener('scroll',u,{passive:true});u()
 }
-function throwCard(from,t,c,col){ // kartu dilempar dengan efek 3D sederhana (translate3d + rotateX/Z)
+function throwCard(from,t,c,col){
   const d=$('#disc');if(!from||!t||!d)return;
   const dr=d.getBoundingClientRect(),w=document.createElement('div');
   w.style.cssText=`position:fixed;left:${dr.left}px;top:${dr.top}px;width:${dr.width}px;height:${dr.height}px;perspective:520px;pointer-events:none;z-index:50`;
@@ -544,22 +525,22 @@ const RX=40,RY=38;
 let ellC={k:'',cum:null};
 function ellTable(a,b){const k=Math.round(a)+'x'+Math.round(b);if(ellC.k===k)return ellC.cum;const N=360,cum=[0];let x0=0,y0=b;for(let i=1;i<=N;i++){const f=Math.PI/2+i/N*2*Math.PI,x=a*Math.cos(f),y=b*Math.sin(f);cum.push(cum[i-1]+Math.hypot(x-x0,y-y0));x0=x;y0=y}ellC={k,cum};return cum}
 function ellPt(u,a,b,cum){const L=cum[cum.length-1],s=(((u%1)+1)%1)*L;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const t=(s-cum[lo])/((cum[hi]-cum[lo])||1),f=Math.PI/2+((lo+t)/(cum.length-1))*2*Math.PI;return[a*Math.cos(f),b*Math.sin(f)]}
-function placeSeats(rot){ // kursi berjarak sama sepanjang keliling meja; ukuran kursi menyesuaikan agar tidak saling menimpa
+function placeSeats(rot){
   const t=$('#tbl');if(!t)return;const n=+t.dataset.n,W=t.clientWidth,H=t.clientHeight;if(!W||!H)return;
   const cs=getComputedStyle(t),mx=parseFloat(cs.getPropertyValue('--mx'))||44,my=parseFloat(cs.getPropertyValue('--my'))||52;
   const a=Math.max(60,W/2-mx),b=Math.max(40,H/2-my),cum=ellTable(a,b);
   const ss=Math.max(.5,Math.min(1,cum[cum.length-1]/n/108));t.style.setProperty('--ss',ss.toFixed(3));
-  const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,av=land?36:48; // tumpukan kartu mengecil agar tidak menyentuh kursi atas/bawah
+  const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,av=land?36:48;
   const ext=Math.max(av*.61+(land?6:27),av*.61+12)*ss,half=b-ext-4,cw=Math.max(24,Math.min(land?34:46,(2*half-(land?0:17))/1.92));
   t.style.setProperty('--cw',cw.toFixed(1)+'px');t.style.setProperty('--ch',(cw*1.48).toFixed(1)+'px');
   const fl=t.querySelector('.trk .flow');if(fl){fl.setAttribute('rx',a/W*100);fl.setAttribute('ry',b/H*100)}
   t.querySelectorAll('.sx').forEach(e=>{const[x,y]=ellPt(+e.dataset.r/n+rot/360,a,b,cum);e.style.left=(W/2+x)+'px';e.style.top=(H/2+y)+'px'})
 }
-function ringTarget(){ // pemain yang sedang jalan dibawa ke posisi atas meja
+function ringTarget(){
   if(!S||S.status!=='playing'||!follow())return 0;
   const n=S.players.length,mi=S.players.findIndex(p=>p.id===pid);return 180-((S.turn-mi+n)%n)*360/n
 }
-function animRing(){ // meja berputar halus; arah putar mengikuti arah permainan
+function animRing(){
   const tgt=ringTarget();let d=((tgt-ringRot)%360+360)%360;
   if(d>359.5||d<.5){ringRot=tgt;placeSeats(ringRot);return}
   if(S.dir===1)d-=360;
@@ -567,14 +548,14 @@ function animRing(){ // meja berputar halus; arah putar mengikuti arah permainan
   const step=t=>{const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ringRot=from+(to-from)*e;placeSeats(ringRot);if(k<1)ringRaf=requestAnimationFrame(step);else ringRot=to%360};
   ringRaf=requestAnimationFrame(step)
 }
-function fx(a,b){ // bandingkan state lama & baru: animasi + suara
+function fx(a,b){
   if(!a||!b)return;
   if(a.status!=='playing'){
-    if(b.status==='playing'){sfx('start');if(zoomOn()&&b.players.some(p=>p.id===pid&&!p.w)){dealState=1;if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}}} // kartu dibagikan ke setiap pemain
+    if(b.status==='playing'){sfx('start');if(zoomOn()&&b.players.some(p=>p.id===pid&&!p.w)){dealState=1;if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}}}
     return
   }
-  const me=b.players.findIndex(p=>p.id===pid),ap=a.turn,tp=b.players.filter(p=>!p.w).length;
-  if(a.players.length!==b.players.length){if(b.status==='finished'&&me>=0&&b.players[me].rank)setTimeout(sfx,300,'win');return} // ada yang masuk/keluar
+  const me=b.players.findIndex(p=>p.id===pid),ap=a.turn;
+  if(a.players.length!==b.players.length){if(b.status==='finished'&&me>=0&&b.players[me].rank)setTimeout(sfx,300,'win');return}
   if(b.discard.length>a.discard.length){
     const c=b.discard[b.discard.length-1],t=$('#disc .c:last-child'),v=c.slice(1);
     const from=ap===me&&lastRect?lastRect:rect(`.sx[data-p="${ap}"] .sav`);lastRect=null;
@@ -582,7 +563,7 @@ function fx(a,b){ // bandingkan state lama & baru: animasi + suara
     sfx('play');const k=c==='WF'||v==='D'?'plus':{S:'skip',R:'rev',W:'wild'}[v];k&&setTimeout(sfx,150,k)
   }
   b.players.forEach((p,i)=>{
-    const o=a.players[i],g=o?p.hand.length-o.hand.length:0;
+    const o=a.players[i],g=o?hcnt(p)-hcnt(o):0;
     if(g>0){
       sfx('draw');
       for(let k=0;k<g;k++){
@@ -592,161 +573,169 @@ function fx(a,b){ // bandingkan state lama & baru: animasi + suara
           f&&fly(rect('#dp'),{left:f.left+f.width/2-w/2,top:f.top,width:w,height:w*1.5},'<div class="c back mini"></div>',k*120)}
       }
     }
-    if(o&&p.hand.length===1&&o.hand.length>1)setTimeout(sfx,350,'uno')
+    if(o&&hcnt(p)===1&&hcnt(o)>1)setTimeout(sfx,350,'uno')
   });
   const mp=b.players[me],mo=a.players[me];
-  if(b.players.some((p,i)=>i!==me&&!p.hand.length&&a.players[i]&&a.players[i].hand.length))setTimeout(sfx,300,'wild');
+  if(b.players.some((p,i)=>i!==me&&!hcnt(p)&&a.players[i]&&hcnt(a.players[i])))setTimeout(sfx,300,'wild');
   if(b.status==='finished'){if(mp.rank)setTimeout(sfx,500,mp.l?'lose':'win')}
-  else if(!mp.hand.length&&mo.hand.length)setTimeout(sfx,500,'win');
+  else if(!hcnt(mp)&&hcnt(mo))setTimeout(sfx,500,'win');
   else if(b.turn===me&&a.turn!==me)setTimeout(sfx,350,'turn')
 }
 addEventListener('resize',()=>{if(room&&S)render()});
 
-/* ===== Profil, teman & papan peringkat (dengan cache) ===== */
+/* ===== Profil, teman & papan peringkat ===== */
 const COLORS=['#e5383b','#f5b700','#27a05b','#2f6fdb','#8e44ad','#e67e22','#16a085','#34495e'],UNRE=/^@[a-z0-9_]{3,16}$/;
-let ME=null,AU=null,ready=false,pcol=null,authStarted=false;
+let ME=null,AU=null,ready=false,pcol=null,inboxTimer=null;
 const C={get:k=>{try{return JSON.parse(localStorage.getItem('uno_'+k))}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem('uno_'+k):localStorage.setItem('uno_'+k,JSON.stringify(v))}catch{}}};
-const errMsg=e=>typeof e==='string'?e:e&&e.code==='permission-denied'?'Ditolak Firestore rules — pastikan rules terbaru sudah dipublish':'Gagal: '+((e&&(e.code||e.message))||e);
+const errMsg=e=>typeof e==='string'?e:'Gagal: '+((e&&e.message)||e);
 const avatar=(p,z=30)=>`<i class="av" style="background:${p.color};width:${z}px;height:${z}px;font-size:${z*.45}px">${esc((p.name||'?')[0].toUpperCase())}</i>`;
-// Versi data publik: meta/app.v naik setiap ada perubahan profil/skor. Cache dipakai selama versinya sama.
-const ver=async()=>{const d=await getDoc(doc(db,'meta','app'));return d.exists()?d.data().v:0};
-const bump=()=>setDoc(doc(db,'meta','app'),{v:increment(1)},{merge:true}).catch(()=>{});
-async function loadMe(){ // selalu ambil dari server: akun yang sama bisa dipakai di banyak perangkat
-  const d=await getDoc(doc(db,'players',pid));ME=d.exists()?{uid:pid,...d.data()}:null;C.set('me',ME)
-}
-const gp=()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p};
-function authMsg(e){
-  const c=(e&&e.code)||'';
-  return c==='auth/unauthorized-domain'?'Domain '+location.hostname+' belum diizinkan. Tambahkan di Firebase Console → Authentication → Settings → Authorized domains.'
-   :c==='auth/operation-not-allowed'?'Aktifkan Google di Firebase Console → Authentication → Sign-in method.'
-   :c==='auth/network-request-failed'?'Tidak bisa menjangkau Firebase. Cek koneksi internet.'
-   :c==='auth/credential-already-in-use'?'Akun Google ini sudah terdaftar di akun lain.'
-   :c==='auth/account-exists-with-different-credential'?'Email ini sudah dipakai metode login lain.'
-   :'Gagal masuk: '+(c||(e&&e.message)||e)
-}
-function resetSession(){ // dipanggil saat keluar akun
-  unsubIn&&unsubIn();unsubIn=null;inbox={};NB=0;updBadge();ME=null;pid=null;
+
+function resetSession(){
+  clearInterval(inboxTimer);inboxTimer=null;inbox={};NB=0;updBadge();ME=null;AU=null;pid=null;
   ['me','fr','lb','rg','last'].forEach(k=>C.set(k,null));if(room)detach()
 }
-function startAuth(){
-  if(authStarted)return;authStarted=true;
-  getRedirectResult(auth).catch(e=>toast(authMsg(e)));
-  onAuthStateChanged(auth,async u=>{
-    try{
-      if(u&&u.isAnonymous){pid=u.uid;await loadMe();if(!ME){await signOut(auth);return}} // sesi anonim lama dipertahankan hanya jika sudah punya profil
-      AU=u||null;
-      if(u){pid=u.uid;await loadMe()}else resetSession()
-    }catch(e){toast(errMsg(e))}
-    ready=true;stat();render();
-    if(ME){listenInbox();const r=st.get('room');if(r)enter(r);const g=new URLSearchParams(location.search).get('go');if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>goTo(g),600)}}
-  });
-  document.addEventListener('visibilitychange',async()=>{ // data akun bisa berubah dari perangkat lain
-    if(document.hidden||!ME||!pid)return;const o=JSON.stringify(ME);
-    try{await loadMe();if(JSON.stringify(ME)!==o&&!room)render()}catch(e){}
-  })
-}
-Object.assign(A,{
-  async google(){
-    const el=$('#lerr');if(el)el.textContent='';
-    try{await signInWithPopup(auth,gp())}
-    catch(e){
-      const c=e&&e.code;if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
-      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await signInWithRedirect(auth,gp());return}catch(x){e=x}}
-      const m=authMsg(e);if($('#lerr'))$('#lerr').textContent=m;else toast(m)
+
+function renderGoogleBtn(){
+  const box=$('#gbtn');if(!box)return;
+  if(!window.google||!google.accounts||!PUB.googleClientId){
+    setTimeout(renderGoogleBtn,300);return
+  }
+  google.accounts.id.initialize({
+    client_id:PUB.googleClientId,
+    callback:async resp=>{
+      if(!resp||!resp.credential)return;
+      const el=$('#lerr');if(el)el.textContent='Memverifikasi akun Google…';
+      try{
+        const d=await api('/api/auth/google',{method:'POST',body:{idToken:resp.credential}});
+        JWT=d.token;st.set('uno_jwt',JWT);
+        AU=d.user;pid=d.user.uid;ME=d.profile;C.set('me',ME);
+        ready=true;render();
+        if(ME)onSignedIn()
+      }catch(e){if($('#lerr'))$('#lerr').textContent=errMsg(e);else toast(errMsg(e))}
     }
-  },
-  async linkGoogle(){
-    try{await linkWithPopup(auth.currentUser,gp());AU=auth.currentUser;toast('Akun Google terhubung — sekarang bisa dipakai di perangkat lain');if(!room)render();if($('#pnl .pn'))openProfile()}
-    catch(e){const c=e&&e.code;if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')toast(authMsg(e))}
-  },
+  });
+  google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',shape:'pill',text:'signin_with',width:280})
+}
+
+function onSignedIn(){
+  listenInbox();
+  const r=st.get('room');if(r)enter(r);
+  const g=new URLSearchParams(location.search).get('go');
+  if(g){history.replaceState(null,'',location.pathname);setTimeout(()=>goTo(g),600)}
+}
+
+async function boot(){
+  authErr=null;stat();
+  try{
+    PUB=await api('/api/public');
+    if(JWT){
+      sdkMsg='Memeriksa sesi…';stat();
+      const d=await api('/api/me');
+      if(d.user){AU=d.user;pid=d.user.uid;ME=d.profile;C.set('me',ME)}
+    }
+    ready=true;stat();render();
+    if(ME)onSignedIn()
+  }catch(e){
+    authErr='conn';sdkErr=errMsg(e);stat()
+  }
+}
+
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||!ME||!pid||!JWT)return;
+  try{
+    const d=await api('/api/me');
+    if(d.profile&&JSON.stringify(d.profile)!==JSON.stringify(ME)){ME=d.profile;C.set('me',ME);if(!room)render()}
+  }catch{}
+});
+
+Object.assign(A,{
   async logout(){
-    const anon=!!(AU&&AU.isAnonymous);
-    if(!(await askConfirm({title:'Keluar akun?',text:anon?'Akun ini belum terhubung ke Google. Jika keluar, progresmu TIDAK bisa dipulihkan. Hubungkan Google dulu.':'Kamu bisa masuk lagi dengan akun Google yang sama di perangkat mana pun.',ok:'Keluar',icon:'logout',danger:anon})))return;
-    A.close();await signOut(auth)
+    if(!(await askConfirm({title:'Keluar akun?',text:'Kamu bisa masuk lagi dengan akun Google yang sama di perangkat mana pun.',ok:'Keluar',icon:'logout'})))return;
+    A.close();
+    JWT='';st.set('uno_jwt',null);
+    try{window.google&&google.accounts&&google.accounts.id.disableAutoSelect()}catch{}
+    resetSession();ready=true;render()
   },
-  async setup(){ // profil pertama setelah daftar: nickname wajib, username opsional
+  async setup(){
     const nm=$('#nm').value.trim(),un=$('#un').value.trim().toLowerCase().replace(/^(?!@)(?=.)/,'@'),err=m=>{$('#serr').textContent=m};
     if(!nm||nm.length>14)return err('Nickname wajib diisi (maks. 14 karakter)');
     if(un&&!UNRE.test(un))return err('Username diawali @, lalu 3–16 huruf kecil, angka, atau _');
     err('Memproses…');
     try{
-      ME=await runTransaction(db,async t=>{
-        const pr={name:nm,color:COLORS[Math.random()*COLORS.length|0],games:0,wins:0,points:0};
-        if(un){const ur=doc(db,'usernames',un),u=await t.get(ur);if(u.exists()&&u.data().uid!==pid)throw'Username sudah dimiliki pemain lain';if(!u.exists())t.set(ur,{uid:pid});pr.username=un}
-        t.set(doc(db,'players',pid),pr);return{uid:pid,...pr}
-      });
-      C.set('me',ME);bump();render();listenInbox()
+      const d=await api('/api/profile/setup',{method:'POST',body:{name:nm,username:un}});
+      ME=d.profile;C.set('me',ME);render();onSignedIn()
     }catch(e){err(errMsg(e))}
   }
 });
-async function recordGame(S){ // dipanggil di setiap pembaruan room; mencatat skor tepat sekali per permainan (berdasarkan id permainan)
+
+async function recordGame(S){
   const mp=S.players.find(p=>p.id===pid);
   if(!ME||!mp||!mp.g||!(mp.rank>0)||S.status==='playing'||C.get('rg')===mp.g)return;
   C.set('rg',mp.g);
-  const r=mp.rank,n=mp.n||S.players.length,pts=Math.max(0,n-r)*10+(r===1?10:0),w=r===1?1:0;
   try{
-    await setDoc(doc(db,'players',pid),{games:increment(1),wins:increment(w),points:increment(pts)},{merge:true});
-    ME={...ME,games:ME.games+1,wins:ME.wins+w,points:ME.points+pts};C.set('me',ME);C.set('lb',null);bump();toast('+'+pts+' poin')
-  }catch(e){C.set('rg',null);toast('Gagal mencatat skor: '+errMsg(e))}
+    const d=await api('/api/room/'+room+'/record',{method:'POST'});
+    if(d.profile){ME=d.profile;C.set('me',ME);C.set('lb',null);toast('+'+d.pts+' poin')}
+  }catch(e){C.set('rg',null)}
 }
+
 async function getLB(){
-  const v=await ver(),c=C.get('lb');if(c&&c.v===v)return{rows:c.rows,src:'cache'};
-  const q=await getDocs(query(collection(db,'players'),orderBy('points','desc'),limit(20)));
-  const rows=q.docs.map(d=>({uid:d.id,...d.data()}));C.set('lb',{v,rows});return{rows,src:'server'}
+  const d=await api('/api/leaderboard?tab=all');
+  C.set('lb',{v:d.v,rows:d.rows});
+  return{rows:d.rows,src:'server'}
 }
+
 async function getFriends(){
-  const v=await ver(),c=C.get('fr');if(c&&c.v===v)return{rows:c.rows,src:'cache'};
-  const f=await getDocs(collection(db,'players',pid,'friends'));
-  const ps=await Promise.all(f.docs.map(d=>getDoc(doc(db,'players',d.id))));
-  const rows=ps.filter(d=>d.exists()).map(d=>({uid:d.id,...d.data()}));C.set('fr',{v,rows});return{rows,src:'server'}
+  const d=await api('/api/friends');
+  C.set('fr',{v:d.v,rows:d.rows});
+  return{rows:d.rows,src:'server'}
 }
+
 async function findUser(q){
-  q=q.trim().toLowerCase();
-  if(!q.startsWith('@'))throw'Pencarian hanya bisa dengan username yang diawali @';
-  if(!UNRE.test(q))throw'Format username tidak valid';
-  if(q===ME.username)throw'Itu username kamu sendiri';
-  const u=await getDoc(doc(db,'usernames',q));if(!u.exists())throw'Username tidak ditemukan';
-  const d=await getDoc(doc(db,'players',u.data().uid));if(!d.exists())throw'Username tidak ditemukan';
-  return{uid:d.id,...d.data()}
+  const d=await api('/api/friends/find?q='+encodeURIComponent(q.trim().toLowerCase()));
+  return d.player
 }
+
 const PN=()=>$('#pnl');
 const panel=(t,b)=>{rcOpen=false;PN().innerHTML=`<div class="ov" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b>${t}</b><button onclick="A.close()">Tutup</button></div>${b}</div></div>`};
 const urow=(x,extra='',rank='')=>`<li class="${x.uid===pid?'you':''}">${rank}${avatar(x)}<span><b>${esc(x.name)}</b><small class="mut">${x.username?esc(x.username):'belum ada username'}</small></span>${extra}</li>`;
+
 async function openLB(tab='all'){
   panel('Papan peringkat',`<div class="tabs"><button class="${tab==='all'?'p':''}" onclick="A.lb('all')">Global</button><button class="${tab==='fr'?'p':''}" onclick="A.lb('fr')">Teman</button></div><div id="pb" class="mut">Memuat…</div>`);
   try{
-    const r=tab==='all'?await getLB():await getFriends();
-    const rows=[...(tab==='all'?r.rows:[...r.rows,ME])].map(x=>x.uid===pid?{...x,...ME}:x).filter((x,i,a)=>a.findIndex(y=>y.uid===x.uid)===i).sort((a,b)=>b.points-a.points).slice(0,20);
+    const d=await api('/api/leaderboard?tab='+tab);
+    const rows=(d.rows||[]).map(x=>x.uid===pid?{...x,...ME}:x);
     const el=$('#pb');if(!el)return;el.className='';
-    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,`<b>${i+1}</b>`)).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${r.src}. Skor: menang +10, ditambah 10 poin per pemain yang dikalahkan.</p>`:'Belum ada data.'
+    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,`<b>${i+1}</b>`)).join('')}</ul><p class="mut" style="font-size:12px">Skor: menang +10, ditambah 10 poin per pemain yang dikalahkan.</p>`:'Belum ada data.'
   }catch(e){const el=$('#pb');if(el)el.textContent=errMsg(e)}
 }
+
 async function listFriends(){
   const el=$('#fl');if(!el)return;
   try{
     const f=await getFriends(),ids=new Set(f.rows.map(r=>r.uid)),reqs=Object.values(inbox).filter(x=>x.type==='friend');
     let h='';
     if(reqs.length)h+=`<h4>Notifikasi</h4><ul class="lbl">${reqs.map(x=>`<li><span><b>${esc(x.name)}</b><small class="mut">${esc(x.username)} ${esc(x.text)}</small></span>${ids.has(x.from)?'':`<button class="p" onclick="A.befriend('${x.from}')">Tambahkan balik</button>`}<button onclick="A.dismiss('${x.key}')">${ids.has(x.from)?'OK':'Abaikan'}</button></li>`).join('')}</ul>`;
-    h+='<h4>Daftar teman</h4>'+(f.rows.length?`<ul class="lbl">${f.rows.map(x=>urow(x,`<button onclick="A.chat('${x.uid}')">Chat${inbox['c_'+x.uid]?'<span class="dot">●</span>':''}</button><button onclick="A.unfriend('${x.uid}')">Hapus</button>`)).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${f.src}. Chat aktif setelah kalian saling menambahkan.</p>`:'Belum ada teman.');
+    h+='<h4>Daftar teman</h4>'+(f.rows.length?`<ul class="lbl">${f.rows.map(x=>urow(x,`<button onclick="A.chat('${x.uid}')">Chat${inbox['c_'+x.uid]?'<span class="dot">●</span>':''}</button><button onclick="A.unfriend('${x.uid}')">Hapus</button>`)).join('')}</ul><p class="mut" style="font-size:12px">Chat aktif setelah kalian saling menambahkan.</p>`:'Belum ada teman.');
     el.className='';el.innerHTML=h
   }catch(e){el.textContent=errMsg(e)}
 }
+
 function openFriends(){
   panel('Teman',`${ME.username?`<div class="row"><input id="fq" placeholder="Cari username, mis. @budi" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')A.find()"><button class="p" onclick="A.find()">Cari</button></div>`:`<div class="card" style="margin:0 0 8px"><b>Atur username dulu</b><p class="mut" style="margin:4px 0 10px;font-size:14px">Username (berawalan @) dibutuhkan untuk mencari dan menambah teman.</p><button class="p" onclick="A.panel('pf')">${ic('account-edit')} Atur username</button></div>`}<div id="fres" style="margin-top:8px"></div><div id="fl" class="mut" style="margin-top:8px">Memuat…</div>`);listFriends()
 }
+
 function openProfile(){
   pcol=ME.color;
-  panel('Profil',`<div style="text-align:center">${avatar(ME,64)}<div class="mut" style="margin-top:6px;font-size:13px">${esc((AU&&AU.email)||'')}${AU&&AU.isAnonymous?' · akun belum terhubung':''}</div></div>
+  panel('Profil',`<div style="text-align:center">${avatar(ME,64)}<div class="mut" style="margin-top:6px;font-size:13px">${esc((AU&&AU.email)||'')}</div></div>
   <label class="mut">Nickname</label><input id="pn" maxlength="14" value="${esc(ME.name)}">
   <label class="mut">Username — dibutuhkan untuk mencari &amp; menambah teman</label><input id="pu" maxlength="17" autocapitalize="none" autocomplete="off" placeholder="@username" value="${esc(ME.username||'')}">
   <label class="mut">Warna avatar</label><div class="cols">${COLORS.map(c=>`<button class="sw ${c===pcol?'sel':''}" style="background:${c}" onclick="A.pick('${c}',this)" aria-label="${c}"></button>`).join('')}</div>
   <p class="mut">${ME.games} main · ${ME.wins} menang · ${ME.points} poin</p><button class="p" onclick="A.saveP()">${ic('content-save')} Simpan</button><div id="perr" style="margin-top:8px;font-size:14px"></div>
-  ${AU&&AU.isAnonymous?`<button class="g" style="margin-top:10px;width:100%" onclick="A.linkGoogle()">${ic('google')} Hubungkan akun Google</button>`:''}
   <button style="margin-top:10px;width:100%" onclick="A.logout()">${ic('logout')} Keluar akun</button>`)
 }
+
 Object.assign(A,{
-  panel(n){n==='lb'?openLB('all'):n==='fr'?openFriends():openProfile()},
-  lb:openLB,close(){PN().innerHTML=''},
+  lb:openLB,
   pick(c,b){pcol=c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b))},
   async saveP(){
     const nm=$('#pn').value.trim(),un=$('#pu').value.trim().toLowerCase().replace(/^(?!@)(?=.)/,'@'),e=$('#perr'),old=ME.username||'';
@@ -756,17 +745,8 @@ Object.assign(A,{
     if(!un&&old)return err('Username tidak bisa dikosongkan, hanya bisa diganti');
     e.style.color='';e.textContent='Menyimpan…';
     try{
-      if(un&&un!==old){ // klaim username baru, lepas yang lama (satu transaksi)
-        await runTransaction(db,async t=>{
-          const nr=doc(db,'usernames',un),n=await t.get(nr);
-          if(n.exists()&&n.data().uid!==pid)throw'Username sudah dimiliki pemain lain';
-          if(!n.exists())t.set(nr,{uid:pid});
-          t.set(doc(db,'players',pid),{name:nm,color:pcol,username:un},{merge:true});
-          if(old)t.delete(doc(db,'usernames',old))
-        });
-        ME={...ME,name:nm,color:pcol,username:un}
-      }else{await setDoc(doc(db,'players',pid),{name:nm,color:pcol},{merge:true});ME={...ME,name:nm,color:pcol}}
-      C.set('me',ME);C.set('fr',null);bump();e.style.color='var(--G)';e.textContent='Tersimpan';if(!room)render()
+      const d=await api('/api/profile/update',{method:'POST',body:{name:nm,color:pcol,username:un}});
+      ME=d.profile;C.set('me',ME);C.set('fr',null);e.style.color='var(--G)';e.textContent='Tersimpan';if(!room)render()
     }catch(x){err(errMsg(x))}
   },
   async find(){
@@ -775,15 +755,8 @@ Object.assign(A,{
       el.innerHTML=`<ul class="lbl">${urow(x,isF?'<span class="mut" style="flex:none">sudah berteman</span>':`<button class="p" onclick="A.befriend('${x.uid}')">Tambah</button>`)}</ul>`;PN().__f=x}
     catch(e){el.style.color='var(--R)';el.textContent=errMsg(e)}
   },
-  async befriend(uid){
-    const x=PN().__f;
-    try{await setDoc(doc(db,'players',pid,'friends',uid),{uid});
-      const c=C.get('fr');if(c&&!c.rows.some(r=>r.uid===uid)){c.rows.push(x);C.set('fr',c)} // perbarui cache lokal, tanpa baca ulang
-      $('#fres').textContent='Ditambahkan ke daftar teman';listFriends()}
-    catch(e){$('#fres').textContent=errMsg(e)}
-  },
   async unfriend(uid){
-    try{await deleteDoc(doc(db,'players',pid,'friends',uid));
+    try{await api('/api/friends/remove',{method:'POST',body:{uid}});
       const c=C.get('fr');if(c){c.rows=c.rows.filter(r=>r.uid!==uid);C.set('fr',c)}listFriends()}
     catch(e){toast(errMsg(e))}
   }
@@ -799,7 +772,7 @@ const THEMES=[
  {id:'night',n:'Malam',bg:'linear-gradient(160deg,#1c2536,#0a0e16)',d:1},
  {id:'forest',n:'Hutan',bg:'linear-gradient(160deg,#17372b,#09190f)',d:1},
  {id:'plum',n:'Anggur',bg:'linear-gradient(160deg,#37214f,#140a21)',d:1}];
-let THEME=C.get('theme')||'auto',navOpen=false,NB=0,inbox={},firstSnap=true,unsubIn=null,chatUn=null,chatWith=null,dip=null;
+let THEME=C.get('theme')||'auto',NB=0,inbox={},firstSnap=true,chatTimer=null,chatWith=null,dip=null;
 function applyTheme(id){
   const t=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement.style;
   ['--bgi','--bg','--fg','--pn','--mut','--ln','--ol'].forEach(k=>r.removeProperty(k));r.colorScheme='';
@@ -815,31 +788,31 @@ const inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.stan
 let curTab='main',ringRot=0,ringRaf=0,ringSeen=false;
 const ic=n=>`<i class="mdi mdi-${n}"></i>`;
 const colOf=p=>p.c||p.color||COLORS[[...(p.name||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-const follow=()=>C.get('follow')!==0; // meja berputar mengikuti pemain yang sedang jalan
+const follow=()=>C.get('follow')!==0;
 const setTab=()=>document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('on',b.dataset.t===curTab));
 const navHTML=home=>`<nav class="bnav">${[['main',home?'home':'cards-playing',home?'Beranda':'Room'],['lb','trophy','Peringkat'],['fr','account-group','Teman'],['pf','account-circle','Profil'],...(home?[['st','cog','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}">${ic(i)}<span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
 const hero=()=>`<div class="hero">${[['WW',-22,16],['GS',-13,6],['RS',-5,0],['R3',4,0],['B2',12,6],['Y3',21,16]].map(([c,r,y])=>card(c,'','',`style="--r:${r}deg;--y:${y}px"`)).join('')}</div>`;
-const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
+const delInbox=k=>api('/api/inbox/'+encodeURIComponent(k),{method:'DELETE'}).catch(()=>{});
 const osOn=()=>C.get('os')===1&&'Notification' in window&&Notification.permission==='granted';
-async function osNotify(t,b,act){ // notifikasi sistem hanya saat aplikasi terbuka di latar belakang; klik -> buka sumbernya
+async function osNotify(t,b,act){
   if(!document.hidden||!osOn())return;
   try{
     const o={body:b,icon:'icon-192.png',data:{act:act||''}};
     const reg=navigator.serviceWorker?await navigator.serviceWorker.getRegistration().catch(()=>null):null;
-    if(reg)await reg.showNotification(t,o); // klik ditangani sw.js
+    if(reg)await reg.showNotification(t,o);
     else{const x=new Notification(t,o);x.onclick=()=>{window.focus();goTo(act)}}
   }catch{}
 }
-let rcUn=null,rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
-const goTo=a=>{ // tujuan notifikasi: 'friends' | 'chat:UID' | 'rchat'
+let rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
+const goTo=a=>{
   if(!a)return;
   if(a==='friends')openFriends();
   else if(a.startsWith('chat:'))openChat(a.slice(5));
   else if(a==='rchat'&&room)openRoomChat();
   else if(a==='reload')location.reload()
 };
-function notify(msg,act,title){ // banner yang bisa diklik
+function notify(msg,act,title){
   const n=$('#ntf');n.textContent=msg;n.onclick=()=>{n.className='';goTo(act)};n.className='s';
   clearTimeout(ntT);ntT=setTimeout(()=>n.className='',6000);sfx('turn');osNotify(title||'UNO',msg,act)
 }
@@ -849,34 +822,41 @@ function renderRC(){
   el.innerHTML=rcMsgs.length?rcMsgs.map(m=>`<div class="msg ${m.from===pid?'out':''}">${m.from===pid?'':`<small class="mut">${esc(m.name)}</small>`}${esc(m.text)}</div>`).join(''):'<span class="mut">Belum ada pesan. Sapa pemain lain!</span>';
   el.scrollTop=el.scrollHeight
 }
-function listenRoomChat(code){
-  rcUn&&rcUn();rcMsgs=[];rcUnread=0;rcFirst=true;
-  rcUn=onSnapshot(query(collection(db,'rooms',code,'chat'),orderBy('ts','desc'),limit(50)),sn=>{
-    rcMsgs=sn.docs.map(d=>d.data()).reverse();
-    if(rcFirst){rcFirst=false;updRc();return}
-    const fresh=sn.docChanges().filter(c=>c.type==='added'&&c.doc.data().from!==pid).map(c=>c.doc.data());
-    if(rcOpen)renderRC();
-    else if(fresh.length){rcUnread+=fresh.length;updRc();const x=fresh[fresh.length-1];notify(x.name+': '+x.text,'rchat','Chat room')}
-  },()=>{})
+function updateRoomChat(nextMsgs){
+  const prevLen=rcMsgs.length;
+  const lastTs=prevLen?rcMsgs[prevLen-1].ts:0;
+  rcMsgs=nextMsgs;
+  if(rcFirst){rcFirst=false;updRc();return}
+  const fresh=nextMsgs.filter(m=>m.ts>lastTs&&m.from!==pid);
+  if(rcOpen)renderRC();
+  else if(fresh.length){rcUnread+=fresh.length;updRc();const x=fresh[fresh.length-1];notify(x.name+': '+x.text,'rchat','Chat room')}
 }
 function openRoomChat(){
-  chatUn&&chatUn();chatUn=null;chatWith=null;
+  clearInterval(chatTimer);chatTimer=null;chatWith=null;
   panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button class="p" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup.</div>`);
   rcOpen=true;rcUnread=0;updRc();renderRC()
 }
-function listenInbox(){
-  unsubIn&&unsubIn();firstSnap=true;
-  unsubIn=onSnapshot(collection(db,'players',pid,'inbox'),sn=>{
-    inbox={};sn.docs.forEach(d=>inbox[d.id]={...d.data(),key:d.id});NB=sn.docs.length;updBadge();
+async function pollInbox(){
+  if(!JWT||!ME)return;
+  try{
+    const d=await api('/api/inbox');
+    const prevKeys=new Set(Object.keys(inbox));
+    inbox={};(d.items||[]).forEach(x=>inbox[x.key]=x);
+    NB=Object.keys(inbox).length;updBadge();
     if(firstSnap){firstSnap=false;if(NB)notify('Kamu punya '+NB+' notifikasi baru — ketuk untuk membuka','friends','UNO');return}
-    sn.docChanges().forEach(c=>{
-      if(c.type==='removed')return;const x=c.doc.data();
+    Object.values(inbox).forEach(x=>{
+      if(prevKeys.has(x.key))return;
       if(x.type==='chat'&&chatWith===x.from){delInbox('c_'+x.from);return}
       const m=x.type==='chat'?x.name+': '+x.text:x.name+' ('+x.username+') '+x.text;
       notify(m,x.type==='chat'?'chat:'+x.from:'friends',x.type==='chat'?'Pesan baru':'Teman baru')
     });
     if($('#fl'))listFriends()
-  },()=>{})
+  }catch{}
+}
+function listenInbox(){
+  clearInterval(inboxTimer);firstSnap=true;
+  pollInbox();
+  inboxTimer=setInterval(()=>{if(!document.hidden)pollInbox()},8000)
 }
 function openSettings(){
   panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" style="background:${t.bg}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
@@ -886,25 +866,33 @@ function openSettings(){
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
   <p class="mut" style="font-size:12px">Notifikasi sistem muncul saat aplikasi terbuka di latar belakang. Notifikasi di dalam aplikasi selalu aktif.</p>`)
 }
+async function loadChat(uid){
+  if(chatWith!==uid)return;
+  try{
+    const d=await api('/api/chats/'+encodeURIComponent(uid));
+    if(chatWith!==uid)return;
+    const ch=$('#ch');if(ch)ch.textContent=d.mutual?'':'Chat aktif setelah '+d.friendName+' menambahkanmu kembali.';
+    const el=$('#cm');if(!el)return;
+    el.className='cm';
+    el.innerHTML=d.messages.length?d.messages.map(m=>`<div class="msg ${m.from===pid?'out':''}">${esc(m.text)}</div>`).join(''):'<span class="mut">Belum ada pesan.</span>';
+    el.scrollTop=el.scrollHeight
+  }catch(e){const el=$('#cm');if(el)el.textContent=errMsg(e)}
+}
 async function openChat(uid){
-  let f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name});
-  if(!f){try{const d=await getDoc(doc(db,'players',uid));f=d.exists()?d.data():{name:'Teman'}}catch{f={name:'Teman'}}}
-  chatWith=uid;delInbox('c_'+uid);chatUn&&chatUn();
+  const f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name})||{name:'Teman'};
+  chatWith=uid;clearInterval(chatTimer);
   panel('Chat · '+esc(f.name),`<div id="cm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="ci" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.send('${uid}')"><button class="p" onclick="A.send('${uid}')">Kirim</button></div><div id="ch" class="mut" style="font-size:12px;margin-top:6px"></div>`);
-  try{const g=await getDoc(doc(db,'players',uid,'friends',pid));if(!g.exists()&&$('#ch'))$('#ch').textContent='Chat aktif setelah '+f.name+' menambahkanmu kembali.'}catch{}
-  chatUn=onSnapshot(query(collection(db,'chats',[pid,uid].sort().join('_'),'msgs'),orderBy('ts','desc'),limit(50)),sn=>{
-    const el=$('#cm');if(!el||chatWith!==uid)return;const ms=sn.docs.map(d=>d.data()).reverse();
-    el.className='cm';el.innerHTML=ms.length?ms.map(m=>`<div class="msg ${m.from===pid?'out':''}">${esc(m.text)}</div>`).join(''):'<span class="mut">Belum ada pesan.</span>';el.scrollTop=el.scrollHeight
-  },e=>{const el=$('#cm');if(el)el.textContent=errMsg(e)})
+  await loadChat(uid);
+  chatTimer=setInterval(()=>{if(!document.hidden)loadChat(uid)},2000)
 }
 Object.assign(A,{
-  panel(n){if(n==='st'&&room)return; // pengaturan & suara hanya di tampilan awal
+  panel(n){if(n==='st'&&room)return;
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openFriends():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
   async rsend(){const el=$('#rci'),t=el.value.trim();if(!t||!room)return;el.value='';
-    try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
-  close(){chatUn&&chatUn();chatUn=null;chatWith=null;rcOpen=false;curTab='main';setTab();PN().innerHTML=''},
+    try{await api('/api/room/'+room+'/chat',{method:'POST',body:{text:t}});roomEtag='';pollRoom()}catch(e){toast(errMsg(e))}},
+  close(){clearInterval(chatTimer);chatTimer=null;chatWith=null;rcOpen=false;curTab='main';setTab();PN().innerHTML=''},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
   zoom(){C.set('zoom',zoomOn()?0:1);openSettings()},
@@ -917,32 +905,30 @@ Object.assign(A,{
   },
   chat:openChat,
   async send(uid){
-    const el=$('#ci'),t=el.value.trim();if(!t)return;el.value='';const ts=Date.now();
-    try{await addDoc(collection(db,'chats',[pid,uid].sort().join('_'),'msgs'),{from:pid,text:t,ts});
-      await setDoc(doc(db,'players',uid,'inbox','c_'+pid),{type:'chat',from:pid,name:ME.name,username:ME.username||'',text:t.slice(0,80),ts})}
+    const el=$('#ci'),t=el.value.trim();if(!t)return;el.value='';
+    try{await api('/api/chats/'+encodeURIComponent(uid),{method:'POST',body:{text:t}});loadChat(uid)}
     catch(e){toast(errMsg(e))}
   },
   dismiss(k){delInbox(k);delete inbox[k];NB=Object.keys(inbox).length;updBadge();listFriends()},
   async befriend(uid){
     if(!ME.username){toast('Atur username dulu untuk menambah teman');return}
-    let x=PN().__f&&PN().__f.uid===uid?PN().__f:null;
     try{
-      if(!x){const d=await getDoc(doc(db,'players',uid));if(!d.exists())throw'Pengguna tidak ditemukan';x={uid,...d.data()}}
-      await setDoc(doc(db,'players',pid,'friends',uid),{uid});
+      const d=await api('/api/friends/add',{method:'POST',body:{uid}});
+      const x=d.player;
       const c=C.get('fr');if(c&&!c.rows.some(r=>r.uid===uid)){c.rows.push(x);C.set('fr',c)}
-      await setDoc(doc(db,'players',uid,'inbox','f_'+pid),{type:'friend',from:pid,name:ME.name,username:ME.username||'',text:'menambahkanmu sebagai teman',ts:Date.now()}).catch(()=>{});
-      delInbox('f_'+uid);toast('Berteman dengan '+x.name+' — notifikasi terkirim');sfx('wild');
+      delete inbox['f_'+uid];NB=Object.keys(inbox).length;updBadge();
+      toast('Berteman dengan '+x.name+' — notifikasi terkirim');sfx('wild');
       const f=$('#fres');if(f)f.textContent='';listFriends()
     }catch(e){toast(errMsg(e))}
   },
   async install(){if(!dip)return;dip.prompt();await dip.userChoice.catch(()=>{});dip=null;const b=$('#inst');if(b)b.hidden=true}
 });
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b&&!inApp())b.hidden=false}); // tombol hanya ada di layar awal
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go')goTo(e.data.act)}); // klik notifikasi sistem
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b&&!inApp())b.hidden=false});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go')goTo(e.data.act)});
 const inField=t=>{const e=t&&t.nodeType===3?t.parentElement:t;return !!(e&&e.closest&&e.closest('input,textarea'))};
-['selectstart','contextmenu','copy','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(!inField(e.target))e.preventDefault()})); // cegah seleksi/salin teks (kecuali kolom input)
+['selectstart','contextmenu','copy','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(!inField(e.target))e.preventDefault()}));
 let updShown=false;
-async function checkUpdate(){ // bandingkan dengan versi terbaru di server; di beranda langsung dimuat ulang, di room tampilkan banner
+async function checkUpdate(){
   try{
     const t=await (await fetch(location.pathname,{cache:'no-store'})).text();
     const m=t.match(/const APP_VER='([^']+)'/);
@@ -959,7 +945,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventLi
 
 /* ===== Voice (LiveKit): hanya aktif di dalam room ===== */
 let vLK=null,vRoom=null,vOn=false,vMuted=false,vBusy=false,vSess=0,speakers=new Set(),vPeers=new Set();
-async function loadLK(){ // library dimuat hanya saat voice dipakai
+async function loadLK(){
   if(vLK)return vLK;const bad=[];
   for(const u of['https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.esm.mjs','https://esm.sh/livekit-client@2']){
     try{vLK=await import(u);return vLK}catch(e){bad.push(new URL(u).host)}
@@ -975,14 +961,10 @@ function updPeers(){vPeers=new Set(vRoom?[...vRoom.remoteParticipants.values()].
 function voiceCleanup(){vRoom=null;vOn=false;vMuted=false;vBusy=false;speakers=new Set();vPeers=new Set();const c=$('#vc');if(c)c.innerHTML='';updVoice();updSpeak()}
 function voiceLeave(){vSess++;const r=vRoom;vRoom=null;if(r){try{r.disconnect()}catch{}}voiceCleanup()}
 async function voiceJoin(){
-  if(vBusy||vOn||!room||!S)return; // voice hanya bisa dipakai setelah room dibuat/dimasuki
-  if(!VOICE_API){toast('Voice belum disiapkan: isi VOICE_API di index.html (lihat voice-worker.js)');return}
+  if(vBusy||vOn||!room||!S)return;
   const my=++vSess,code=room;vBusy=true;updVoice();
   try{
-    const[lk,idt]=await Promise.all([loadLK(),auth.currentUser.getIdToken()]);
-    const r=await fetch(VOICE_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+idt},body:JSON.stringify({room:code})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(j.error||'Token ditolak ('+r.status+')');
+    const[lk,j]=await Promise.all([loadLK(),api('/api/voice/token',{method:'POST',body:{room:code}})]);
     const rm=new lk.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}),E=lk.RoomEvent;
     rm.on(E.TrackSubscribed,t=>{if(t.kind==='audio')$('#vc').appendChild(t.attach())});
     rm.on(E.TrackUnsubscribed,t=>t.detach().forEach(e=>e.remove()));
@@ -995,7 +977,7 @@ async function voiceJoin(){
     await rm.startAudio().catch(()=>{});
     try{await rm.localParticipant.setMicrophoneEnabled(true)}catch(e){vMuted=true;toast('Mikrofon tidak bisa dipakai — kamu hanya mendengarkan')}
     updPeers()
-  }catch(e){toast('Voice gagal: '+(e.message||e))}
+  }catch(e){toast('Voice gagal: '+(typeof e==='string'?e:e.message||e))}
   finally{if(my===vSess){vBusy=false;updVoice()}}
 }
 async function voiceMute(){
@@ -1005,7 +987,7 @@ async function voiceMute(){
 }
 Object.assign(A,{voice(){vOn?voiceMute():voiceJoin()},vleave(){voiceLeave()}});
 
-/* ===== Salin / tempel kode room & dialog konfirmasi (CSS, bukan alert) ===== */
+/* ===== Salin / tempel kode room & dialog konfirmasi ===== */
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
@@ -1040,40 +1022,68 @@ Object.assign(A,{
 
 /* ===== Transisi Zoom-to-Reveal & animasi membagi kartu ===== */
 const zoomOn=()=>C.get('zoom')!==0;
-let zt=null,lastKind=null,dealState=0; // dealState: 0 tidak, 1 menunggu, 2 berjalan
+let zt=null,lastKind=null,dealState=0;
 const screenKind=()=>!room||!S?(!ready?'load':!AU?'login':!ME?'setup':'home'):S.status==='lobby'?'lobby':'game';
-function render(){ // pergantian halaman memakai transisi; pembaruan di halaman yang sama langsung
+function render(){
   const k=screenKind();
   if(zt){zt.dirty=true;return}
   if(lastKind===null||k===lastKind||!zoomOn()){renderNow();lastKind=k;maybeDeal();return}
   zoomTo()
 }
 function zoomTo(){
-  window.scrollTo(0,0); // lingkaran selalu berpusat di tengah layar
-  const el=$('#shell'),ov=$('#zt'),f=ov.firstElementChild,rg=$('#zr');zt={dirty:false}; // #shell selalu selebar & setinggi layar, jadi lingkaran tidak terpotong
+  const el=$('#shell'),ap=$('#app'),bg=$('#zb'),ov=$('#zt'),f=ov.firstElementChild,lbl=f.querySelector('span'),rg=$('#zr'),rc=[...rg.querySelectorAll('circle')];
+  zt={dirty:false};
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const R=Math.hypot(innerWidth,innerHeight)/2+28;
   const circ=r=>{const b=el.getBoundingClientRect();return `circle(${r}px at ${innerWidth/2-b.left}px ${innerHeight/2-b.top}px)`};
-  ov.style.display='grid';rg.style.display='block';el.style.background='var(--bgi,var(--bg))';el.style.backgroundAttachment='fixed';
+  el.classList.add('zting');el.style.background='var(--bgi,var(--bg))';el.style.backgroundAttachment='fixed';
+  bg.style.display='block';ov.style.display='grid';rg.style.display='block';
   let wd;
-  const fin=()=>{clearTimeout(wd);[el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
-    el.style.background='';el.style.backgroundAttachment='';ov.style.display='none';rg.style.display='none';const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
+  const fin=()=>{
+    clearTimeout(wd);
+    [el,ap,bg,f,lbl,rg,...rc].forEach(n=>n&&n.getAnimations().forEach(a=>a.cancel()));
+    el.classList.remove('zting');
+    [el,ap,bg,f,lbl,rg,...rc].forEach(n=>{if(n){n.style.clipPath='';n.style.transform='';n.style.opacity='';n.style.r=''}});
+    el.style.background='';el.style.backgroundAttachment='';
+    bg.style.display='none';ov.style.display='none';rg.style.display='none';
+    const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()
+  };
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4000);
-  const eOut='cubic-bezier(.55,0,.85,.4)',eIn='cubic-bezier(.15,.75,.2,1)',sc=r=>`scale(${2*r/100})`;
-  // 1) zoom-out: halaman lama menyusut menjadi lingkaran ke titik fokus, kartu fokus muncul
-  f.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1.4)',fill:'forwards'});
-  rg.animate([{transform:sc(R)},{transform:'scale(0)'}],{duration:260,easing:eOut,fill:'forwards'});
-  el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:260,easing:eOut,fill:'forwards'}).finished.then(()=>{
-    renderNow();lastKind=screenKind();zt.dirty=false; // halaman diganti saat tertutup
-    setTimeout(()=>{ // 2) zoom-in: kartu fokus membesar, halaman baru terungkap dalam lingkaran yang melebar
-      if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
-      [el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
-      f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(16)',opacity:0}],{duration:560,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
-      rg.animate([{transform:'scale(0)'},{transform:sc(R)}],{duration:560,easing:eIn});
-      el.animate([{clipPath:circ(0)},{clipPath:circ(R)}],{duration:560,easing:eIn}).finished.then(fin).catch(fin)
-    },220)
+  if(reduced){
+    el.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease',fill:'forwards'}).finished.then(()=>{
+      window.scrollTo(0,0);renderNow();lastKind=screenKind();zt.dirty=false;
+      el.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease'}).finished.then(fin).catch(fin)
+    }).catch(fin);
+    return
+  }
+  const eSmooth='cubic-bezier(.4,0,.2,1)',eReveal='cubic-bezier(.22,1,.36,1)',eOpen='cubic-bezier(.45,.05,.2,1)',rR=R.toFixed(1)+'px';
+  el.style.clipPath=circ(R);
+  rc.forEach(c=>{c.style.r=rR;c.animate([{r:rR},{r:'0px'}],{duration:440,easing:eSmooth,fill:'forwards'})});
+  rg.animate([{opacity:1},{opacity:1}],{duration:440,fill:'forwards'});
+  f.animate([{transform:'scale(.42) rotate(-8deg)',opacity:0},{transform:'scale(1) rotate(0deg)',opacity:1}],{duration:360,delay:80,easing:eReveal,fill:'backwards'});
+  ap.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:.75}],{duration:440,easing:eSmooth,fill:'forwards'});
+  el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:440,easing:eSmooth,fill:'forwards'}).finished.then(()=>{
+    el.style.clipPath=circ(0);
+    window.scrollTo(0,0);renderNow();lastKind=screenKind();zt.dirty=false;
+    setTimeout(()=>{
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!zt)return;
+        if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
+        const c0=circ(0),cR=circ(R);
+        el.style.clipPath=c0;ap.style.transform='scale(1.06)';ap.style.opacity='.85';
+        rc.forEach(c=>c.style.r='0px');
+        [el,ap,bg,f,lbl,rg,...rc].forEach(n=>n&&n.getAnimations().forEach(a=>a.cancel()));
+        lbl.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(8px)'}],{duration:160,easing:'ease-out',fill:'forwards'});
+        f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.8)',opacity:0}],{duration:460,easing:eOpen,fill:'forwards'});
+        rc.forEach(c=>c.animate([{r:'0px'},{r:rR}],{duration:600,easing:eOpen,fill:'forwards'}));
+        rg.animate([{opacity:1},{opacity:1,offset:.85},{opacity:0}],{duration:600,easing:'linear',fill:'forwards'});
+        ap.animate([{transform:'scale(1.06)',opacity:.85},{transform:'scale(1)',opacity:1}],{duration:600,easing:eOpen,fill:'forwards'});
+        el.animate([{clipPath:c0},{clipPath:cR}],{duration:600,easing:eOpen,fill:'forwards'}).finished.then(fin).catch(fin)
+      }))
+    },200)
   }).catch(fin)
 }
-function maybeDeal(){ // membagikan 7 kartu ke setiap pemain satu per satu dari tumpukan ambil
+function maybeDeal(){
   if(dealState!==1||zt||screenKind()!=='game'||!S)return;
   const pile=rect('#dp'),np=S.players.length,w=cwv()*.5;
   if(!pile){dealState=0;renderNow();return}
@@ -1092,14 +1102,14 @@ function maybeDeal(){ // membagikan 7 kartu ke setiap pemain satu per satu dari 
 function finishDeal(){
   dealState=0;const el=$('#app');if(!el||!S)return;
   el.classList.remove('dealing','dealrun');
-  S.players.forEach((p,i)=>{const c=$(`.sx[data-p="${i}"] .cnt`);if(c&&!c.querySelector('.mdi')&&!p.rank)c.textContent=p.hand.length});
+  S.players.forEach((p,i)=>{const c=$(`.sx[data-p="${i}"] .cnt`);if(c&&!c.querySelector('.mdi')&&!p.rank)c.textContent=hcnt(p)});
   document.querySelectorAll('.hand .c').forEach((e,k)=>{e.style.animation=`cpop .35s ${k*45}ms cubic-bezier(.2,.9,.3,1.5) backwards`;setTimeout(()=>{e.style.animation=''},900+k*45)});
-  const t=$('#disc .c:last-child');if(t&&S.discard.length)throwCard(rect('#dp'),t,S.discard[S.discard.length-1],S.color); // kartu pembuka dibuka ke tumpukan buang
+  const t=$('#disc .c:last-child');if(t&&S.discard.length)throwCard(rect('#dp'),t,S.discard[S.discard.length-1],S.color);
   sfx('play')
 }
 
 /* ===== Tampilan ===== */
-const card=(c,col,cls='',at='')=>{ // kartu ala UNO asli: sisi berwarna, oval putih, angka besar, angka kecil di sudut
+const card=(c,col,cls='',at='')=>{
   const w=c[0]==='W',cc=w&&!col?'W':col||c[0],l=lab(c),big=w&&!col?(c==='WF'?'+4':''):l,cor=w&&!col&&c!=='WF'?'':l;
   return `<div class="c ${cc} ${cls}" ${at}><s></s><i>${big}</i>${cor?`<u>${cor}</u><u class="b">${cor}</u>`:''}</div>`};
 function renderNow(){
@@ -1111,8 +1121,8 @@ function renderNow(){
     if(!ready){el.innerHTML=h+'<div id="stat" class="mut" style="text-align:center"></div>';stat();return}
     if(!AU){
       el.innerHTML=h+`<section class="card"><b style="font-size:18px">Masuk untuk bermain</b><p class="mut" style="margin:4px 0 14px;font-size:14px">Pakai akun Google agar skor, level, dan temanmu ikut ke perangkat mana pun.</p>
-      <div class="col"><button class="p big" onclick="A.google()">${ic('google')} Masuk dengan Google</button><div id="lerr" style="color:var(--R);font-size:14px;font-weight:600"></div><div id="stat" class="mut"></div></div></section>`;
-      stat();return
+      <div class="col"><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><div id="lerr" style="color:var(--R);font-size:14px;font-weight:600;text-align:center"></div><div id="stat" class="mut"></div></div></section>`;
+      stat();renderGoogleBtn();return
     }
     if(!ME){
       el.innerHTML=h+`<section class="card"><b style="font-size:18px">Selamat datang${AU.displayName?', '+esc(AU.displayName.split(' ')[0]):''}!</b><p class="mut" style="margin:4px 0 12px;font-size:14px">Lengkapi profilmu untuk mulai bermain.</p>
@@ -1128,7 +1138,6 @@ function renderNow(){
       <div style="flex:1;min-width:0"><div class="nmx">${esc(ME.name)}</div><div class="mut" style="font-size:13px">${ME.username?esc(ME.username):'belum ada username'} · ${ttl}</div>
       <div class="xp"><i style="width:${xp}%"></i></div><div class="mut" style="font-size:11px">${xp}/100 XP menuju Lv ${lv+1}</div></div></section>
     <section class="stats">${[['cards-playing',ME.games,'Main'],['trophy',ME.wins,'Menang'],['percent',wr+'%','Rasio'],['star',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip">${ic(i)}<b>${v}</b><small>${l}</small></div>`).join('')}</section>
-    ${AU.isAnonymous?`<section class="card"><b>Akun belum terhubung</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Hubungkan Google agar progresmu aman dan bisa dipakai di perangkat lain.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></section>`:''}
     <div class="col" style="margin-top:14px"><button class="p big need" onclick="A.create()">${ic('plus-circle')} Buat room baru</button>
     <div class="row"><input id="code" placeholder="KODE ROOM" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:4px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode room" title="Tempel kode room">${ic('content-paste')}</button><button class="g need" onclick="A.join()">${ic('login')} Gabung</button></div>
     <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
@@ -1144,22 +1153,23 @@ function renderNow(){
     return
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid,n=me.hand.length,np=S.players.length;
-  const last=n-1,can=i=>mine&&ok(S,me.hand[i])&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew; // boleh mengambil kartu walau ada yang cocok (bisa mengecoh lawan)
+  const last=n-1,can=i=>mine&&ok(S,me.hand[i])&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
   const msg=!play?'':mine?(S.drew?'Mainkan kartu yang baru diambil, atau lewati':any?'Giliranmu! Mainkan kartu atau ketuk tumpukan':'Tidak ada kartu cocok — ketuk tumpukan'):'Giliran '+esc(cur.name);
-  const mg=8; // kartu tidak bertumpuk; jika banyak, area tangan bisa digeser kiri-kanan
+  const mg=8;
   const order=me.hand.map((c,i)=>[c,i]).sort((a,b)=>a[0]<b[0]?-1:1);
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
-  const seat=i=>{const p=S.players[i],r=(i-meI+np)%np,c=p.hand.length;
+  const seat=i=>{const p=S.players[i],r=(i-meI+np)%np,c=hcnt(p);
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt">${c}</span>`;
     return `<div class="sx ${play&&i===S.turn?'t':''} ${play&&!c&&!p.w?'done':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}" style="left:50%;top:50%"><div class="sav" style="--c:${colOf(p)}">${esc((p.name||'?')[0].toUpperCase())}${badge}${c===1?'<em class="uno">UNO!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8;
     return card(c,tp?S.color:'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`)}).join('');
   const ring=`<div class="ringw" style="transform:scaleX(${S.dir})"><svg class="ring" style="animation-delay:-${((Date.now()/1000)%8).toFixed(2)}s" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs><path d="M16 30A40 40 0 0 1 84 30" marker-end="url(#ah)"/><path d="M84 70A40 40 0 0 1 16 70" marker-end="url(#ah)"/></svg></div>`;
-  const hsl=($('.hand')||{}).scrollLeft||0; // pertahankan posisi geser saat tampilan diperbarui
+  const hsl=($('.hand')||{}).scrollLeft||0;
+  const drawLeft=S.drawCount??(S.draw?S.draw.length:0);
   el.innerHTML=`<div class="gm">${bar}
   <div class="tbl" id="tbl" data-n="${np}"><div class="felt"></div>
    <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
-   <div class="piles">${ring}<div class="pile"><div id="dp" class="c back big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}" ${canDraw?'onclick="A.draw()" role="button" tabindex="0"':''}></div><small>${S.draw.length}${canDraw?' · ambil':''}</small></div><div id="disc" class="d3">${stack}</div></div>
+   <div class="piles">${ring}<div class="pile"><div id="dp" class="c back big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}" ${canDraw?'onclick="A.draw()" role="button" tabindex="0"':''}></div><small>${drawLeft}${canDraw?' · ambil':''}</small></div><div id="disc" class="d3">${stack}</div></div>
    ${S.players.map((_,i)=>seat(i)).join('')}</div>
   <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${play&&!n?`<div class="spec">${me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.':`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`}</div>`:''}<div class="hand">${order.map(([c,i],k)=>card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` onclick="A.tap(${i},event)"`:''}`)).join('')}</div><div class="hs"><i></i></div></div></div>
@@ -1172,31 +1182,12 @@ function renderNow(){
   if(needAnim)animRing()
 }
 render();window.__ok=1;
-const HINT={'sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};
 function stat(){
   const e=$('#stat');if(!e)return;
-  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">${authErr==='sdk'?'Firebase gagal dimuat.':'Gagal login ('+esc(authErr)+').'}</span> ${esc(HINT[authErr]||'Periksa konfigurasi Firebase.')}${authErr==='sdk'?'<br><small>'+esc(sdkErr)+'</small><br>':''} <button onclick="A.retry()">Coba lagi</button>`:esc(sdkMsg);
+  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">Gagal terhubung ke server.</span> <small>${esc(sdkErr)}</small><br><button onclick="A.retry()">Coba lagi</button>`:esc(sdkMsg);
   document.querySelectorAll('.need').forEach(b=>b.disabled=!pid)
 }
-const SRC=[n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}.js`,n=>`https://cdn.jsdelivr.net/npm/firebase@10.12.2/${n}/+esm`,n=>`https://esm.sh/firebase@10.12.2/${n}`];
-async function loadSDK(){
-  const errs=[],T=u=>Promise.race([import(u),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout 8 dtk')),8000))]);
-  for(const f of SRC){
-    const host=new URL(f('app')).host;sdkMsg='Memuat Firebase dari '+host+'…';stat();
-    try{
-      const[A1,F1,U1]=await Promise.all([T(f('app')),T(f('firestore')),T(f('auth'))]);
-      ({initializeApp}=A1);({getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc}=F1);({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,linkWithPopup}=U1);
-      const app=initializeApp(CFG);db=getFirestore(app);auth=getAuth(app);return
-    }catch(e){errs.push(host+': '+(e&&e.message||e))}
-  }
-  throw new Error(errs.join(' | '))
-}
-async function connect(){
-  authErr=null;stat();
-  if(!db){try{await loadSDK()}catch(e){authErr='sdk';sdkErr=e.message;stat();return}}
-  sdkMsg='Memeriksa login…';stat();startAuth()
-}
-A.retry=connect;connect();
+A.retry=boot;boot();
 </script>
 </body>
 </html>
