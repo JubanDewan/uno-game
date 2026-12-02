@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = '*'; // Ganti dengan domain hostingmu, mis. 'https://uno-kamu.pages.dev'
+const ALLOWED_ORIGIN = 'https://jubandewan.github.io/uno-game/'; // Ganti dengan domain hostingmu, mis. 'https://uno-kamu.pages.dev'
 
 function cors(origin) {
   const allow = ALLOWED_ORIGIN === '*' ? '*' : (origin === ALLOWED_ORIGIN ? origin : '');
