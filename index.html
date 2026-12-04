@@ -295,9 +295,7 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .bub{flex:1;text-align:center;background:var(--pn);border:3px solid var(--ol);border-radius:18px;box-shadow:0 3px 0 var(--ol);padding:5px 10px;font-size:14px;line-height:1.25;min-width:0}
 .bub b{display:block}.bub small{display:block;color:var(--mut);font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me.t .bub{background:var(--Y);color:#2b1d00}.me.t .bub small{color:#2b1d00aa}
-.mehead{display:flex;gap:6px;align-items:center;justify-content:center;padding:0 4px;flex-wrap:wrap}
-.unob{background:var(--R);color:#fff;padding:6px 12px;font-size:13px;animation:bob .55s ease-in-out infinite alternate}
-.catchb{background:var(--O);color:#fff;padding:6px 12px;font-size:13px}
+.mehead{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 4px}
 .hand{flex-wrap:nowrap}
 @media(orientation:landscape) and (max-height:520px){
   .tbl{--cw:34px;--ch:51px}.sav{--av:36px;font-size:16px}.sx{width:64px}.sx .nm{display:none}.felt{inset:6% 6%}
@@ -382,7 +380,7 @@ setTimeout(function(){show('Game belum termuat. Cek internet, buka file lewat ho
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='22';
+const APP_VER='23';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -427,7 +425,7 @@ const nxt=s=>{const n=s.players.length;let i=s.turn;do{i=((i+s.dir)%n+n)%n}while
 function take(s,p,k){
   for(let i=0;i<k;i++){
     if(!s.draw.length){if(s.discard.length<=1)break;const t=s.discard.pop();s.draw=shuffle(s.discard);s.discard=[t]}
-    if(s.draw.length){p.hand.push(s.draw.pop());if(p.hand.length>1)p.uno=false}
+    if(s.draw.length)p.hand.push(s.draw.pop())
   }
 }
 function takeUntilColor(s,p,col){
@@ -435,7 +433,7 @@ function takeUntilColor(s,p,col){
   while(true){
     if(!s.draw.length){if(s.discard.length<=1)break;const t=s.discard.pop();s.draw=shuffle(s.discard);s.discard=[t]}
     if(!s.draw.length)break;
-    const c=s.draw.pop();p.hand.push(c);p.uno=false;n++;
+    const c=s.draw.pop();p.hand.push(c);n++;
     if(face(c,sd)[0]===col)break
   }
   return n
@@ -466,7 +464,7 @@ function deal(s,keepScores=false){
     s.players.forEach(p=>{if(s.scores[p.id]==null)s.scores[p.id]=0})
   }
   const gid=Math.random().toString(36).slice(2,9);
-  s.players.forEach(p=>{p.hand=[];p.rank=0;p.w=0;p.l=0;p.uno=false;p.g=gid;p.n=s.players.length;take(s,p,7)});
+  s.players.forEach(p=>{p.hand=[];p.rank=0;p.w=0;p.l=0;p.g=gid;p.n=s.players.length;take(s,p,7)});
   const n=s.players.length,first=Math.random()*n|0;
   if(!flip){
     let c,g=0;do{c=s.draw.pop();if(c==='WF')s.draw.unshift(c)}while(c==='WF'&&++g<200);
@@ -525,10 +523,7 @@ function play(s,i,col){
   if(!ok(s,c))throw'Kartu tidak cocok';
   const flip=isFlip(s),sd=s.side||'L',prevCol=s.color,fc=face(c,sd);
   const hadMatch=flip&&(fc==='WT'||fc==='WC')&&prevCol!=='W'&&p.hand.some((x,idx)=>idx!==i&&face(x,sd)[0]===prevCol);
-  // Pemain lain yang sempat lupa teriak UNO aman begitu pemain berikutnya memainkan kartu
-  if(flip)s.players.forEach(q=>{if(q.id!==p.id&&q.hand.length===1&&!q.uno)q.uno=true});
   p.hand.splice(i,1);
-  if(p.hand.length!==1)p.uno=false;
   s.discard.push(c);
   s.color=fc[0]==='W'?col:fc[0];
   s.log=p.name+' memainkan '+nm(fc,s.color);
@@ -710,21 +705,9 @@ const A=window.A={
   draw:()=>act(drawCard),
   acceptPend:()=>act(s=>resolvePend(s,false)),
   challengePend:()=>act(s=>resolvePend(s,true)),
-  yellUno:()=>act(s=>{
-    const p=s.players.find(x=>x.id===pid);
-    if(!p||s.status!=='playing'||!isFlip(s))return false;
-    if(p.hand.length>2||p.hand.length===0||p.uno)return false;
-    p.uno=true;s.log=p.name+' berteriak UNO!'
-  }),
-  catchUno:uid=>act(s=>{
-    if(s.status!=='playing'||!isFlip(s)||uid===pid)return false;
-    const t=s.players.find(x=>x.id===uid),me=s.players.find(x=>x.id===pid);
-    if(!t||!me||t.hand.length!==1||t.uno)throw'Pemain ini sudah aman';
-    take(s,t,2);t.uno=false;s.log=me.name+' menangkap '+t.name+' lupa UNO! (+2 kartu)'
-  }),
   snd(){mute=!mute;st.set('mute',mute?'1':'0');render();sfx('turn')},
   pass:()=>act(s=>{if(!s.drew||s.players[s.turn].id!==pid)throw'Tidak bisa melewati';adv(s)}),
-  again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.scores={};s.round=1;s.players.forEach(p=>{p.hand=[];p.w=0;p.uno=false})})
+  again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.scores={};s.round=1;s.players.forEach(p=>{p.hand=[];p.w=0})})
 };
 
 /* ===== Suara (sintesis WebAudio, tanpa file) ===== */
@@ -1394,8 +1377,6 @@ function renderNow(){
   const mg=8;
   const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>a[2]<b[2]?-1:1);
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
-  const canYell=flip&&play&&!me.w&&!me.uno&&((n===2&&mine)||n===1);
-  const catchTarget=flip&&play?S.players.find(q=>q.id!==pid&&!q.w&&q.hand.length===1&&!q.uno):null;
   const backCls=flip?(sd==='D'?'fb-l':'fb-d'):'';
   const seat=i=>{const p=S.players[i],r=(i-meI+np)%np,c=p.hand.length;
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt">${c}</span>`;
@@ -1413,10 +1394,7 @@ function renderNow(){
    <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
    <div class="piles">${ring}<div class="pile"><div id="dp" class="c back ${backCls} big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}" ${canDraw?'onclick="A.draw()" role="button" tabindex="0"':''}></div><small>${S.draw.length}${canDraw?' · ambil':''}</small></div><div id="disc" class="d3">${stack}</div></div>
    ${S.players.map((_,i)=>seat(i)).join('')}</div>
-  <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>
-  ${canYell?`<button class="unob" onclick="A.yellUno()">${ic('bullhorn')} UNO!</button>`:''}
-  ${catchTarget?`<button class="catchb" onclick="A.catchUno('${catchTarget.id}')">${ic('hand-back-right')} Tangkap ${esc(catchTarget.name)}</button>`:''}
-  ${mine&&S.drew?`<button class="p" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
+  <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${play&&!n?`<div class="spec">${me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.':`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`}</div>`:''}<div class="hand">${order.map(([c,i],k)=>card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` onclick="A.tap(${i},event)"`:''}`,sd)).join('')}</div><div class="hs"><i></i></div></div></div>
   ${showColPick?`<div class="ov"><div><b>${S.needCol?'Pilih warna pembuka':'Pilih warna'} (${sd==='D'?'Dark Side':'Light Side'})</b><div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}
   ${showChallenge?`<div class="ov"><div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3>
