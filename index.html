@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNO Online</title>
+<title>Card+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef0f3">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect x=%2722%27 y=%2710%27 width=%2756%27 height=%2780%27 rx=%2710%27 fill=%27%23e5383b%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect x=%2722%27 y=%2710%27 width=%2756%27 height=%2780%27 rx=%2710%27 fill=%27%23e5383b%27/%3E%3Ctext x=%2750%27 y=%2762%27 text-anchor=%27middle%27 fill=%27%23f5b700%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2742%27%3E%2B%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:#eef0f3;--fg:#15171a;--pn:#fff;--mut:#6b717b;--ln:#d5d9e0;--R:#e5383b;--Y:#f5b700;--G:#27a05b;--B:#2f6fdb;--P:#e83e8c;--T:#00a896;--U:#7b2cbf;--O:#ff6d00}
 @media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#eceef2;--pn:#1f2227;--mut:#99a0ab;--ln:#323740}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#app{max-width:680px;margin:0 auto;padding:16px}
+#app{max-width:680px;margin:0 auto;padding:16px;position:relative;z-index:1}
 h1{font-size:56px;margin:8vh 0 4px;letter-spacing:-2px;font-weight:900}
-h1 span:nth-child(1){color:var(--R)}h1 span:nth-child(2){color:var(--Y)}h1 span:nth-child(3){color:var(--G)}
+h1 span:nth-child(1){color:var(--R)}h1 span:nth-child(2){color:var(--Y)}h1 span:nth-child(3){color:var(--G)}h1 span:nth-child(4){color:var(--B)}h1 span:nth-child(5){color:var(--P)}
 input,button{font:inherit;border-radius:10px;border:1px solid var(--ln);padding:12px 14px;background:var(--pn);color:var(--fg)}
 input{width:100%}
 button{cursor:pointer;font-weight:600}
@@ -66,11 +66,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--B);outline-offs
 .c.big{width:calc(var(--cw)*var(--k,1.3));height:calc(var(--ch)*var(--k,1.3));font-size:calc(var(--cw)*.55)}
 .c.back{background:#1b1c20;overflow:hidden;font-size:calc(var(--cw)*.42)}
 .c.back i{display:none}
-.c.back::before{content:'UNO';position:absolute;left:-10%;right:-10%;top:30%;bottom:30%;background:var(--R);border-radius:50%;transform:rotate(-24deg);display:grid;place-items:center;color:var(--Y);font:900 .5em/1 system-ui}
+.c.back::before{content:'Card+';position:absolute;left:-12%;right:-12%;top:30%;bottom:30%;background:var(--R);border-radius:50%;transform:rotate(-24deg);display:grid;place-items:center;color:var(--Y);font:900 .38em/1 Fredoka,system-ui;letter-spacing:-.5px}
 .c.back.fb-d{background:#1b102b;border-color:#c77dff}
-.c.back.fb-d::before{content:'FLIP';background:linear-gradient(135deg,var(--P),var(--U));color:#fff}
+.c.back.fb-d::before{content:'FLIP';background:linear-gradient(135deg,var(--P),var(--U));color:#fff;font-size:.46em}
 .c.back.fb-l{background:#f5f7fa;border-color:#fff}
-.c.back.fb-l::before{content:'FLIP';background:var(--R);color:var(--Y)}
+.c.back.fb-l::before{content:'FLIP';background:var(--R);color:var(--Y);font-size:.46em}
 .c.mini{width:calc(var(--cw)*.55);height:calc(var(--ch)*.55);font-size:calc(var(--cw)*.3);border-width:2px;border-radius:6px}
 #app.g{max-width:1100px;padding:8px}
 .gm{height:calc(100vh - 16px);height:calc(100dvh - 16px);display:flex;flex-direction:column;gap:4px}
@@ -150,9 +150,11 @@ button:not(:disabled):active{transform:translateY(0) scale(.96);box-shadow:none}
 .c.W.dk s{background:conic-gradient(var(--P) 0 25%,var(--T) 0 50%,var(--U) 0 75%,var(--O) 0)}
 .c.W i{color:#fff;font-size:1.05em;text-shadow:0 1px 3px #000c}
 .hero{display:flex;justify-content:center;padding:26px 0 40px;--cw:50px;--ch:74px}
-.hero .c{margin-left:-14px;transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 120%;transition:transform .2s}
-.hero .c:first-child{margin-left:0}
-.hero .c:hover{transform:rotate(var(--r)) translateY(calc(var(--y) - 14px)) scale(1.08);z-index:2}
+.hero .hc{margin-left:-14px;display:inline-block;animation:heroFloat 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+.hero .hc:first-child{margin-left:0}
+.hero .c{transform:rotate(var(--r)) translateY(var(--y));transform-origin:50% 120%;transition:transform .2s}
+.hero .hc:hover{z-index:2}
+.hero .hc:hover .c{transform:rotate(var(--r)) translateY(calc(var(--y) - 14px)) scale(1.08)}
 .top{display:flex;justify-content:space-between;align-items:center}
 .ib{width:42px;height:42px;padding:0;font-size:18px}
 .navl{display:flex;gap:8px;flex-wrap:wrap;max-height:0;opacity:0;overflow:hidden;transition:max-height .25s,opacity .2s,margin .25s}
@@ -197,12 +199,16 @@ button.u{background:linear-gradient(135deg,var(--P),var(--U));color:#fff}
 button.big{font-size:18px;padding:14px 18px;border-radius:20px}
 input{font-family:inherit;font-weight:600;border:3px solid var(--ol);border-radius:16px;background:var(--pn);color:var(--fg);padding:12px 14px;box-shadow:inset 0 3px 0 #0000001a}
 .card{background:var(--pn);border:3px solid var(--ol);border-radius:24px;box-shadow:0 5px 0 var(--ol);padding:14px;margin-top:12px}
-h1.logo{font-size:60px;margin:6px 0 0;text-align:center;letter-spacing:2px;font-weight:700}
-h1.logo span{-webkit-text-stroke:5px var(--ol);paint-order:stroke fill;text-shadow:0 5px 0 var(--ol);display:inline-block;transform:rotate(-4deg)}
-h1.logo span:nth-child(2){transform:rotate(3deg) translateY(-3px)}
+h1.logo{font-size:56px;margin:6px 0 0;text-align:center;letter-spacing:1px;font-weight:700;line-height:1.1}
+h1.logo span{-webkit-text-stroke:5px var(--ol);paint-order:stroke fill;text-shadow:0 5px 0 var(--ol);display:inline-block;animation:logoBob 2.8s ease-in-out infinite}
+h1.logo span:nth-child(1){--lr:-5deg;animation-delay:0s}
+h1.logo span:nth-child(2){--lr:3deg;animation-delay:.18s}
+h1.logo span:nth-child(3){--lr:-3deg;animation-delay:.36s}
+h1.logo span:nth-child(4){--lr:4deg;animation-delay:.54s}
+h1.logo span.plus{font-size:1.12em;margin-left:2px;animation:plusPop 2.4s ease-in-out infinite}
 .hero{--cw:44px;--ch:66px;padding:12px 0 26px}
 .prof{display:flex;gap:14px;align-items:center}
-.avb{position:relative;flex:none}.avb .av{border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol)}
+.avb{position:relative;flex:none}.avb .av{border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);animation:avIdle 3.4s ease-in-out infinite}
 .lv{position:absolute;right:-8px;bottom:-8px;background:var(--Y);color:#2b1d00;border:3px solid var(--ol);border-radius:12px;font-size:12px;font-weight:700;padding:0 7px}
 .nmx{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xp{height:18px;border:3px solid var(--ol);border-radius:10px;background:#0002;overflow:hidden;margin:6px 0 2px}.xp i{display:block;height:100%;background:var(--G);border-right:3px solid var(--ol);min-width:4px}
@@ -210,6 +216,42 @@ h1.logo span:nth-child(2){transform:rotate(3deg) translateY(-3px)}
 .chip{border:3px solid var(--ol);border-radius:18px;background:var(--pn);text-align:center;padding:8px 2px 6px;box-shadow:0 4px 0 var(--ol)}
 .chip .mdi{font-size:22px;margin:0 auto 2px;width:fit-content;color:var(--B)}.chip:nth-child(2) .mdi{color:var(--Y)}.chip:nth-child(3) .mdi{color:var(--G)}.chip:nth-child(4) .mdi{color:var(--R)}
 .chip b{display:block;font-size:17px;line-height:1.1}.chip small{font-size:10px;color:var(--mut);font-weight:600}
+
+/* ===== Animasi idle beranda & lobi ===== */
+@keyframes logoBob{0%,100%{transform:rotate(var(--lr,0deg)) translateY(0)}50%{transform:rotate(var(--lr,0deg)) translateY(-6px)}}
+@keyframes plusPop{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(12deg) scale(1.16) translateY(-5px)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes avIdle{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes pcdIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes crownWobble{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(12deg) translateY(-2px)}}
+@keyframes codeFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes waitWave{0%,100%{transform:translateY(0) rotate(var(--wr,0deg))}50%{transform:translateY(-8px) rotate(var(--wr,0deg))}}
+@keyframes sheenMove{0%{transform:translateX(-140%) skewX(-22deg)}35%,100%{transform:translateX(260%) skewX(-22deg)}}
+@keyframes ambDrift{0%{transform:translateY(112vh) rotate(0deg);opacity:0}12%{opacity:var(--ao,.16)}85%{opacity:var(--ao,.16)}100%{transform:translateY(-20vh) rotate(var(--ar,28deg));opacity:0}}
+/* partikel kartu mengambang di latar belakang beranda/lobi */
+#amb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+html.ing #amb{display:none}
+#amb i{position:absolute;left:var(--ax);top:0;width:var(--aw,34px);height:calc(var(--aw,34px)*1.45);border-radius:9px;border:3px solid var(--ol);background:var(--ac,var(--Y));opacity:0;display:grid;place-items:center;font:900 18px/1 Fredoka,sans-serif;color:#fff;animation:ambDrift var(--ad,16s) linear infinite;animation-delay:var(--al,0s)}
+#amb i::after{content:'+';opacity:.85}
+/* tombol kilau idle */
+button.sheen{position:relative;overflow:hidden}
+button.sheen:not(:disabled)::after{content:'';position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);pointer-events:none;animation:sheenMove 4.2s ease-in-out infinite}
+/* animasi khusus lobi room */
+.codec{position:relative;overflow:hidden}
+.codec .code{display:inline-block;animation:codeFloat 3.6s ease-in-out infinite}
+.pcd{animation:pcdIdle 3.2s ease-in-out infinite;animation-delay:var(--pd,0s)}
+.pcd .av{animation:avIdle 3.2s ease-in-out infinite;animation-delay:var(--pd,0s)}
+.pcd .mdi-crown{display:inline-block;animation:crownWobble 2.2s ease-in-out infinite}
+.waitbox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 6px}
+.waitcards{display:flex;gap:8px;height:38px;align-items:flex-end}
+.waitcards span{width:22px;height:32px;border-radius:6px;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;animation:waitWave 1.4s ease-in-out infinite;animation-delay:var(--wd,0s)}
+.waitcards span:nth-child(1){background:var(--R);--wr:-8deg;--wd:0s}
+.waitcards span:nth-child(2){background:var(--Y);color:#2b1d00;--wr:0deg;--wd:.2s}
+.waitcards span:nth-child(3){background:var(--B);--wr:8deg;--wd:.4s}
+@media(prefers-reduced-motion:reduce){
+  h1.logo span,.hero .hc,.avb .av,#amb i,button.sheen::after,.codec .code,.pcd,.pcd .av,.pcd .mdi-crown,.waitcards span{animation:none!important}
+}
+
 /* navigasi bawah */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:flex;gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--pn);border:3px solid var(--ol);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 var(--ol);max-width:560px;margin:0 auto}
 button.ni{flex:1;flex-direction:column;gap:2px;border:0;background:none;box-shadow:none;padding:4px 0 2px;font-size:11px;font-weight:600;color:var(--mut);position:relative;border-radius:16px}
@@ -243,7 +285,7 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
 .pcd .av{border:3px solid var(--ol)}.pnm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .pcd .mdi{font-size:18px;color:var(--Y)}.pcd .mdi-microphone{color:var(--G)}
 .pcd.spk{box-shadow:0 0 0 4px var(--G),0 4px 0 4px var(--ol)!important}
-/* badge mode & side UNO Flip */
+/* badge mode & side Flip */
 .mbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;border:2px solid var(--ol);font-size:12px;font-weight:700;margin-top:8px;background:var(--bg);color:var(--fg)}
 .mbadge.fl{background:linear-gradient(135deg,var(--P),var(--U));color:#fff}
 .sideb{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);font-size:12px;font-weight:700;white-space:nowrap}
@@ -302,9 +344,9 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 8px);margin:0;min-widt
   .me{position:static}.mehead{position:relative;z-index:3;flex-direction:row;padding:0}.hand{padding:30px 16px 6px;margin-top:-16px}
   .bub small{display:none}.bub{padding:2px 10px;font-size:12px;flex:none}
   button.ni{padding:2px 0}button.ni .mdi{height:26px}
-  h1.logo{font-size:40px}.hero{display:none}
+  h1.logo{font-size:38px}.hero{display:none}
 }
-@media(max-width:380px){.stats{gap:6px}.chip b{font-size:15px}h1.logo{font-size:52px}}
+@media(max-width:380px){.stats{gap:6px}.chip b{font-size:15px}h1.logo{font-size:46px}}
 /* dialog konfirmasi (pengganti alert) & tombol salin/tempel */
 .dov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:24px;z-index:200;animation:dfade .15s ease-out}
 @keyframes dfade{from{opacity:0}}
@@ -363,6 +405,14 @@ html.ing #toast{bottom:230px}
 </style>
 </head>
 <body>
+<div id="amb" aria-hidden="true">
+  <i style="--ax:6%;--aw:30px;--ac:var(--R);--ad:15s;--al:-2s;--ar:-24deg;--ao:.15"></i>
+  <i style="--ax:22%;--aw:26px;--ac:var(--Y);--ad:19s;--al:-9s;--ar:26deg;--ao:.18"></i>
+  <i style="--ax:46%;--aw:34px;--ac:var(--G);--ad:17s;--al:-5s;--ar:-18deg;--ao:.14"></i>
+  <i style="--ax:72%;--aw:28px;--ac:var(--B);--ad:21s;--al:-13s;--ar:32deg;--ao:.15"></i>
+  <i style="--ax:88%;--aw:32px;--ac:var(--P);--ad:16s;--al:-7s;--ar:-28deg;--ao:.16"></i>
+  <i style="--ax:58%;--aw:24px;--ac:var(--U);--ad:23s;--al:-16s;--ar:20deg;--ao:.14"></i>
+</div>
 <div id="shell"><div id="app"><p class="mut" style="padding:20px">Memuat…</p></div></div>
 <div id="toast"></div>
 <div id="ntf" role="alert"></div>
@@ -380,7 +430,7 @@ setTimeout(function(){show('Game belum termuat. Cek internet, buka file lewat ho
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='23';
+const APP_VER='24';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -391,7 +441,7 @@ const LCOLS=['R','Y','G','B'],DCOLS=['P','T','U','O'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)};
 
-/* ===== Aturan permainan (UNO Klasik & UNO Flip) ===== */
+/* ===== Aturan permainan (Card+ Klasik & Card+ Flip) ===== */
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const isFlip=s=>!!(s&&s.mode==='flip');
 // Kartu Klasik: R/Y/G/B/W + nilai (0-9, S=skip, R=reverse, D=+2, W=wild, F=+4)
@@ -473,7 +523,7 @@ function deal(s,keepScores=false){
     s.log='Permainan dimulai! '+s.players[s.turn].name+' jalan pertama';
     return
   }
-  // Pembukaan UNO Flip (selalu mulai di Light Side)
+  // Pembukaan mode Flip (selalu mulai di Light Side)
   let c,g=0;do{c=s.draw.pop();if(face(c,'L')==='WT')s.draw.unshift(c)}while(face(c,'L')==='WT'&&++g<200);
   s.discard=[c];
   const fc=face(c,'L'),v=fc.slice(1);
@@ -511,7 +561,7 @@ function finishFlipRound(s,winner){
   s.status='finished';s.winner=winner.name;s.pend=null;s.needCol=false;
   const tot=s.scores[winner.id];
   s.log=tot>=500
-    ?`${winner.name} menang ronde (+${pts} poin) & JUARA UNO FLIP (${tot} poin)!`
+    ?`${winner.name} menang ronde (+${pts} poin) & JUARA FLIP (${tot} poin)!`
     :`${winner.name} menang ronde (+${pts} poin · total ${tot}/500)`
 }
 function play(s,i,col){
@@ -529,7 +579,6 @@ function play(s,i,col){
   s.log=p.name+' memainkan '+nm(fc,s.color);
   if(!p.hand.length){
     if(flip){
-      // Aturan UNO Flip: jika kartu terakhir adalah kartu ambil, pemain berikutnya tetap mengambil kartu & dihitung ke skor pemenang
       const target=nxt(s);
       if(target&&target.id!==p.id){
         if(fc.slice(1)==='A')take(s,target,1);
@@ -641,10 +690,10 @@ function openModePicker(){
   d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="dbox">
     <div class="dic">${ic('cards-playing')}</div>
     <h3 id="mdt">Pilih Mode Game</h3>
-    <p>Pilih jenis permainan UNO untuk room barumu.</p>
+    <p>Pilih jenis permainan Card+ untuk room barumu.</p>
     <div class="mopts">
-      <button class="mopt cl" id="mcl"><span class="mic">${ic('cards')}</span><span><b>UNO Klasik</b><small>Aturan klasik 108 kartu: +2, +4, Skip, Reverse, Wild.</small></span></button>
-      <button class="mopt fl" id="mfl"><span class="mic">${ic('sync')}</span><span><b>UNO Flip!</b><small>112 kartu 2 sisi (Light &amp; Dark), Flip, +1/+5, Skip Semua, Wild Draw Color &amp; Tantang.</small></span></button>
+      <button class="mopt cl" id="mcl"><span class="mic">${ic('cards')}</span><span><b>Card+ Klasik</b><small>Aturan klasik 108 kartu: +2, +4, Skip, Reverse, Wild.</small></span></button>
+      <button class="mopt fl" id="mfl"><span class="mic">${ic('sync')}</span><span><b>Card+ Flip!</b><small>112 kartu 2 sisi (Light &amp; Dark), Flip, +1/+5, Skip Semua, Wild Draw Color &amp; Tantang.</small></span></button>
     </div>
     <div class="drow"><button id="mno">Batal</button></div>
   </div></div>`;
@@ -1038,7 +1087,7 @@ const follow=()=>C.get('follow')!==0;
 const setTab=()=>document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('on',b.dataset.t===curTab));
 const navHTML=home=>`<nav class="bnav">${[['main',home?'home':'cards-playing',home?'Beranda':'Room'],['lb','trophy','Peringkat'],['fr','account-group','Teman'],['pf','account-circle','Profil'],...(home?[['st','cog','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}">${ic(i)}<span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
-const hero=()=>`<div class="hero">${[['WW',-22,16],['GS',-13,6],['RS',-5,0],['R3',4,0],['B2',12,6],['Y3',21,16]].map(([c,r,y])=>card(c,'','',`style="--r:${r}deg;--y:${y}px"`)).join('')}</div>`;
+const hero=()=>`<div class="hero">${[['WW',-22,16,0],['GS',-13,6,.25],['RS',-5,0,.5],['R3',4,0,.75],['B2',12,6,1],['Y3',21,16,1.25]].map(([c,r,y,d])=>`<span class="hc" style="--d:${d}s">${card(c,'','',`style="--r:${r}deg;--y:${y}px"`)}</span>`).join('')}</div>`;
 const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
 const osOn=()=>C.get('os')===1&&'Notification' in window&&Notification.permission==='granted';
 async function osNotify(t,b,act){
@@ -1060,7 +1109,7 @@ const goTo=a=>{
 };
 function notify(msg,act,title){
   const n=$('#ntf');n.textContent=msg;n.onclick=()=>{n.className='';goTo(act)};n.className='s';
-  clearTimeout(ntT);ntT=setTimeout(()=>n.className='',6000);sfx('turn');osNotify(title||'UNO',msg,act)
+  clearTimeout(ntT);ntT=setTimeout(()=>n.className='',6000);sfx('turn');osNotify(title||'Card+',msg,act)
 }
 const updRc=()=>document.querySelectorAll('.rc').forEach(e=>{e.textContent=rcUnread>9?'9+':rcUnread;e.hidden=!rcUnread});
 function renderRC(){
@@ -1087,7 +1136,7 @@ function listenInbox(){
   unsubIn&&unsubIn();firstSnap=true;
   unsubIn=onSnapshot(collection(db,'players',pid,'inbox'),sn=>{
     inbox={};sn.docs.forEach(d=>inbox[d.id]={...d.data(),key:d.id});NB=sn.docs.length;updBadge();
-    if(firstSnap){firstSnap=false;if(NB)notify('Kamu punya '+NB+' notifikasi baru — ketuk untuk membuka','friends','UNO');return}
+    if(firstSnap){firstSnap=false;if(NB)notify('Kamu punya '+NB+' notifikasi baru — ketuk untuk membuka','friends','Card+');return}
     sn.docChanges().forEach(c=>{
       if(c.type==='removed')return;const x=c.doc.data();
       if(x.type==='chat'&&chatWith===x.from){delInbox('c_'+x.from);return}
@@ -1167,7 +1216,7 @@ async function checkUpdate(){
     const m=t.match(/const APP_VER='([^']+)'/);
     if(!m||m[1]===APP_VER)return;
     if(!room){location.reload();return}
-    if(!updShown){updShown=true;notify('Versi baru tersedia — ketuk untuk memperbarui (kamu tetap masuk ke room ini)','reload','UNO')}
+    if(!updShown){updShown=true;notify('Versi baru tersedia — ketuk untuk memperbarui (kamu tetap masuk ke room ini)','reload','Card+')}
   }catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -1330,11 +1379,11 @@ function renderNow(){
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));
   if(!room||!S){
     ringSeen=false;
-    const h='<h1 class="logo"><span>U</span><span>N</span><span>O</span></h1>'+hero();
+    const h='<h1 class="logo"><span>C</span><span>a</span><span>r</span><span>d</span><span class="plus">+</span></h1>'+hero();
     if(!ready){el.innerHTML=h+'<div id="stat" class="mut" style="text-align:center"></div>';stat();return}
     if(!AU){
       el.innerHTML=h+`<section class="card"><b style="font-size:18px">Masuk untuk bermain</b><p class="mut" style="margin:4px 0 14px;font-size:14px">Pakai akun Google agar skor, level, dan temanmu ikut ke perangkat mana pun.</p>
-      <div class="col"><button class="p big" onclick="A.google()">${ic('google')} Masuk dengan Google</button><div id="lerr" style="color:var(--R);font-size:14px;font-weight:600"></div><div id="stat" class="mut"></div></div></section>`;
+      <div class="col"><button class="p big sheen" onclick="A.google()">${ic('google')} Masuk dengan Google</button><div id="lerr" style="color:var(--R);font-size:14px;font-weight:600"></div><div id="stat" class="mut"></div></div></section>`;
       stat();return
     }
     if(!ME){
@@ -1342,7 +1391,7 @@ function renderNow(){
       <div class="col"><label class="mut" style="font-size:13px">Nickname</label><input id="nm" placeholder="Nickname" maxlength="14" value="${esc((AU.displayName||'').slice(0,14))}" autocomplete="off">
       <label class="mut" style="font-size:13px">Username (opsional)</label><input id="un" placeholder="@username" maxlength="17" autocapitalize="none" autocomplete="off">
       <p class="mut" style="font-size:12px;margin:0">Username dibutuhkan untuk mencari dan menambah teman. Boleh diisi nanti, dan bisa diganti kapan saja di Profil.</p>
-      <button class="p big" onclick="A.setup()">${ic('check-bold')} Mulai bermain</button><div id="serr" style="color:var(--R);font-size:14px;font-weight:600"></div>
+      <button class="p big sheen" onclick="A.setup()">${ic('check-bold')} Mulai bermain</button><div id="serr" style="color:var(--R);font-size:14px;font-weight:600"></div>
       <button onclick="A.logout()">${ic('logout')} Ganti akun Google</button><div id="stat" class="mut"></div></div></section>`;
       stat();return
     }
@@ -1352,23 +1401,23 @@ function renderNow(){
       <div class="xp"><i style="width:${xp}%"></i></div><div class="mut" style="font-size:11px">${xp}/100 XP menuju Lv ${lv+1}</div></div></section>
     <section class="stats">${[['cards-playing',ME.games,'Main'],['trophy',ME.wins,'Menang'],['percent',wr+'%','Rasio'],['star',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip">${ic(i)}<b>${v}</b><small>${l}</small></div>`).join('')}</section>
     ${AU.isAnonymous?`<section class="card"><b>Akun belum terhubung</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Hubungkan Google agar progresmu aman dan bisa dipakai di perangkat lain.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></section>`:''}
-    <div class="col" style="margin-top:14px"><button class="p big need" onclick="A.create()">${ic('plus-circle')} Buat room baru</button>
+    <div class="col" style="margin-top:14px"><button class="p big sheen need" onclick="A.create()">${ic('plus-circle')} Buat room baru</button>
     <div class="row"><input id="code" placeholder="KODE ROOM" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-align:center;letter-spacing:4px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode room" title="Tempel kode room">${ic('content-paste')}</button><button class="g need" onclick="A.join()">${ic('login')} Gabung</button></div>
     <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
-    <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">uno v${APP_VER}</div></div>${navHTML(1)}`;
+    <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">Card+ v${APP_VER}</div></div>${navHTML(1)}`;
     stat();return
   }
   const flip=isFlip(S),sd=S.side||'L';
   const sideBadge=flip&&S.status!=='lobby'?`<span class="sideb ${sd}">${ic(sd==='D'?'moon-waning-crescent':'white-balance-sunny')} ${sd==='D'?'Dark':'Light'}</span>`:'';
   const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${sideBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></div>`;
   if(S.status==='lobby'){
-    ringSeen=false;const host=S.host===pid;
+    ringSeen=false;const host=S.host===pid,waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
     el.innerHTML=`${bar}<div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
-    <div><span class="mbadge ${flip?'fl':''}">${ic(flip?'sync':'cards')} Mode: ${flip?'UNO Flip!':'UNO Klasik'}</span></div>
+    <div><span class="mbadge ${flip?'fl':''}">${ic(flip?'sync':'cards')} Mode: ${flip?'Card+ Flip!':'Card+ Klasik'}</span></div>
     <div class="mut" style="font-size:13px;margin-top:6px">Bagikan kode ini ke temanmu · ${S.players.length}/10 pemain</div>
-    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>${host?`<button class="${flip?'':'u'}" onclick="A.setMode('${flip?'classic':'flip'}')">${ic('swap-horizontal')} Ganti ke ${flip?'Klasik':'UNO Flip!'}</button>`:''}</div></div>
-    <div class="plg">${S.players.map(p=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}">${avatar({name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
-    ${host?`<button class="p big" style="width:100%" onclick="A.start()" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+(flip?'UNO Flip!':'permainan')}</button>`:'<p class="mut" style="text-align:center">Menunggu host memulai…</p>'}${navHTML()}`;
+    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>${host?`<button class="${flip?'':'u'}" onclick="A.setMode('${flip?'classic':'flip'}')">${ic('swap-horizontal')} Ganti ke ${flip?'Klasik':'Card+ Flip!'}</button>`:''}</div></div>
+    <div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s">${avatar({name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
+    ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" onclick="A.start()" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+(flip?'Card+ Flip!':'permainan')}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}${navHTML()}`;
     return
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.pend&&!S.needCol,n=me.hand.length,np=S.players.length;
@@ -1380,7 +1429,7 @@ function renderNow(){
   const backCls=flip?(sd==='D'?'fb-l':'fb-d'):'';
   const seat=i=>{const p=S.players[i],r=(i-meI+np)%np,c=p.hand.length;
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt">${c}</span>`;
-    return `<div class="sx ${play&&i===S.turn?'t':''} ${play&&!c&&!p.w?'done':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}" style="left:50%;top:50%"><div class="sav" style="--c:${colOf(p)}">${esc((p.name||'?')[0].toUpperCase())}${badge}${c===1?'<em class="uno">UNO!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
+    return `<div class="sx ${play&&i===S.turn?'t':''} ${play&&!c&&!p.w?'done':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}" style="left:50%;top:50%"><div class="sav" style="--c:${colOf(p)}">${esc((p.name||'?')[0].toUpperCase())}${badge}${c===1?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8;
     return card(c,tp?(S.color==='W'?'':S.color):'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd)}).join('');
   const ring=`<div class="ringw" style="transform:scaleX(${S.dir})"><svg class="ring" style="animation-delay:-${((Date.now()/1000)%8).toFixed(2)}s" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs><path d="M16 30A40 40 0 0 1 84 30" marker-end="url(#ah)"/><path d="M84 70A40 40 0 0 1 16 70" marker-end="url(#ah)"/></svg></div>`;
@@ -1401,7 +1450,7 @@ function renderNow(){
     <p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p>
     <p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p>
     <div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}
-  ${S.status==='finished'?`<div class="ov"><div><h2 style="margin:0 0 6px">${me.w?'Permainan selesai':flip?(me.rank===1?(flipChamp?'Juara UNO Flip!':'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2>
+  ${S.status==='finished'?`<div class="ov"><div><h2 style="margin:0 0 6px">${me.w?'Permainan selesai':flip?(me.rank===1?(flipChamp?'Juara Card+ Flip!':'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2>
     <p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>
     <ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li><b>${x.rank}</b><span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${flip?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/500</em>`:(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol>
     ${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${flip&&!flipChamp?`<button class="p" onclick="A.nextRound()">${ic('play')} Ronde berikutnya</button>`:''}<button class="${flip&&!flipChamp?'':'p'}" onclick="A.again()">${flip&&!flipChamp?'Ke lobi':'Main lagi'}</button><button onclick="A.leave()">Tutup room</button></div>`:'<p class="mut" style="font-size:13px;margin:0 0 10px">Menunggu host melanjutkan…</p><button onclick="A.leave()">Keluar</button>'}</div></div>`:''}`
