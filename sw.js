@@ -1,11 +1,14 @@
-
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v21';
+const V = 'uno-v22';
 
 self.addEventListener('install', event => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    caches.open(V)
+      .then(cache => cache.addAll(['./', './index.html']).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -54,6 +57,11 @@ self.addEventListener('fetch', event => {
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(V);
           await cache.put(request, response.clone());
+
+          // Sinkronkan juga cache app shell saat navigasi ke root atau index.html.
+          if (request.mode === 'navigate') {
+            await cache.put('./', response.clone());
+          }
         }
 
         return response;
@@ -68,7 +76,9 @@ self.addEventListener('fetch', event => {
 
         // Only navigation requests may fall back to the app shell.
         if (request.mode === 'navigate') {
-          const fallback = await caches.match('./');
+          const fallback =
+            (await caches.match('./')) ||
+            (await caches.match('./index.html'));
 
           if (fallback) {
             return fallback;
