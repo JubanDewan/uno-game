@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <radialGradient id="bg_yellow_skip" cx="50%" cy="48%" r="74%" fx="50%" fy="48%">
+      <stop offset="0%" stop-color="#FFF23D"/>
+      <stop offset="56%" stop-color="#F5CB00"/>
+      <stop offset="100%" stop-color="#D4A300"/>
+    </radialGradient>
+    <clipPath id="ic_yellow_skip">
+      <rect x="13" y="13" width="214" height="334" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#D8DCE3" stroke-width="1.5"/>
+  
+  <rect x="13" y="13" width="214" height="334" rx="13" ry="13" fill="url(#bg_yellow_skip)"/>
+  <g clip-path="url(#ic_yellow_skip)">
+    
+    <g opacity="0.18" fill="#FFFFFF">
+      <polygon points="154,13 170,13 227,54 227,66"/>
+      <polygon points="182,13 192,13 227,38 227,46"/>
+      <polygon points="13,294 13,306 70,347 86,347"/>
+      <polygon points="13,314 13,322 48,347 58,347"/>
+    </g>
+    <ellipse cx="120" cy="180" rx="77" ry="122" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.07)" stroke="#FFFFFF" stroke-width="10.5"/>
+  </g>
+  
+  <g transform="translate(188, 34)">
+    <g transform="skewX(-12)">
+      <rect x="-28" y="-8.5" width="56" height="17" rx="4" fill="#0B3B8C" stroke="#FFFFFF" stroke-width="1.8"/>
+      <text x="0" y="3.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="8.2" letter-spacing="0.4" fill="#FFDF1A">EXPRESS</text>
+    </g>
+  </g>
+  
+        <g transform="translate(114.0, 187.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(114.9, 186.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(115.7, 185.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(116.6, 184.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(117.4, 183.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(118.3, 182.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(119.1, 181.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="16.0"/>
+        </g>
+
+        <g transform="translate(120.0, 180.0)">
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#111111" stroke-width="25.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#111111" stroke-width="25.0"/>
+          <circle cx="0" cy="0" r="48.0" fill="none" stroke="#FFFFFF" stroke-width="16.0"/>
+          <line x1="-34.6" y1="34.6" x2="34.6" y2="-34.6" stroke="#FFFFFF" stroke-width="16.0"/>
+        </g>
+  
+        <g transform="translate(37.0, 46.5)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="5.2"/>
+        </g>
+
+        <g transform="translate(38.0, 45.2)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="5.2"/>
+        </g>
+
+        <g transform="translate(39.0, 44.0)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#FFFFFF" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#FFFFFF" stroke-width="5.2"/>
+        </g>
+  <g transform="rotate(180 120 180)">
+
+        <g transform="translate(37.0, 46.5)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="5.2"/>
+        </g>
+
+        <g transform="translate(38.0, 45.2)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="5.2"/>
+        </g>
+
+        <g transform="translate(39.0, 44.0)">
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#111111" stroke-width="9.6"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#111111" stroke-width="9.6"/>
+          <circle cx="0" cy="0" r="14.0" fill="none" stroke="#FFFFFF" stroke-width="5.2"/>
+          <line x1="-10.1" y1="10.1" x2="10.1" y2="-10.1" stroke="#FFFFFF" stroke-width="5.2"/>
+        </g>
+</g>
+</svg>

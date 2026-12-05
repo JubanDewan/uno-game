@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <radialGradient id="bg_wild_color_roulette" cx="50%" cy="48%" r="74%" fx="50%" fy="48%">
+      <stop offset="0%" stop-color="#2B2B30"/>
+      <stop offset="58%" stop-color="#151518"/>
+      <stop offset="100%" stop-color="#08080A"/>
+    </radialGradient>
+    <clipPath id="ic_wild_color_roulette">
+      <rect x="13" y="13" width="214" height="334" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <!-- Crisp White Outer Card Frame -->
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.5"/>
+  
+  <rect x="13" y="13" width="214" height="334" rx="13" ry="13" fill="url(#bg_wild_color_roulette)"/>
+  <g clip-path="url(#ic_wild_color_roulette)">
+    <ellipse cx="120" cy="180" rx="77" ry="123" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.05)" stroke="#FFFFFF" stroke-width="9.5"/>
+  </g>
+  
+    <g transform="translate(120.0, 178.0)">
+      <circle cx="-4" cy="5" r="61.2" fill="#000000" opacity="0.65"/>
+      <path d="M 0 0 L 53.59 -22.20 A 58.00 58.00 0 0 1 53.59 22.20 Z" fill="#D91C16" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L 53.59 22.20 A 58.00 58.00 0 0 1 22.20 53.59 Z" fill="#0855C9" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L 22.20 53.59 A 58.00 58.00 0 0 1 -22.20 53.59 Z" fill="#F5C800" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L -22.20 53.59 A 58.00 58.00 0 0 1 -53.59 22.20 Z" fill="#2F960C" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L -53.59 22.20 A 58.00 58.00 0 0 1 -53.59 -22.20 Z" fill="#D91C16" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L -53.59 -22.20 A 58.00 58.00 0 0 1 -22.20 -53.59 Z" fill="#0855C9" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L -22.20 -53.59 A 58.00 58.00 0 0 1 22.20 -53.59 Z" fill="#F5C800" stroke="#111111" stroke-width="3.2"/><path d="M 0 0 L 22.20 -53.59 A 58.00 58.00 0 0 1 53.59 -22.20 Z" fill="#2F960C" stroke="#111111" stroke-width="3.2"/>
+      <circle cx="0" cy="0" r="58.0" fill="none" stroke="#FFFFFF" stroke-width="6.5"/>
+      <circle cx="0" cy="0" r="61.2" fill="none" stroke="#111111" stroke-width="3.0"/>
+      <circle cx="0" cy="0" r="20.9" fill="#141418" stroke="#FFFFFF" stroke-width="4.5"/>
+      
+      <text x="0" y="13.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" fill="#FFFFFF">?</text>
+      <path d="M 0 -49.1 L -12.8 -68.8 L 12.8 -68.8 Z" fill="#FFDF1A" stroke="#111111" stroke-width="4.0" stroke-linejoin="round"/>
+    </g>
+  <g transform="translate(120, 266)">
+    <rect x="-56" y="-12" width="112" height="24" rx="12" fill="#111111" stroke="#FFFFFF" stroke-width="2.4"/>
+    <text x="0" y="4.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="11.5" letter-spacing="0.6" fill="#FFDF1A">ROULETTE</text>
+  </g>
+  
+    <g transform="translate(41.0, 46.0)">
+      <circle cx="-2" cy="2.5" r="16.9" fill="#000000" opacity="0.65"/>
+      <path d="M 0 0 L 14.32 -5.93 A 15.50 15.50 0 0 1 14.32 5.93 Z" fill="#D91C16" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 14.32 5.93 A 15.50 15.50 0 0 1 5.93 14.32 Z" fill="#0855C9" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 5.93 14.32 A 15.50 15.50 0 0 1 -5.93 14.32 Z" fill="#F5C800" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -5.93 14.32 A 15.50 15.50 0 0 1 -14.32 5.93 Z" fill="#2F960C" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -14.32 5.93 A 15.50 15.50 0 0 1 -14.32 -5.93 Z" fill="#D91C16" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -14.32 -5.93 A 15.50 15.50 0 0 1 -5.93 -14.32 Z" fill="#0855C9" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -5.93 -14.32 A 15.50 15.50 0 0 1 5.93 -14.32 Z" fill="#F5C800" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 5.93 -14.32 A 15.50 15.50 0 0 1 14.32 -5.93 Z" fill="#2F960C" stroke="#111111" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="15.5" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>
+      <circle cx="0" cy="0" r="16.9" fill="none" stroke="#111111" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="5.6" fill="#141418" stroke="#FFFFFF" stroke-width="2.2"/>
+      
+      <path d="M 0 -13.1 L -3.4 -18.4 L 3.4 -18.4 Z" fill="#FFDF1A" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  <g transform="rotate(180 120 180)">
+
+    <g transform="translate(41.0, 46.0)">
+      <circle cx="-2" cy="2.5" r="16.9" fill="#000000" opacity="0.65"/>
+      <path d="M 0 0 L 14.32 -5.93 A 15.50 15.50 0 0 1 14.32 5.93 Z" fill="#D91C16" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 14.32 5.93 A 15.50 15.50 0 0 1 5.93 14.32 Z" fill="#0855C9" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 5.93 14.32 A 15.50 15.50 0 0 1 -5.93 14.32 Z" fill="#F5C800" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -5.93 14.32 A 15.50 15.50 0 0 1 -14.32 5.93 Z" fill="#2F960C" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -14.32 5.93 A 15.50 15.50 0 0 1 -14.32 -5.93 Z" fill="#D91C16" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -14.32 -5.93 A 15.50 15.50 0 0 1 -5.93 -14.32 Z" fill="#0855C9" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L -5.93 -14.32 A 15.50 15.50 0 0 1 5.93 -14.32 Z" fill="#F5C800" stroke="#111111" stroke-width="1.8"/><path d="M 0 0 L 5.93 -14.32 A 15.50 15.50 0 0 1 14.32 -5.93 Z" fill="#2F960C" stroke="#111111" stroke-width="1.8"/>
+      <circle cx="0" cy="0" r="15.5" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>
+      <circle cx="0" cy="0" r="16.9" fill="none" stroke="#111111" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="5.6" fill="#141418" stroke="#FFFFFF" stroke-width="2.2"/>
+      
+      <path d="M 0 -13.1 L -3.4 -18.4 L 3.4 -18.4 Z" fill="#FFDF1A" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+</g>
+</svg>

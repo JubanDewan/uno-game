@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <linearGradient id="bgGrad_wild_draw4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#292929"/>
+      <stop offset="55%" stop-color="#181818"/>
+      <stop offset="100%" stop-color="#0D0D0D"/>
+    </linearGradient>
+    <clipPath id="innerClip_wild_draw4">
+      <rect x="14" y="14" width="212" height="332" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  
+  <rect x="14" y="14" width="212" height="332" rx="13" ry="13" fill="url(#bgGrad_wild_draw4)"/>
+  <g clip-path="url(#innerClip_wild_draw4)">
+    <ellipse cx="120" cy="180" rx="77" ry="122" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.06)" stroke="#FFFFFF" stroke-width="10.5"/>
+  </g>
+  
+    <g transform="translate(82.0, 206.0) rotate(-10.0)">
+      <rect x="-33.0" y="-39.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#111111"/>
+      <rect x="-29.0" y="-44.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+      <rect x="-22.3" y="-37.3" width="44.7" height="74.7" rx="5.3" ry="5.3" fill="#0956BF"/>
+      <ellipse cx="0" cy="0" rx="15.1" ry="28.2" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+    <g transform="translate(106.0, 162.0) rotate(-3.0)">
+      <rect x="-33.0" y="-39.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#111111"/>
+      <rect x="-29.0" y="-44.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+      <rect x="-22.3" y="-37.3" width="44.7" height="74.7" rx="5.3" ry="5.3" fill="#D72600"/>
+      <ellipse cx="0" cy="0" rx="15.1" ry="28.2" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+    <g transform="translate(132.0, 198.0) rotate(5.0)">
+      <rect x="-33.0" y="-39.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#111111"/>
+      <rect x="-29.0" y="-44.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+      <rect x="-22.3" y="-37.3" width="44.7" height="74.7" rx="5.3" ry="5.3" fill="#F2C500"/>
+      <ellipse cx="0" cy="0" rx="15.1" ry="28.2" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+    <g transform="translate(156.0, 152.0) rotate(12.0)">
+      <rect x="-33.0" y="-39.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#111111"/>
+      <rect x="-29.0" y="-44.0" width="58.0" height="88.0" rx="8.1" ry="8.1" fill="#FFFFFF" stroke="#111111" stroke-width="3.5"/>
+      <rect x="-22.3" y="-37.3" width="44.7" height="74.7" rx="5.3" ry="5.3" fill="#379711"/>
+      <ellipse cx="0" cy="0" rx="15.1" ry="28.2" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+  <text x="37.5" y="59.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="38.3" y="58.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="39.2" y="57.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="40.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="40.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#FFFFFF">+4</text>
+  <g transform="rotate(180 120 180)">
+  <text x="37.5" y="59.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="38.3" y="58.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="39.2" y="57.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="40.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+4</text>
+  <text x="40.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#FFFFFF">+4</text>
+  </g>
+</svg>

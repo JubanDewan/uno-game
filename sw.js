@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v33';
+const V = 'uno-v34';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -42,6 +42,36 @@ self.addEventListener('fetch', event => {
   if (url.pathname.endsWith('/config.js')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
+    );
+    return;
+  }
+
+  // Cache-first for static SVG card assets (versioned by cache name V).
+  if (url.pathname.includes('_assets/svg/') && url.pathname.endsWith('.svg')) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(V);
+        const cached = await cache.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        try {
+          const response = await fetch(request);
+
+          if (response.ok && response.type === 'basic') {
+            await cache.put(request, response.clone());
+          }
+
+          return response;
+        } catch (error) {
+          return new Response('', {
+            status: 503,
+            statusText: 'Service Unavailable'
+          });
+        }
+      })()
     );
     return;
   }

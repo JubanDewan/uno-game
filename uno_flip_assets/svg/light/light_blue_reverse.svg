@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <radialGradient id="bg_light_blue_reverse" cx="50%" cy="50%" r="72%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#2B85FF"/>
+      <stop offset="58%" stop-color="#0A60D1"/>
+      <stop offset="100%" stop-color="#064299"/>
+    </radialGradient>
+    <clipPath id="ic_light_blue_reverse">
+      <rect x="13" y="13" width="214" height="334" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  
+  <rect x="13" y="13" width="214" height="334" rx="13" ry="13" fill="url(#bg_light_blue_reverse)"/>
+  <g clip-path="url(#ic_light_blue_reverse)">
+    <ellipse cx="120" cy="180" rx="77" ry="123" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.06)" stroke="#FFFFFF" stroke-width="10.5"/>
+  </g>
+  
+  <g transform="translate(193, 35)">
+    <g transform="rotate(-7)">
+      <text x="0" y="0" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="18.5" letter-spacing="-1" fill="#111111" stroke="#111111" stroke-width="5" stroke-linejoin="round">UNO</text>
+      <text x="0" y="0" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="18.5" letter-spacing="-1" fill="#FFD91A">UNO</text>
+    </g>
+    <rect x="-21" y="3" width="42" height="11.5" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+    <text x="0" y="11.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="8.6" letter-spacing="0.4" fill="#111111">FLIP!</text>
+  </g>
+  
+        <g transform="translate(115.0, 186.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(115.8, 185.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(116.7, 184.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(117.5, 183.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(118.3, 182.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(119.2, 181.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(120.0, 180.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="9.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(120.0, 180.0) rotate(-18) scale(1.120)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#FFFFFF"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#FFFFFF"/>
+        </g>
+  
+        <g transform="translate(38.2, 47.2) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(39.1, 46.1) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(40.0, 45.0) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(40.0, 45.0) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#FFFFFF"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#FFFFFF"/>
+        </g>
+  <g transform="rotate(180 120 180)">
+
+        <g transform="translate(38.2, 47.2) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(39.1, 46.1) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(40.0, 45.0) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#111111" stroke="#111111" stroke-width="10.5" stroke-linejoin="round"/>
+        </g>
+
+        <g transform="translate(40.0, 45.0) rotate(-18) scale(0.330)">
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="translate(-4, -10)" fill="#FFFFFF"/>
+          <path d="M -36 10 C -36 -20, -14 -40, 14 -40 L 14 -56 L 48 -28 L 14 0 L 14 -16 C -2 -16, -12 -6, -12 10 Z" transform="rotate(180) translate(-4, -10)" fill="#FFFFFF"/>
+        </g>
+</g>
+</svg>

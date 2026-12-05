@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <linearGradient id="bgGrad_blue_8" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1870E8"/>
+      <stop offset="55%" stop-color="#0956BF"/>
+      <stop offset="100%" stop-color="#063F91"/>
+    </linearGradient>
+    <clipPath id="innerClip_blue_8">
+      <rect x="14" y="14" width="212" height="332" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  
+  <rect x="14" y="14" width="212" height="332" rx="13" ry="13" fill="url(#bgGrad_blue_8)"/>
+  <g clip-path="url(#innerClip_blue_8)">
+    <ellipse cx="120" cy="180" rx="77" ry="122" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.06)" stroke="#FFFFFF" stroke-width="10.5"/>
+  </g>
+  <text x="112.0" y="238.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="112.9" y="237.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="113.8" y="236.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="114.6" y="235.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="115.5" y="234.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="116.4" y="233.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="117.2" y="232.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="118.1" y="231.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="119.0" y="230.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#111111" stroke="#111111" stroke-width="13.0" stroke-linejoin="round">8</text>
+  <text x="119.0" y="230.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="138" fill="#FFFFFF">8</text>
+  <text x="37.5" y="60.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="38.3" y="59.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="39.2" y="58.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="40.0" y="57.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="40.0" y="57.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#FFFFFF">8</text>
+  <g transform="rotate(180 120 180)">
+  <text x="37.5" y="60.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="38.3" y="59.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="39.2" y="58.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="40.0" y="57.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">8</text>
+  <text x="40.0" y="57.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="38" letter-spacing="-1.5" fill="#FFFFFF">8</text>
+  </g>
+</svg>

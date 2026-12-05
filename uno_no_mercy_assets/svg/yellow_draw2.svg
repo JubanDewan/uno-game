@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <radialGradient id="bg_yellow_draw2" cx="50%" cy="48%" r="74%" fx="50%" fy="48%">
+      <stop offset="0%" stop-color="#FFF038"/>
+      <stop offset="58%" stop-color="#F5C800"/>
+      <stop offset="100%" stop-color="#CC9B00"/>
+    </radialGradient>
+    <clipPath id="ic_yellow_draw2">
+      <rect x="13" y="13" width="214" height="334" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <!-- Crisp White Outer Card Frame -->
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.5"/>
+  
+  <rect x="13" y="13" width="214" height="334" rx="13" ry="13" fill="url(#bg_yellow_draw2)"/>
+  <g clip-path="url(#ic_yellow_draw2)">
+    
+    <g opacity="0.10" fill="#000000">
+      <polygon points="168,13 227,13 227,54"/>
+      <polygon points="145,13 158,13 227,68 227,79"/>
+      <polygon points="13,306 13,347 72,347"/>
+      <polygon points="13,281 13,292 82,347 95,347"/>
+    </g>
+    <ellipse cx="120" cy="180" rx="77" ry="123" transform="rotate(30 120 180)" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="16.0"/>
+    <ellipse cx="120" cy="180" rx="77" ry="123" transform="rotate(30 120 180)" fill="rgba(255,255,255,0.06)" stroke="#FFFFFF" stroke-width="10.5"/>
+  </g>
+  <path d="M 205 28 L 207.4 33.6 L 213 36 L 207.4 38.4 L 205 44 L 202.6 38.4 L 197 36 L 202.6 33.6 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.0" stroke-linejoin="round"/>
+  <g transform="rotate(180 120 180)"><path d="M 205 28 L 207.4 33.6 L 213 36 L 207.4 38.4 L 205 44 L 202.6 38.4 L 197 36 L 202.6 33.6 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.0" stroke-linejoin="round"/></g>
+  
+    <g transform="translate(98.0, 200.0) rotate(-6.0)">
+      <rect x="-39.0" y="-45.0" width="68.0" height="102.0" rx="9.5" fill="#111111"/>
+      <rect x="-34.0" y="-51.0" width="68.0" height="102.0" rx="9.5" fill="#FFFFFF" stroke="#111111" stroke-width="3.2"/>
+      <rect x="-26.2" y="-43.2" width="52.4" height="86.4" rx="6.2" fill="#F5C800"/>
+      <ellipse cx="0" cy="0" rx="17.7" ry="32.6" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+  
+    <g transform="translate(142.0, 160.0) rotate(6.0)">
+      <rect x="-39.0" y="-45.0" width="68.0" height="102.0" rx="9.5" fill="#111111"/>
+      <rect x="-34.0" y="-51.0" width="68.0" height="102.0" rx="9.5" fill="#FFFFFF" stroke="#111111" stroke-width="3.2"/>
+      <rect x="-26.2" y="-43.2" width="52.4" height="86.4" rx="6.2" fill="#F5C800"/>
+      <ellipse cx="0" cy="0" rx="17.7" ry="32.6" transform="rotate(28)" fill="rgba(255,255,255,0.22)"/>
+    </g>
+  <text x="38.5" y="59.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="39.3" y="58.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="40.2" y="57.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="41.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="41.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#FFFFFF">+2</text>
+  <g transform="rotate(180 120 180)">
+  <text x="38.5" y="59.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="39.3" y="58.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="40.2" y="57.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="41.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#111111" stroke="#111111" stroke-width="6.0" stroke-linejoin="round">+2</text>
+  <text x="41.0" y="56.2" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="-2" fill="#FFFFFF">+2</text>
+  </g>
+</svg>

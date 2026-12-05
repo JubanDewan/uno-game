@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <linearGradient id="bgGrad_wild" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#292929"/>
+      <stop offset="55%" stop-color="#181818"/>
+      <stop offset="100%" stop-color="#0D0D0D"/>
+    </linearGradient>
+<clipPath id="wildMainClip"><ellipse cx="120.0" cy="180.0" rx="74.0" ry="118.0"/></clipPath>
+<clipPath id="wildTLClip"><ellipse cx="39.0" cy="44.0" rx="13.0" ry="21.0"/></clipPath>
+    <clipPath id="innerClip_wild">
+      <rect x="14" y="14" width="212" height="332" rx="13" ry="13"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="18" ry="18" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  
+  <rect x="14" y="14" width="212" height="332" rx="13" ry="13" fill="url(#bgGrad_wild)"/>
+  <g clip-path="url(#innerClip_wild)">
+    
+    <g transform="rotate(30 120.0 180.0)">
+      <g clip-path="url(#wildMainClip)">
+        <rect x="36.0" y="52.0" width="84.0" height="128.0" fill="#D72600"/>
+        <rect x="120.0" y="52.0" width="84.0" height="128.0" fill="#0956BF"/>
+        <rect x="36.0" y="180.0" width="84.0" height="128.0" fill="#F2C500"/>
+        <rect x="120.0" y="180.0" width="84.0" height="128.0" fill="#379711"/>
+      </g>
+      <ellipse cx="120.0" cy="180.0" rx="74.0" ry="118.0" fill="none" stroke="#FFFFFF" stroke-width="9.5"/>
+    </g>
+  </g>
+  
+    <g transform="rotate(30 39.0 44.0)">
+      <g clip-path="url(#wildTLClip)">
+        <rect x="16.0" y="13.0" width="23.0" height="31.0" fill="#D72600"/>
+        <rect x="39.0" y="13.0" width="23.0" height="31.0" fill="#0956BF"/>
+        <rect x="16.0" y="44.0" width="23.0" height="31.0" fill="#F2C500"/>
+        <rect x="39.0" y="44.0" width="23.0" height="31.0" fill="#379711"/>
+      </g>
+      <ellipse cx="39.0" cy="44.0" rx="13.0" ry="21.0" fill="none" stroke="#FFFFFF" stroke-width="3.0"/>
+    </g>
+  <g transform="rotate(180 120 180)">
+
+    <g transform="rotate(30 39.0 44.0)">
+      <g clip-path="url(#wildTLClip)">
+        <rect x="16.0" y="13.0" width="23.0" height="31.0" fill="#D72600"/>
+        <rect x="39.0" y="13.0" width="23.0" height="31.0" fill="#0956BF"/>
+        <rect x="16.0" y="44.0" width="23.0" height="31.0" fill="#F2C500"/>
+        <rect x="39.0" y="44.0" width="23.0" height="31.0" fill="#379711"/>
+      </g>
+      <ellipse cx="39.0" cy="44.0" rx="13.0" ry="21.0" fill="none" stroke="#FFFFFF" stroke-width="3.0"/>
+    </g>
+</g>
+</svg>

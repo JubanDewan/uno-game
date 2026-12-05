@@ -1,0 +1,586 @@
+{
+  "name": "UNO Express Card Assets",
+  "version": "1.0.0",
+  "deck_standard": "Official Mattel UNO Express (56 cards, 2-4 players, 5 starting cards, 250-point goal)",
+  "unique_assets": 55,
+  "total_deck_cards": 56,
+  "game_rules_summary": {
+    "players": "2-4",
+    "starting_hand": 5,
+    "target_score": 250
+  },
+  "dimensions": {
+    "svg_viewBox": "0 0 240 360",
+    "png_px": [
+      480,
+      720
+    ],
+    "spritesheet_px": [
+      3360,
+      1440
+    ],
+    "spritesheet_cell_px": [
+      240,
+      360
+    ]
+  },
+  "palette": {
+    "red": "#DF2016",
+    "yellow": "#F5CB00",
+    "green": "#339E0E",
+    "blue": "#0A5FD4",
+    "wild": "#15171F"
+  },
+  "cards": [
+    {
+      "id": "red_0",
+      "color": "red",
+      "value": "0",
+      "type": "number",
+      "points": 0,
+      "deck_count": 1,
+      "svg": "svg/red_0.svg",
+      "png": "png/red_0.png"
+    },
+    {
+      "id": "red_1",
+      "color": "red",
+      "value": "1",
+      "type": "number",
+      "points": 1,
+      "deck_count": 1,
+      "svg": "svg/red_1.svg",
+      "png": "png/red_1.png"
+    },
+    {
+      "id": "red_2",
+      "color": "red",
+      "value": "2",
+      "type": "number",
+      "points": 2,
+      "deck_count": 1,
+      "svg": "svg/red_2.svg",
+      "png": "png/red_2.png"
+    },
+    {
+      "id": "red_3",
+      "color": "red",
+      "value": "3",
+      "type": "number",
+      "points": 3,
+      "deck_count": 1,
+      "svg": "svg/red_3.svg",
+      "png": "png/red_3.png"
+    },
+    {
+      "id": "red_4",
+      "color": "red",
+      "value": "4",
+      "type": "number",
+      "points": 4,
+      "deck_count": 1,
+      "svg": "svg/red_4.svg",
+      "png": "png/red_4.png"
+    },
+    {
+      "id": "red_5",
+      "color": "red",
+      "value": "5",
+      "type": "number",
+      "points": 5,
+      "deck_count": 1,
+      "svg": "svg/red_5.svg",
+      "png": "png/red_5.png"
+    },
+    {
+      "id": "red_6",
+      "color": "red",
+      "value": "6",
+      "type": "number",
+      "points": 6,
+      "deck_count": 1,
+      "svg": "svg/red_6.svg",
+      "png": "png/red_6.png"
+    },
+    {
+      "id": "red_7",
+      "color": "red",
+      "value": "7",
+      "type": "number",
+      "points": 7,
+      "deck_count": 1,
+      "svg": "svg/red_7.svg",
+      "png": "png/red_7.png"
+    },
+    {
+      "id": "red_8",
+      "color": "red",
+      "value": "8",
+      "type": "number",
+      "points": 8,
+      "deck_count": 1,
+      "svg": "svg/red_8.svg",
+      "png": "png/red_8.png"
+    },
+    {
+      "id": "red_9",
+      "color": "red",
+      "value": "9",
+      "type": "number",
+      "points": 9,
+      "deck_count": 1,
+      "svg": "svg/red_9.svg",
+      "png": "png/red_9.png"
+    },
+    {
+      "id": "red_draw1",
+      "color": "red",
+      "value": "draw1",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/red_draw1.svg",
+      "png": "png/red_draw1.png"
+    },
+    {
+      "id": "red_skip",
+      "color": "red",
+      "value": "skip",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/red_skip.svg",
+      "png": "png/red_skip.png"
+    },
+    {
+      "id": "red_reverse",
+      "color": "red",
+      "value": "reverse",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/red_reverse.svg",
+      "png": "png/red_reverse.png"
+    },
+    {
+      "id": "yellow_0",
+      "color": "yellow",
+      "value": "0",
+      "type": "number",
+      "points": 0,
+      "deck_count": 1,
+      "svg": "svg/yellow_0.svg",
+      "png": "png/yellow_0.png"
+    },
+    {
+      "id": "yellow_1",
+      "color": "yellow",
+      "value": "1",
+      "type": "number",
+      "points": 1,
+      "deck_count": 1,
+      "svg": "svg/yellow_1.svg",
+      "png": "png/yellow_1.png"
+    },
+    {
+      "id": "yellow_2",
+      "color": "yellow",
+      "value": "2",
+      "type": "number",
+      "points": 2,
+      "deck_count": 1,
+      "svg": "svg/yellow_2.svg",
+      "png": "png/yellow_2.png"
+    },
+    {
+      "id": "yellow_3",
+      "color": "yellow",
+      "value": "3",
+      "type": "number",
+      "points": 3,
+      "deck_count": 1,
+      "svg": "svg/yellow_3.svg",
+      "png": "png/yellow_3.png"
+    },
+    {
+      "id": "yellow_4",
+      "color": "yellow",
+      "value": "4",
+      "type": "number",
+      "points": 4,
+      "deck_count": 1,
+      "svg": "svg/yellow_4.svg",
+      "png": "png/yellow_4.png"
+    },
+    {
+      "id": "yellow_5",
+      "color": "yellow",
+      "value": "5",
+      "type": "number",
+      "points": 5,
+      "deck_count": 1,
+      "svg": "svg/yellow_5.svg",
+      "png": "png/yellow_5.png"
+    },
+    {
+      "id": "yellow_6",
+      "color": "yellow",
+      "value": "6",
+      "type": "number",
+      "points": 6,
+      "deck_count": 1,
+      "svg": "svg/yellow_6.svg",
+      "png": "png/yellow_6.png"
+    },
+    {
+      "id": "yellow_7",
+      "color": "yellow",
+      "value": "7",
+      "type": "number",
+      "points": 7,
+      "deck_count": 1,
+      "svg": "svg/yellow_7.svg",
+      "png": "png/yellow_7.png"
+    },
+    {
+      "id": "yellow_8",
+      "color": "yellow",
+      "value": "8",
+      "type": "number",
+      "points": 8,
+      "deck_count": 1,
+      "svg": "svg/yellow_8.svg",
+      "png": "png/yellow_8.png"
+    },
+    {
+      "id": "yellow_9",
+      "color": "yellow",
+      "value": "9",
+      "type": "number",
+      "points": 9,
+      "deck_count": 1,
+      "svg": "svg/yellow_9.svg",
+      "png": "png/yellow_9.png"
+    },
+    {
+      "id": "yellow_draw1",
+      "color": "yellow",
+      "value": "draw1",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/yellow_draw1.svg",
+      "png": "png/yellow_draw1.png"
+    },
+    {
+      "id": "yellow_skip",
+      "color": "yellow",
+      "value": "skip",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/yellow_skip.svg",
+      "png": "png/yellow_skip.png"
+    },
+    {
+      "id": "yellow_reverse",
+      "color": "yellow",
+      "value": "reverse",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/yellow_reverse.svg",
+      "png": "png/yellow_reverse.png"
+    },
+    {
+      "id": "green_0",
+      "color": "green",
+      "value": "0",
+      "type": "number",
+      "points": 0,
+      "deck_count": 1,
+      "svg": "svg/green_0.svg",
+      "png": "png/green_0.png"
+    },
+    {
+      "id": "green_1",
+      "color": "green",
+      "value": "1",
+      "type": "number",
+      "points": 1,
+      "deck_count": 1,
+      "svg": "svg/green_1.svg",
+      "png": "png/green_1.png"
+    },
+    {
+      "id": "green_2",
+      "color": "green",
+      "value": "2",
+      "type": "number",
+      "points": 2,
+      "deck_count": 1,
+      "svg": "svg/green_2.svg",
+      "png": "png/green_2.png"
+    },
+    {
+      "id": "green_3",
+      "color": "green",
+      "value": "3",
+      "type": "number",
+      "points": 3,
+      "deck_count": 1,
+      "svg": "svg/green_3.svg",
+      "png": "png/green_3.png"
+    },
+    {
+      "id": "green_4",
+      "color": "green",
+      "value": "4",
+      "type": "number",
+      "points": 4,
+      "deck_count": 1,
+      "svg": "svg/green_4.svg",
+      "png": "png/green_4.png"
+    },
+    {
+      "id": "green_5",
+      "color": "green",
+      "value": "5",
+      "type": "number",
+      "points": 5,
+      "deck_count": 1,
+      "svg": "svg/green_5.svg",
+      "png": "png/green_5.png"
+    },
+    {
+      "id": "green_6",
+      "color": "green",
+      "value": "6",
+      "type": "number",
+      "points": 6,
+      "deck_count": 1,
+      "svg": "svg/green_6.svg",
+      "png": "png/green_6.png"
+    },
+    {
+      "id": "green_7",
+      "color": "green",
+      "value": "7",
+      "type": "number",
+      "points": 7,
+      "deck_count": 1,
+      "svg": "svg/green_7.svg",
+      "png": "png/green_7.png"
+    },
+    {
+      "id": "green_8",
+      "color": "green",
+      "value": "8",
+      "type": "number",
+      "points": 8,
+      "deck_count": 1,
+      "svg": "svg/green_8.svg",
+      "png": "png/green_8.png"
+    },
+    {
+      "id": "green_9",
+      "color": "green",
+      "value": "9",
+      "type": "number",
+      "points": 9,
+      "deck_count": 1,
+      "svg": "svg/green_9.svg",
+      "png": "png/green_9.png"
+    },
+    {
+      "id": "green_draw1",
+      "color": "green",
+      "value": "draw1",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/green_draw1.svg",
+      "png": "png/green_draw1.png"
+    },
+    {
+      "id": "green_skip",
+      "color": "green",
+      "value": "skip",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/green_skip.svg",
+      "png": "png/green_skip.png"
+    },
+    {
+      "id": "green_reverse",
+      "color": "green",
+      "value": "reverse",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/green_reverse.svg",
+      "png": "png/green_reverse.png"
+    },
+    {
+      "id": "blue_0",
+      "color": "blue",
+      "value": "0",
+      "type": "number",
+      "points": 0,
+      "deck_count": 1,
+      "svg": "svg/blue_0.svg",
+      "png": "png/blue_0.png"
+    },
+    {
+      "id": "blue_1",
+      "color": "blue",
+      "value": "1",
+      "type": "number",
+      "points": 1,
+      "deck_count": 1,
+      "svg": "svg/blue_1.svg",
+      "png": "png/blue_1.png"
+    },
+    {
+      "id": "blue_2",
+      "color": "blue",
+      "value": "2",
+      "type": "number",
+      "points": 2,
+      "deck_count": 1,
+      "svg": "svg/blue_2.svg",
+      "png": "png/blue_2.png"
+    },
+    {
+      "id": "blue_3",
+      "color": "blue",
+      "value": "3",
+      "type": "number",
+      "points": 3,
+      "deck_count": 1,
+      "svg": "svg/blue_3.svg",
+      "png": "png/blue_3.png"
+    },
+    {
+      "id": "blue_4",
+      "color": "blue",
+      "value": "4",
+      "type": "number",
+      "points": 4,
+      "deck_count": 1,
+      "svg": "svg/blue_4.svg",
+      "png": "png/blue_4.png"
+    },
+    {
+      "id": "blue_5",
+      "color": "blue",
+      "value": "5",
+      "type": "number",
+      "points": 5,
+      "deck_count": 1,
+      "svg": "svg/blue_5.svg",
+      "png": "png/blue_5.png"
+    },
+    {
+      "id": "blue_6",
+      "color": "blue",
+      "value": "6",
+      "type": "number",
+      "points": 6,
+      "deck_count": 1,
+      "svg": "svg/blue_6.svg",
+      "png": "png/blue_6.png"
+    },
+    {
+      "id": "blue_7",
+      "color": "blue",
+      "value": "7",
+      "type": "number",
+      "points": 7,
+      "deck_count": 1,
+      "svg": "svg/blue_7.svg",
+      "png": "png/blue_7.png"
+    },
+    {
+      "id": "blue_8",
+      "color": "blue",
+      "value": "8",
+      "type": "number",
+      "points": 8,
+      "deck_count": 1,
+      "svg": "svg/blue_8.svg",
+      "png": "png/blue_8.png"
+    },
+    {
+      "id": "blue_9",
+      "color": "blue",
+      "value": "9",
+      "type": "number",
+      "points": 9,
+      "deck_count": 1,
+      "svg": "svg/blue_9.svg",
+      "png": "png/blue_9.png"
+    },
+    {
+      "id": "blue_draw1",
+      "color": "blue",
+      "value": "draw1",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/blue_draw1.svg",
+      "png": "png/blue_draw1.png"
+    },
+    {
+      "id": "blue_skip",
+      "color": "blue",
+      "value": "skip",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/blue_skip.svg",
+      "png": "png/blue_skip.png"
+    },
+    {
+      "id": "blue_reverse",
+      "color": "blue",
+      "value": "reverse",
+      "type": "action",
+      "points": 20,
+      "deck_count": 1,
+      "svg": "svg/blue_reverse.svg",
+      "png": "png/blue_reverse.png"
+    },
+    {
+      "id": "wild",
+      "color": "wild",
+      "value": "wild",
+      "type": "wild",
+      "points": 50,
+      "deck_count": 2,
+      "svg": "svg/wild.svg",
+      "png": "png/wild.png"
+    },
+    {
+      "id": "wild_draw2",
+      "color": "wild",
+      "value": "wild_draw2",
+      "type": "wild",
+      "points": 50,
+      "deck_count": 2,
+      "svg": "svg/wild_draw2.svg",
+      "png": "png/wild_draw2.png"
+    },
+    {
+      "id": "back",
+      "color": "none",
+      "value": "back",
+      "type": "back",
+      "points": 0,
+      "deck_count": 0,
+      "svg": "svg/back.svg",
+      "png": "png/back.png"
+    }
+  ]
+}
