@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <title>Card+</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#faf6ee">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect x=%2722%27 y=%2710%27 width=%2756%27 height=%2780%27 rx=%2710%27 fill=%27%23e5383b%27/%3E%3Ctext x=%2750%27 y=%2762%27 text-anchor=%27middle%27 fill=%27%23f5b700%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2742%27%3E%2B%3C/text%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--fd:Fredoka,"Baloo 2",ui-rounded,system-ui,sans-serif;--fb:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;--spring:cubic-bezier(.34,1.56,.64,1);--eo:cubic-bezier(.22,1,.36,1);--bg:#faf6ee;--bgi-def:radial-gradient(circle at 14% 0%,#ffefcb 0%,#faf6ee 52%,#e9f1ff 100%);--fg:#182038;--pn:#ffffff;--pn2:#fff8ec;--mut:#4b556b;--ln:#e2dacb;--ol:#232a4a;--bevel:inset 0 2px 0 rgba(255,255,255,.78);--bevel-btn:inset 0 2px 0 rgba(255,255,255,.38);--elev:0 14px 28px rgba(24,32,56,.08);--yic:#8a5e00;--navh:78px;--cw:58px;--ch:87px;--rs:min(64vw,38vh,280px);--R:#cf2b30;--Y:#ffc20e;--G:#1b8346;--B:#2560cc;--P:#c72472;--T:#008a7b;--U:#7b2cbf;--O:#ff6d00}
+:root{color-scheme:light dark;--fd:Fredoka,"Baloo 2",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;--fb:Fredoka,"Baloo 2",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;--spring:cubic-bezier(.34,1.56,.64,1);--eo:cubic-bezier(.22,1,.36,1);--bg:#faf6ee;--bgi-def:radial-gradient(circle at 14% 0%,#ffefcb 0%,#faf6ee 52%,#e9f1ff 100%);--fg:#182038;--pn:#ffffff;--pn2:#fff8ec;--mut:#4b556b;--ln:#e2dacb;--ol:#232a4a;--bevel:inset 0 2px 0 rgba(255,255,255,.78);--bevel-btn:inset 0 2px 0 rgba(255,255,255,.38);--elev:0 14px 28px rgba(24,32,56,.08);--yic:#8a5e00;--navh:78px;--cw:58px;--ch:87px;--rs:min(64vw,38vh,280px);--R:#cf2b30;--Y:#ffc20e;--G:#1b8346;--B:#2560cc;--P:#c72472;--T:#008a7b;--U:#7b2cbf;--O:#ff6d00}
 @media(prefers-color-scheme:dark){:root{--bg:#131826;--bgi-def:radial-gradient(circle at 16% 0%,#232d48 0%,#131826 58%,#0e121d 100%);--fg:#f4f6fb;--pn:#1e2538;--pn2:#26304a;--mut:#a9b4ca;--ln:#343f5b;--ol:#070a12;--bevel:inset 0 2px 0 rgba(255,255,255,.08);--bevel-btn:inset 0 2px 0 rgba(255,255,255,.16);--elev:0 16px 32px rgba(0,0,0,.35);--yic:#ffd447}}
 @media(orientation:landscape) and (max-height:520px){:root{--navh:54px;--cw:clamp(36px,11.5dvh,46px);--ch:calc(var(--cw)*1.5)}}
 @media(min-width:900px) and (min-height:700px){:root{--cw:70px;--ch:105px}}
@@ -22,7 +22,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 html.ing,html.ing body{overscroll-behavior:none;height:100%;overflow:hidden}
 input,textarea,select{-webkit-user-select:text;user-select:text}
 html.ing{--navh:0px}
-body{margin:0;background:var(--bgi,var(--bgi-def));background-color:var(--bg);background-attachment:fixed;color:var(--fg);font:600 16px/1.5 var(--fb);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bgi,var(--bgi-def));background-color:var(--bg);background-attachment:fixed;color:var(--fg);font:500 16px/1.45 var(--fb);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,.nmx,.chip b,.lv,.sideb,.mbadge,.chipr,.code,.mopt b,.wcol,.ni,.bnav,.bar>b{font-family:var(--fd)}
 #shell{min-height:100vh;min-height:100dvh;width:100%}
 html.ing #shell{height:100vh;height:100dvh;overflow:hidden}
@@ -232,7 +232,7 @@ html.inroom #ntf{top:calc(58px + env(safe-area-inset-top))}
 .mopt.cur small{color:var(--fg)}
 .mact{margin-left:auto;background:linear-gradient(180deg,#ffd447 0%,var(--Y) 100%);color:#241700;border:2px solid var(--ol);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;flex:none}
 .mopt b{display:block;font-size:16px;line-height:1.2}
-.mopt small{display:block;font:600 12.5px/1.35 var(--fb);color:var(--mut);margin-top:2px}
+.mopt small{display:block;font:500 12.5px/1.35 var(--fb);color:var(--mut);margin-top:2px}
 .tlist{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:2px}
 .tbtn{flex:none;height:auto;width:100%;justify-content:space-between;padding:10px 14px;border-radius:18px;min-width:0}
 .tbtn span{display:flex;align-items:center;gap:10px;min-width:0}
@@ -447,7 +447,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='38';
+const APP_VER='39';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
