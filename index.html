@@ -192,8 +192,8 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 10px);margin:0;min-wid
 .cols{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
 .sw{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol),inset 0 2px 0 rgba(255,255,255,.35)}.sw.sel{outline:3px solid var(--Y);outline-offset:2px;transform:scale(1.08)}
 .ths{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 14px}
-.th{height:58px;min-height:58px;padding:0 0 6px;border-radius:18px;border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol),inset 0 2px 0 rgba(255,255,255,.35);font-size:12px;font-weight:700;color:#182038;display:grid;place-items:end center}
-.th.d{color:#f4f6fb}.th.sel{outline:4px solid var(--Y);outline-offset:1px}
+.th{height:58px;min-height:58px;padding:0 4px 6px;border-radius:18px;border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol),inset 0 2px 0 rgba(255,255,255,.35);font-size:12px;line-height:1.15;font-weight:700;color:#182038;text-shadow:0 1px 0 rgba(255,255,255,.55);display:grid;place-items:end center}
+.th.d{color:#f4f6fb;text-shadow:0 1px 2px rgba(0,0,0,.45)}.th.sel{outline:4px solid var(--Y);outline-offset:1px}
 .cm{height:clamp(110px,36dvh,260px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:18px;background:var(--pn2);border:2px solid var(--ln);overscroll-behavior:contain}
 .msg{max-width:82%;padding:9px 13px;border-radius:18px 18px 18px 6px;background:var(--pn);border:2.5px solid var(--ol);box-shadow:0 2px 0 var(--ol);align-self:flex-start;word-break:break-word;font-size:14px}
 .msg.out{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(180deg,#3473e4 0%,var(--B) 100%);color:#fff}
@@ -350,6 +350,7 @@ button.chipr{gap:6px;cursor:pointer}button.chipr .mdi{font-size:15px}
   button.chipr{padding:2px 8px;min-height:38px;letter-spacing:1px}
   .stats{gap:6px}.chip{padding:8px 3px 6px}.chip .mdi{width:32px;height:32px;font-size:18px}.chip b{font-size:15px}
   .plg{gap:8px}.pcd{padding:8px 10px}
+  .ths{gap:7px}.th{height:52px;min-height:52px;font-size:11px;border-radius:15px}
   #code{letter-spacing:2px!important;padding:10px 8px}
 }
 @media(orientation:landscape) and (max-height:520px){
@@ -400,7 +401,7 @@ button.chipr{gap:6px;cursor:pointer}button.chipr .mdi{font-size:15px}
   .cp{gap:8px;margin-top:10px}.cp button{height:48px;min-height:44px;border-radius:16px;font-size:15px}
   #pnl .ov>.pn{padding:12px 14px 10px;border-radius:22px 22px 0 0}
   .pn>.bar{margin-bottom:6px;padding-bottom:6px}.pn>.bar button{min-height:36px;padding:6px 12px;font-size:13px}
-  .ths{grid-template-columns:repeat(4,1fr);gap:6px}.th{height:44px;min-height:44px;font-size:11px;border-radius:14px}
+  .ths{grid-template-columns:repeat(5,1fr);gap:6px}.th{height:44px;min-height:44px;font-size:11px;border-radius:14px}
   .sw{width:38px;height:38px;min-height:38px}
   html.ing #toast{bottom:104px}html.inroom #ntf{top:calc(46px + env(safe-area-inset-top))}
 }
@@ -447,7 +448,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='39';
+const APP_VER='40';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -1979,9 +1980,21 @@ const THEMES=[
  {id:'mint',n:'Mint',bg:'linear-gradient(160deg,#e6f8ee,#b0e6c8)'},
  {id:'sunset',n:'Senja',bg:'linear-gradient(160deg,#fff0e0,#ffc4ab)'},
  {id:'lilac',n:'Lilac',bg:'linear-gradient(160deg,#f3eaff,#d0b8f6)'},
+ {id:'pastel',n:'Pelangi',bg:'linear-gradient(135deg,#ffb8d6 0%,#ffe88a 34%,#a6f0c8 68%,#a6d0ff 100%)'},
+ {id:'candy',n:'Permen',bg:'linear-gradient(135deg,#ffb3da 0%,#cfbcff 50%,#9ce0ff 100%)'},
+ {id:'tropic',n:'Tropis',bg:'linear-gradient(135deg,#ffd67a 0%,#ffb09c 48%,#9be8d4 100%)'},
+ {id:'berry',n:'Beri',bg:'linear-gradient(135deg,#ffacc7 0%,#ffd3ad 50%,#cfaeff 100%)'},
+ {id:'ocean',n:'Laguna',bg:'linear-gradient(135deg,#a8f2dc 0%,#9be2ff 50%,#bcc2ff 100%)'},
+ {id:'citrus',n:'Sitrus',bg:'linear-gradient(135deg,#ffee88 0%,#b2f0a8 52%,#ffbe94 100%)'},
+ {id:'sakura',n:'Sakura',bg:'linear-gradient(135deg,#ffbad6 0%,#ffdcc2 50%,#b8d8ff 100%)'},
  {id:'night',n:'Malam',bg:'linear-gradient(160deg,#1c2536,#0a0e16)',d:1},
  {id:'forest',n:'Hutan',bg:'linear-gradient(160deg,#17372b,#09190f)',d:1},
- {id:'plum',n:'Anggur',bg:'linear-gradient(160deg,#37214f,#140a21)',d:1}];
+ {id:'plum',n:'Anggur',bg:'linear-gradient(160deg,#37214f,#140a21)',d:1},
+ {id:'aurora',n:'Aurora',bg:'linear-gradient(135deg,#162b5c 0%,#12615b 52%,#42206e 100%)',d:1},
+ {id:'galaxy',n:'Galaksi',bg:'linear-gradient(135deg,#18275c 0%,#632066 52%,#24174a 100%)',d:1},
+ {id:'twilight',n:'Fajar',bg:'linear-gradient(135deg,#1c2854 0%,#6e2349 52%,#7a3e22 100%)',d:1},
+ {id:'cyber',n:'Neon',bg:'linear-gradient(135deg,#2e1663 0%,#731a59 50%,#104e69 100%)',d:1},
+ {id:'volcano',n:'Lava',bg:'linear-gradient(135deg,#691627 0%,#753116 50%,#261836 100%)',d:1}];
 let THEME=C.get('theme')||'auto',navOpen=false,NB=0,inbox={},firstSnap=true,unsubIn=null,chatUn=null,chatWith=null,dip=null;
 function applyTheme(id){
   const t=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement.style;
@@ -2077,7 +2090,7 @@ function listenInbox(){
   },()=>{})
 }
 function openSettings(){
-  panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" style="background:${t.bg}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
+  panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" style="background:${t.bg}" aria-pressed="${t.id===THEME}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
   <label class="mut">Animasi transisi &amp; pembagian kartu</label><button onclick="A.zoom()">${ic('animation-play')} ${zoomOn()?'Menyala':'Mati'}</button>
   <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
