@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v28';
+const V = 'uno-v29';
 
 self.addEventListener('install', event => {
   event.waitUntil(
