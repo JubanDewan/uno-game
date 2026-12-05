@@ -31,13 +31,14 @@ body{margin:0;background:var(--bgi,var(--bg));background-attachment:fixed;color:
 .mut{color:var(--mut);font-size:14px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
 input{width:100%;font:inherit;font-weight:600;border:3px solid var(--ol);border-radius:16px;background:var(--pn);color:var(--fg);padding:12px 14px;box-shadow:inset 0 3px 0 #0000001a}
+select{width:100%;font:inherit;font-weight:600;border:3px solid var(--ol);border-radius:16px;background:var(--pn);color:var(--fg);padding:10px 14px;min-height:46px;box-shadow:0 3px 0 var(--ol);cursor:pointer}
 input[type=range]{padding:0;border:0;box-shadow:none;background:transparent;accent-color:var(--Y);height:44px;cursor:pointer}
 input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 button{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--ol);border-radius:16px;background:var(--pn);color:var(--fg);box-shadow:0 4px 0 var(--ol);padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s,filter .12s}
 button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ol);filter:brightness(1.05)}
 button:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--ol)}
 button:disabled{opacity:.55;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--B);outline-offset:2px}
 button.p{background:var(--Y);color:#2b1d00;border-color:var(--ol)}
 button.g{background:var(--G);color:#fff}
 button.r{background:var(--R);color:#fff}
@@ -352,10 +353,11 @@ setTimeout(function(){show('Game belum termuat. Cek internet, buka file lewat ho
 </script>
 <script type="module">
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js';
+import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='35';
+const APP_VER='36';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -1199,10 +1201,35 @@ const A=window.A={
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild&&(pick!==null||swapPick!==null))A.cancel()});
 
-/* ===== Suara (100% aset card_plus_sfx_assets) ===== */
+/* ===== Suara & Musik Latar (100% aset card_plus_sfx_assets & card_plus_bgm_assets) ===== */
 const SM=new SoundManager('./card_plus_sfx_assets');
-let mute=st.get('mute')==='1';
+const BGM=new BGMManager('./card_plus_bgm_assets');
+let mute=st.get('mute')==='1',bgmPref=st.get('bgm_pref')||'auto';
 SM.setMuted(mute);
+const BGM_TRACKS=[
+  ['auto','Otomatis (sesuai layar & mode)'],
+  ['bgm_lobby_chill','Lobby & Beranda (Lo-Fi Fun)'],
+  ['bgm_table_classic','Meja Klasik & Express (Bossa-Pop)'],
+  ['bgm_flip_dark','Flip Dark Side (Neon Synth-Funk)'],
+  ['bgm_no_mercy_hype','No Mercy & All Wild (Arcade-Funk)'],
+  ['bgm_poker_lounge','Lounge Jazz Santai (Smooth Jazz)'],
+  ['bgm_final_tension','Final Card / Hurry Up! (UNO Alert)']
+];
+function bgmModeKey(){
+  if(!room||!S||S.status!=='playing')return 'lobby';
+  if(S.players.some(p=>isAlive(p)&&p.hand.length===1))return 'final_card_alert';
+  if(isFlip(S))return (S.side||'L')==='D'?'uno_flip_dark':'uno_flip_light';
+  if(isMercy(S))return 'uno_no_mercy';
+  if(isAllWild(S))return 'uno_all_wild';
+  if(isExpress(S))return 'uno_express';
+  return 'uno_classic'
+}
+function syncBgm(fade=.9){
+  try{
+    if(bgmPref&&bgmPref!=='auto')BGM.crossfadeTo(bgmPref,fade).catch(()=>{});
+    else BGM.playForMode(bgmModeKey(),fade).catch(()=>{})
+  }catch{}
+}
 const SFX_ALIAS={
   play:'card_play',draw:'card_draw',hover:'card_hover',select:'card_select',deal:'card_deal_multi',shuffle:'card_shuffle',err:'card_invalid',
   skip:'action_skip',skip_all:'action_skip_everyone',rev:'action_reverse',plus2:'action_draw_plus2',plus_heavy:'action_draw_heavy',
@@ -1225,14 +1252,24 @@ const sfx=(k,opts)=>{
   if(mute||!k)return;
   try{
     const id=SFX_ALIAS[k]||k;
+    if(id==='victory_win'||id==='defeat_lose')BGM.duck(.25,1.8,.7);
+    else if(id==='uno_shout_call'||id==='game_start'||id==='ui_xp_levelup')BGM.duck(.32,1.2,.6);
     if(id==='card_play'){SM.playCardThrow();return}
     SM.play(id,opts)
   }catch{}
 };
-const sfxCardAction=(val,opts)=>{if(!mute&&val){try{SM.playCardAction(val,opts)}catch{}}};
-const unlockSfx=()=>{try{SM.unlock()}catch{}};
-addEventListener('pointerdown',unlockSfx,{passive:true});
-addEventListener('keydown',unlockSfx,{passive:true});
+const sfxCardAction=(val,opts)=>{
+  if(!mute&&val){
+    try{
+      if(val==='flip'||val==='wild_color_roulette'||['draw4','draw5','wild_draw4','wild_reverse_draw4','wild_draw6','wild_draw10','wild_draw_color'].includes(val))BGM.duck(.42,.9,.5);
+      SM.playCardAction(val,opts)
+    }catch{}
+  }
+};
+const unlockAudio=()=>{try{SM.unlock();BGM.unlock();syncBgm(.9)}catch{}};
+addEventListener('pointerdown',unlockAudio,{passive:true});
+addEventListener('keydown',unlockAudio,{passive:true});
+BGM.init({preloadAll:false}).then(()=>syncBgm(1.0)).catch(()=>{});
 if(typeof requestIdleCallback==='function')requestIdleCallback(()=>SM.preload().catch(()=>{}),{timeout:1500});
 else setTimeout(()=>SM.preload().catch(()=>{}),200);
 let lastHoverCard=null,lastHoverAt=0;
@@ -1939,8 +1976,11 @@ function openSettings(){
   panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" style="background:${t.bg}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
   <label class="mut">Animasi transisi &amp; pembagian kartu</label><button onclick="A.zoom()">${ic('animation-play')} ${zoomOn()?'Menyala':'Mati'}</button>
-  <label class="mut">Suara</label><button id="sb" onclick="A.snd2()">${mute?'Suara: mati':'Suara: menyala'}</button>
+  <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
+  <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${ic(BGM.muted?'music-off':'music')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
+  <label class="mut" for="bgmvol">Volume musik latar (<span id="bgmvolv">${Math.round(BGM.volume*100)}%</span>)</label><input id="bgmvol" type="range" min="0" max="100" step="5" value="${Math.round(BGM.volume*100)}" oninput="A.bgmVol(this.value)" ${BGM.muted?'disabled':''}>
+  <label class="mut" for="bgmsel">Pilihan lagu latar</label><select id="bgmsel" onchange="A.bgmTrack(this.value)">${BGM_TRACKS.map(([id,n])=>`<option value="${id}" ${bgmPref===id?'selected':''}>${n}</option>`).join('')}</select>
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
   <p class="mut" style="font-size:12px">Notifikasi sistem muncul saat aplikasi terbuka di latar belakang. Notifikasi di dalam aplikasi selalu aktif.</p>`)
 }
@@ -1970,8 +2010,17 @@ Object.assign(A,{
   follow(){C.set('follow',follow()?0:1);openSettings()},
   zoom(){C.set('zoom',zoomOn()?0:1);openSettings()},
   theme(id){THEME=id;C.set('theme',id);applyTheme(id);openSettings()},
-  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.textContent=mute?'Suara: mati':'Suara: menyala';const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
+  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.textContent=mute?'Efek suara: mati':'Efek suara: menyala';const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
   vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
+  bgmMute(){
+    BGM.unlock();BGM.setMuted(!BGM.muted);
+    const b=$('#bgmb');if(b)b.innerHTML=`${ic(BGM.muted?'music-off':'music')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
+    const sl=$('#bgmvol');if(sl)sl.disabled=BGM.muted;
+    const ib=$('#bgmi');if(ib){ib.innerHTML=ic(BGM.muted?'music-off':'music');const lbl=BGM.muted?'Nyalakan musik latar':'Matikan musik latar';ib.setAttribute('aria-label',lbl);ib.setAttribute('title',lbl)}
+    if(!BGM.muted)syncBgm(.6)
+  },
+  bgmVol(v){const p=Math.max(0,Math.min(100,Number(v)||0));BGM.setVolume(p/100);const l=$('#bgmvolv');if(l)l.textContent=p+'%'},
+  bgmTrack(id){bgmPref=BGM_TRACKS.some(x=>x[0]===id)?id:'auto';st.set('bgm_pref',bgmPref);BGM.unlock();syncBgm(.6)},
   async notif(){
     if(!('Notification' in window)){toast('Browser tidak mendukung notifikasi');return}
     if(osOn())C.set('os',0);else{const p=await Notification.requestPermission();C.set('os',p==='granted'?1:0);if(p!=='granted')toast('Izin notifikasi ditolak')}
@@ -2002,7 +2051,7 @@ Object.assign(A,{
 });
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b&&!inApp())b.hidden=false});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='go')goTo(e.data.act)});
-const inField=t=>{const e=t&&t.nodeType===3?t.parentElement:t;return !!(e&&e.closest&&e.closest('input,textarea'))};
+const inField=t=>{const e=t&&t.nodeType===3?t.parentElement:t;return !!(e&&e.closest&&e.closest('input,textarea,select'))};
 ['selectstart','contextmenu','copy','dragstart'].forEach(ev=>addEventListener(ev,e=>{if(!inField(e.target))e.preventDefault()}));
 let updShown=false;
 async function checkUpdate(){
@@ -2014,7 +2063,7 @@ async function checkUpdate(){
     if(!updShown){updShown=true;notify('Versi baru tersedia — ketuk untuk memperbarui (kamu tetap masuk ke room ini)','reload','Card+')}
   }catch{}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+document.addEventListener('visibilitychange',()=>{BGM.setPaused(document.hidden);if(!document.hidden)checkUpdate()});
 setInterval(checkUpdate,3*60*1000);setTimeout(checkUpdate,4000);
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!room)location.reload()})}
 addEventListener('appinstalled',()=>{dip=null;const b=$('#inst');if(b)b.hidden=true});
@@ -2035,7 +2084,7 @@ const voiceBtns=()=>vBusy?`<button class="ib" disabled aria-label="Menghubungkan
 const updVoice=()=>{const g=$('#vgrp');if(g)g.innerHTML=voiceBtns()};
 const updSpeak=()=>document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('spk',speakers.has(e.dataset.u)));
 function updPeers(){vPeers=new Set(vRoom?[...vRoom.remoteParticipants.values()].map(p=>p.identity):[]);if(vOn)vPeers.add(pid);if(room&&S)render()}
-function voiceCleanup(){vRoom=null;vOn=false;vMuted=false;vBusy=false;speakers=new Set();vPeers=new Set();const c=$('#vc');if(c)c.innerHTML='';updVoice();updSpeak()}
+function voiceCleanup(){vRoom=null;vOn=false;vMuted=false;vBusy=false;speakers=new Set();vPeers=new Set();BGM.setVoiceDuck(false);const c=$('#vc');if(c)c.innerHTML='';updVoice();updSpeak()}
 function voiceLeave(){vSess++;const r=vRoom;vRoom=null;if(r){try{r.disconnect()}catch{}}voiceCleanup()}
 async function voiceJoin(){
   if(vBusy||vOn||!room||!S)return;
@@ -2054,7 +2103,7 @@ async function voiceJoin(){
     rm.on(E.Disconnected,()=>{if(vRoom===rm){voiceCleanup();if(room&&S)render()}});
     await rm.connect(j.url,j.token);
     if(my!==vSess||room!==code){rm.disconnect();return}
-    vRoom=rm;vOn=true;vMuted=false;
+    vRoom=rm;vOn=true;vMuted=false;BGM.setVoiceDuck(true);
     await rm.startAudio().catch(()=>{});
     try{await rm.localParticipant.setMicrophoneEnabled(true)}catch(e){vMuted=true;toast('Mikrofon tidak bisa dipakai — kamu hanya mendengarkan')}
     updPeers()
@@ -2176,6 +2225,7 @@ const card=(raw,col,cls='',at='',side='L',mode=null)=>{
 function renderNow(){
   const el=$('#app'),game=!!(room&&S&&S.status!=='lobby');
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));
+  syncBgm();
   if(!room||!S){
     ringSeen=false;
     const h='<h1 class="logo"><span>C</span><span>a</span><span>r</span><span>d</span><span class="plus">+</span></h1>'+hero();
@@ -2218,7 +2268,7 @@ function renderNow(){
       :mercy&&(S.stk||0)>0?`<span class="sideb STK">${ic('fire')} +${S.stk}</span>`
       :allwild?((S.extra||0)>0?`<span class="sideb AWX">${ic('fast-forward')} +${S.extra} giliran</span>`:`<span class="sideb AW">${ic('cards-playing')} All Wild</span>`):'')
     :'';
-  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></div>`;
+  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'music-off':'music')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
   if(S.status==='lobby'){
     ringSeen=false;const host=S.host===pid,guest=isGuest(),waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
     const modeLabel=modeName(S.mode);
