@@ -138,8 +138,10 @@ h1.logo span.plus{color:var(--P);font-size:1.12em;margin-left:2px;animation:plus
 @keyframes stageIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 #app.stage-in .logo,#app.stage-in .hero,#app.stage-in .card,#app.stage-in .stats,#app.stage-in .hright,#app.stage-in .plg,#app.stage-in .lside>button{animation:stageIn .52s var(--eo) both}
 #app.stage-in .hero{animation-delay:.06s}#app.stage-in .stats,#app.stage-in .plg{animation-delay:.1s}#app.stage-in .hright,#app.stage-in .lside>button{animation-delay:.15s}
-#amb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;contain:layout style paint;perspective:900px;opacity:0;transform:scale(1.05);visibility:hidden;transition:opacity 1s var(--eo),transform 1.15s var(--eo),visibility 0s linear 1s}
-html.amb-on:not(.ing) #amb{opacity:1;transform:scale(1);visibility:visible;transition:opacity 1s var(--eo),transform 1.15s var(--eo),visibility 0s linear 0s}
+#amb{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;overflow:hidden;z-index:0;contain:layout style paint;perspective:900px;opacity:0;transform:scale(1.05);visibility:hidden;transition:opacity 1.15s var(--eo),transform 1.25s var(--eo),visibility 0s linear 1.15s}
+html.amb-on:not(.ing) #amb{opacity:1;transform:scale(1);visibility:visible;transition:opacity 1.15s var(--eo),transform 1.25s var(--eo),visibility 0s linear 0s}
+html.amb-prep #amb{opacity:0!important;transform:scale(1.06)!important;visibility:hidden!important;transition:none!important}
+html.amb-prep #amb i,html.amb-prep #amb .amb-sp{animation:none!important;opacity:0!important}
 html.ing #amb{opacity:0;transform:scale(.96);visibility:hidden;transition:opacity .38s var(--eo),transform .38s var(--eo),visibility 0s linear .38s}
 html.ing #amb *,html.nomotion #amb *{animation-play-state:paused!important}
 html.nomotion #amb i{top:var(--ry,72%);left:var(--ax,10%);opacity:var(--tb-card,.3);transform:rotate(var(--ar0,-14deg));animation:none!important}

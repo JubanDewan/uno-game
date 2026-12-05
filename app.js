@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='44';
+const APP_VER='45';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -1828,9 +1828,29 @@ Object.assign(A,{
 const zoomOn=()=>C.get('zoom')!==0;
 const syncMotion=()=>document.documentElement.classList.toggle('nomotion',!zoomOn());
 syncMotion();
-const armAmb=()=>document.documentElement.classList.add('amb-on');
-requestAnimationFrame(()=>requestAnimationFrame(armAmb));setTimeout(armAmb,60);
-let zt=null,lastKind=null,dealState=0,prevStage='',stageT=0;
+let ambT=0,ambT2=0,ambRaf=0,stageT=0;
+const clearAmbT=()=>{clearTimeout(ambT);clearTimeout(ambT2);cancelAnimationFrame(ambRaf);ambT=ambT2=ambRaf=0};
+const prepAmb=()=>{clearAmbT();const r=document.documentElement.classList;r.remove('amb-on');r.add('amb-prep')};
+const bloomAmb=(delay=0)=>{
+  clearAmbT();
+  const go=()=>{
+    const r=document.documentElement.classList;
+    if(r.contains('ing'))return;
+    r.remove('amb-prep');
+    const a=$('#amb');if(a)void a.offsetWidth;
+    const on=()=>{if(!r.contains('amb-prep')&&!r.contains('ing'))r.add('amb-on')};
+    ambRaf=requestAnimationFrame(on);
+    ambT2=setTimeout(on,40)
+  };
+  if(delay>0)ambT=setTimeout(go,delay);else go()
+};
+const pulseStageIn=()=>{
+  const el=$('#app');if(!el||!zoomOn()||document.documentElement.classList.contains('ing'))return;
+  clearTimeout(stageT);el.classList.remove('stage-in');void el.offsetWidth;el.classList.add('stage-in');
+  stageT=setTimeout(()=>el.classList.remove('stage-in'),750)
+};
+prepAmb();bloomAmb(60);
+let zt=null,lastKind=null,dealState=0,prevStage='';
 const screenKind=()=>!room||!S?(!ready?'load':!AU?'login':!ME?'setup':'home'):S.status==='lobby'?'lobby':'game';
 function render(){
   const k=screenKind();
@@ -1844,21 +1864,25 @@ function zoomTo(){
   const zc=f&&f.firstElementChild;if(zc)zc.outerHTML=backCard(S,'','',false);
   const R=Math.hypot(innerWidth,innerHeight)/1+28;
   const circ=r=>{const b=el.getBoundingClientRect();return `circle(${r}px at ${innerWidth/2-b.left}px ${innerHeight/2-b.top}px)`};
-  ov.style.display='grid';rg.style.display='block';el.style.background='var(--bgi,var(--bg))';el.style.backgroundAttachment='fixed';
-  let wd;
-  const fin=()=>{clearTimeout(wd);[el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
-    el.style.background='';el.style.backgroundAttachment='';ov.style.display='none';rg.style.display='none';const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
+  ov.style.display='grid';rg.style.display='block';el.style.height='100dvh';el.style.overflow='hidden';el.style.background='var(--bgi,var(--bgi-def))';el.style.backgroundColor='var(--bg)';el.style.backgroundAttachment='fixed';
+  let wd,bt=0;
+  const fin=()=>{clearTimeout(wd);clearTimeout(bt);[el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
+    el.style.height='';el.style.overflow='';el.style.background='';el.style.backgroundColor='';el.style.backgroundAttachment='';ov.style.display='none';rg.style.display='none';
+    if(document.documentElement.classList.contains('amb-prep'))bloomAmb(0);
+    const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4000);
   const eOut='cubic-bezier(.55,0,.85,.4)',eIn='cubic-bezier(.15,.75,.2,1)',sc=r=>`scale(${2*r/100})`;
   f.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1.4)',fill:'forwards'});
   rg.animate([{transform:sc(R)},{transform:'scale(0)'}],{duration:900,easing:eOut,fill:'forwards'});
   el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:900,easing:eOut,fill:'forwards'}).finished.then(()=>{
+    prepAmb();
     renderNow();lastKind=screenKind();zt.dirty=false;
     setTimeout(()=>{
       if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
       [el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
       f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(16)',opacity:0}],{duration:560,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
       rg.animate([{transform:'scale(0)'},{transform:sc(R)}],{duration:1200,easing:eIn});
+      if(!document.documentElement.classList.contains('ing')){bloomAmb(260);bt=setTimeout(pulseStageIn,180)}
       el.animate([{clipPath:circ(0)},{clipPath:circ(R)}],{duration:1200,easing:eIn}).finished.then(fin).catch(fin)
     },220)
   }).catch(fin)
@@ -1906,7 +1930,7 @@ function renderNow(){
   const entering=!game&&stageKey!==prevStage;
   prevStage=stageKey;
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));document.documentElement.classList.toggle('inlobby',stageKey==='lobby');
-  if(entering&&zoomOn()){clearTimeout(stageT);el.classList.remove('stage-in');void el.offsetWidth;el.classList.add('stage-in');stageT=setTimeout(()=>el.classList.remove('stage-in'),750)}
+  if(entering&&!zt)pulseStageIn();
   else if(game)el.classList.remove('stage-in');
   syncBgm();
   if(!room||!S){
