@@ -1,0 +1,65 @@
+{
+  "image": "uno_all_wild_spritesheet.png",
+  "width": 1200,
+  "height": 720,
+  "cardWidth": 240,
+  "cardHeight": 360,
+  "cols": 5,
+  "rows": 2,
+  "frames": {
+    "wild": {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 360
+    },
+    "wild_skip": {
+      "x": 240,
+      "y": 0,
+      "w": 240,
+      "h": 360
+    },
+    "wild_reverse": {
+      "x": 480,
+      "y": 0,
+      "w": 240,
+      "h": 360
+    },
+    "wild_draw2": {
+      "x": 720,
+      "y": 0,
+      "w": 240,
+      "h": 360
+    },
+    "wild_draw4": {
+      "x": 960,
+      "y": 0,
+      "w": 240,
+      "h": 360
+    },
+    "wild_skip_two": {
+      "x": 0,
+      "y": 360,
+      "w": 240,
+      "h": 360
+    },
+    "wild_targeted_draw2": {
+      "x": 240,
+      "y": 360,
+      "w": 240,
+      "h": 360
+    },
+    "wild_forced_swap": {
+      "x": 480,
+      "y": 360,
+      "w": 240,
+      "h": 360
+    },
+    "back": {
+      "x": 720,
+      "y": 360,
+      "w": 240,
+      "h": 360
+    }
+  }
+}
