@@ -1,12 +1,41 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v47';
+const V = 'uno-v48';
+
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './styles.css',
+  './boot.js',
+  './app.js',
+  './manifest.webmanifest',
+  './card_plus_swjs_icons/icons/icon.svg',
+  './card_plus_swjs_icons/icons/icon-maskable.svg',
+  './card_plus_swjs_icons/icons/favicon.ico',
+  './card_plus_swjs_icons/icons/favicon-small.svg',
+  './card_plus_swjs_icons/icons/favicon-16x16.png',
+  './card_plus_swjs_icons/icons/favicon-32x32.png',
+  './card_plus_swjs_icons/icons/favicon-48x48.png',
+  './card_plus_swjs_icons/icons/apple-touch-icon-180x180.png',
+  './card_plus_swjs_icons/icons/icon-72x72.png',
+  './card_plus_swjs_icons/icons/icon-96x96.png',
+  './card_plus_swjs_icons/icons/icon-128x128.png',
+  './card_plus_swjs_icons/icons/icon-144x144.png',
+  './card_plus_swjs_icons/icons/icon-152x152.png',
+  './card_plus_swjs_icons/icons/icon-192x192.png',
+  './card_plus_swjs_icons/icons/icon-256x256.png',
+  './card_plus_swjs_icons/icons/icon-384x384.png',
+  './card_plus_swjs_icons/icons/icon-512x512.png',
+  './card_plus_swjs_icons/icons/icon-maskable-192x192.png',
+  './card_plus_swjs_icons/icons/icon-maskable-512x512.png',
+  './card_plus_swjs_icons/icons/badge-monochrome-72x72.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(V)
-      .then(cache => cache.addAll(['./', './index.html', './styles.css', './boot.js', './app.js']).catch(() => {}))
+      .then(cache => cache.addAll(PRECACHE_URLS).catch(() => {}))
       .then(() => self.skipWaiting())
   );
 });
@@ -46,8 +75,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for static SVG card, WAV sound, & BGM assets (versioned by cache name V).
-  const isCardSvg = (url.pathname.includes('_assets/svg/') || url.pathname.includes('/card_plus_table_backgrounds/svg/')) && url.pathname.endsWith('.svg');
+  // Cache-first for static SVG card/UI/table assets, app icons, WAV sound, & BGM assets (versioned by cache name V).
+  const isCardSvg = (
+    url.pathname.includes('_assets/svg/') ||
+    url.pathname.includes('/card_plus_table_backgrounds/svg/')
+  ) && url.pathname.endsWith('.svg');
+  const isAppIcon = url.pathname.includes('/card_plus_swjs_icons/') && (
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.ico')
+  );
   const isAudioAsset = (
     url.pathname.includes('/card_plus_sfx_assets/') ||
     url.pathname.includes('/card_plus_bgm_assets/')
@@ -56,7 +93,7 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.js')
   );
-  if (isCardSvg || isAudioAsset) {
+  if (isCardSvg || isAppIcon || isAudioAsset) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(V);

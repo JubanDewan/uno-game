@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_clover_emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_clover_emerald"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_clover_emerald)"/>
+  <g clip-path="url(#avc_avatar_clover_emerald)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <circle cx="80" cy="54" r="22" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+        <circle cx="54" cy="84" r="22" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+        <circle cx="106" cy="84" r="22" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+        <rect x="73" y="92" width="14" height="34" rx="7" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+        <circle cx="80" cy="76" r="22" fill="#FFFFFF"/>
+        
+        <ellipse cx="60" cy="85" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <ellipse cx="100" cy="85" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <path d="M 61 78 Q 67 70 73 78" fill="none" stroke="#2B194D" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M 87 78 Q 93 70 99 78" fill="none" stroke="#2B194D" stroke-width="4.2" stroke-linecap="round"/><path d="M 73 86 Q 80 94 87 86" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_owl_indigo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#3730A3"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_owl_indigo"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_owl_indigo)"/>
+  <g clip-path="url(#avc_avatar_owl_indigo)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <polygon points="44,68 42,40 68,58" fill="#6366F1" stroke="#2B194D" stroke-width="3.6" stroke-linejoin="round"/>
+        <polygon points="116,68 118,40 92,58" fill="#6366F1" stroke="#2B194D" stroke-width="3.6" stroke-linejoin="round"/>
+        <ellipse cx="80" cy="94" rx="43" ry="40" fill="#6366F1" stroke="#2B194D" stroke-width="3.6"/>
+        <ellipse cx="80" cy="114" rx="26" ry="20" fill="#E0E7FF"/>
+        <circle cx="64" cy="84" r="15" fill="#FFFFFF" stroke="#FFE042" stroke-width="4"/>
+        <circle cx="96" cy="84" r="15" fill="#FFFFFF" stroke="#FFE042" stroke-width="4"/>
+        <line x1="79" y1="84" x2="81" y2="84" stroke="#FFE042" stroke-width="4"/>
+        <circle cx="64" cy="84" r="6" fill="#2B194D"/>
+        <circle cx="96" cy="84" r="6" fill="#2B194D"/>
+        <circle cx="62" cy="82" r="2.2" fill="#FFFFFF"/>
+        <circle cx="94" cy="82" r="2.2" fill="#FFFFFF"/>
+        <polygon points="75,96 85,96 80,106" fill="#F59E0B" stroke="#2B194D" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

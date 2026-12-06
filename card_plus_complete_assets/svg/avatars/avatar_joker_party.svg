@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_joker_party" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_joker_party"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_joker_party)"/>
+  <g clip-path="url(#avc_avatar_joker_party)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <path d="M 52 80 C 32 62, 30 38, 48 38 C 58 38, 66 54, 72 74 Z" fill="#FFE042" stroke="#2B194D" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M 108 80 C 128 62, 130 38, 112 38 C 102 38, 94 54, 88 74 Z" fill="#38BDF8" stroke="#2B194D" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M 68 74 C 68 42, 80 28, 92 38 C 96 42, 92 58, 92 74 Z" fill="#34D399" stroke="#2B194D" stroke-width="3.4" stroke-linejoin="round"/>
+        <circle cx="44" cy="40" r="6.5" fill="#FFFFFF" stroke="#2B194D" stroke-width="2.6"/>
+        <circle cx="116" cy="40" r="6.5" fill="#FFFFFF" stroke="#2B194D" stroke-width="2.6"/>
+        <circle cx="90" cy="37" r="6.5" fill="#FFE042" stroke="#2B194D" stroke-width="2.6"/>
+        <ellipse cx="80" cy="98" rx="34" ry="30" fill="#FFF7ED" stroke="#2B194D" stroke-width="3.6"/>
+        
+        <ellipse cx="60" cy="103" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <ellipse cx="100" cy="103" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <path d="M 61 96 Q 67 88 73 96" fill="none" stroke="#2B194D" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M 87 96 Q 93 88 99 96" fill="none" stroke="#2B194D" stroke-width="4.2" stroke-linecap="round"/><path d="M 72 104 Q 80 112 88 104" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_robot_sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_robot_sky"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_robot_sky)"/>
+  <g clip-path="url(#avc_avatar_robot_sky)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <line x1="80" y1="30" x2="80" y2="50" stroke="#2B194D" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="80" cy="28" r="8" fill="#FFE042" stroke="#2B194D" stroke-width="3"/>
+        <rect x="36" y="48" width="88" height="72" rx="22" fill="#F1F5F9" stroke="#2B194D" stroke-width="3.8"/>
+        <rect x="46" y="60" width="68" height="36" rx="14" fill="#1E1B4B"/>
+        <circle cx="66" cy="78" r="7" fill="#38BDF8"/>
+        <circle cx="94" cy="78" r="7" fill="#38BDF8"/>
+        <circle cx="64" cy="76" r="2.5" fill="#FFFFFF"/>
+        <circle cx="92" cy="76" r="2.5" fill="#FFFFFF"/>
+        <rect x="64" y="104" width="32" height="7" rx="3.5" fill="#10B981"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_panda_mint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_panda_mint"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_panda_mint)"/>
+  <g clip-path="url(#avc_avatar_panda_mint)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <circle cx="46" cy="54" r="16" fill="#2B194D"/>
+        <circle cx="114" cy="54" r="16" fill="#2B194D"/>
+        <ellipse cx="80" cy="92" rx="44" ry="39" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.6"/>
+        <ellipse cx="62" cy="88" rx="13" ry="15" transform="rotate(-14 62 88)" fill="#2B194D"/>
+        <ellipse cx="98" cy="88" rx="13" ry="15" transform="rotate(14 98 88)" fill="#2B194D"/>
+        <circle cx="62" cy="86" r="4.5" fill="#FFFFFF"/>
+        <circle cx="98" cy="86" r="4.5" fill="#FFFFFF"/>
+        <ellipse cx="80" cy="99" rx="6.5" ry="4.5" fill="#2B194D"/>
+        <ellipse cx="52" cy="103" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.75"/>
+        <ellipse cx="108" cy="103" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.75"/>
+        <path d="M 73 108 Q 80 114 87 108" fill="none" stroke="#2B194D" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="cDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#272A34"/>
+      <stop offset="100%" stop-color="#0E0F14"/>
+    </linearGradient>
+    <radialGradient id="cRed" cx="42%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#F53D18"/>
+      <stop offset="58%" stop-color="#D72600"/>
+      <stop offset="100%" stop-color="#9C1300"/>
+    </radialGradient></defs>
+  
+  <circle cx="128" cy="128" r="122" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="2"/>
+  <circle cx="128" cy="128" r="111" fill="url(#cDark)"/>
+  <g transform="translate(128, 128) rotate(-32)">
+    <ellipse cx="0" cy="0" rx="102" ry="68" fill="url(#cRed)" stroke="#FFFFFF" stroke-width="7"/>
+  </g>
+  <g transform="translate(122, 114) rotate(-14)">
+    <text x="-2.5" y="26.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.1" y="26.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.7" y="25.4" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.2" y="24.6" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-0.8" y="23.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-0.4" y="23.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="22.4" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="15.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.5" y="26.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="-2.1" y="26.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="-1.7" y="25.4" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="-1.2" y="24.6" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#B84500" stroke="#B84500" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="-0.8" y="23.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#B84500" stroke="#B84500" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="-0.4" y="23.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#B84500" stroke="#B84500" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="22.4" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.0" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="22.4" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="64" letter-spacing="-2" fill="#FFE02E">CARD</text>
+  </g>
+  <g transform="translate(174.0,170.0) rotate(-12)">
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-2.5,4.5)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-2.0,3.6)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-1.5,2.7)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-1.0,1.8)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-0.5,0.9)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-0.0,0.0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-2.5,4.5)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-2.0,3.6)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-1.5,2.7)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-1.0,1.8)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(-0.5,0.9)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(0.0,0.0)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -7.2 -25.0 L 7.2 -25.0 L 7.2 -7.2 L 25.0 -7.2 L 25.0 7.2 L 7.2 7.2 L 7.2 25.0 L -7.2 25.0 L -7.2 7.2 L -25.0 7.2 L -25.0 -7.2 L -7.2 -7.2 Z" transform="translate(0.0,0.0)" fill="#FF3B1F"/>
+  <rect x="-3.8" y="-20.0" width="7.5" height="12.0" rx="3" fill="#FFFFFF" opacity="0.28"/>
+  </g>
+</svg>

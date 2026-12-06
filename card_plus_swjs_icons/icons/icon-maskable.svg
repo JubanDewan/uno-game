@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="darkBg_uno_maskable" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#272A34"/>
+      <stop offset="55%" stop-color="#17181E"/>
+      <stop offset="100%" stop-color="#0E0F14"/>
+    </linearGradient>
+    <radialGradient id="redOval_uno_maskable" cx="42%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#F53D18"/>
+      <stop offset="58%" stop-color="#D72600"/>
+      <stop offset="100%" stop-color="#9C1300"/>
+    </radialGradient>
+    <clipPath id="innerClip_uno_maskable">
+      <rect x="0" y="0" width="256" height="256"/>
+    </clipPath></defs>
+  
+  
+  <rect x="0" y="0" width="256" height="256" fill="url(#darkBg_uno_maskable)"/>
+  
+    <g clip-path="url(#innerClip_uno_maskable)" opacity="0.92">
+      <!-- Top-left corner stripes -->
+      <polygon points="10,48 48,10 62,10 10,62" fill="#FFE02E"/>
+      <polygon points="10,68 68,10 80,10 10,80" fill="#379711"/>
+      <polygon points="10,86 86,10 96,10 10,96" fill="#0956BF"/>
+      <!-- Bottom-right corner stripes -->
+      <polygon points="246,208 208,246 194,246 246,194" fill="#FFE02E"/>
+      <polygon points="246,188 188,246 176,246 246,176" fill="#379711"/>
+      <polygon points="246,170 170,246 160,246 246,160" fill="#0956BF"/>
+    </g>
+  <g transform="translate(128,128) scale(0.78) translate(-128,-128)">
+    
+    <!-- Classic UNO Tilted Red Oval with Crisp White Rim -->
+    <g transform="translate(128, 128) rotate(-34)">
+      <ellipse cx="-2" cy="8" rx="112" ry="74" fill="#08080C" opacity="0.55"/>
+      <ellipse cx="0" cy="0" rx="112" ry="74" fill="url(#redOval_uno_maskable)" stroke="#FFFFFF" stroke-width="7.5"/>
+      <!-- Subtle top glossy card sheen -->
+      <ellipse cx="-12" cy="-28" rx="68" ry="22" fill="#FFFFFF" opacity="0.14"/>
+    </g>
+    <!-- Iconic UNO Classic Bold 3D Yellow 'CARD' Wordmark -->
+    <g transform="translate(122, 114) rotate(-14)">
+      <text x="-3.0" y="28.8" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.5" y="28.0" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.0" y="27.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.5" y="26.3" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.0" y="25.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-0.5" y="24.6" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="23.8" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16.5" stroke-linejoin="round">CARD</text>
+  <text x="-3.0" y="28.8" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.5" y="28.0" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="-2.0" y="27.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.5" y="26.3" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#B84500" stroke="#B84500" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="-1.0" y="25.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#B84500" stroke="#B84500" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="-0.5" y="24.6" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#B84500" stroke="#B84500" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="23.8" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#5E0E14" stroke="#5E0E14" stroke-width="9.5" stroke-linejoin="round">CARD</text>
+  <text x="0.0" y="23.8" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="68" letter-spacing="-2.5" fill="#FFE02E">CARD</text>
+    </g>
+    <!-- Chunky Tactile '+' tucked cleanly under-right like classic UNO action punch -->
+    <g transform="translate(178.0,174.0) rotate(-12)">
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-2.5,4.5)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-2.0,3.6)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-1.5,2.7)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-1.0,1.8)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-0.5,0.9)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-0.0,0.0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-2.5,4.5)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-2.0,3.6)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-1.5,2.7)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-1.0,1.8)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(-0.5,0.9)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(0.0,0.0)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -8.0 -28.0 L 8.0 -28.0 L 8.0 -8.0 L 28.0 -8.0 L 28.0 8.0 L 8.0 8.0 L 8.0 28.0 L -8.0 28.0 L -8.0 8.0 L -28.0 8.0 L -28.0 -8.0 L -8.0 -8.0 Z" transform="translate(0.0,0.0)" fill="#FF3B1F"/>
+  <rect x="-4.2" y="-22.4" width="8.3" height="13.4" rx="3" fill="#FFFFFF" opacity="0.28"/>
+  </g>
+    <!-- 2 clean subtle classic sparkles -->
+    <polygon points="58.0,62.0 60.4,69.6 68.0,72.0 60.4,74.4 58.0,82.0 55.6,74.4 48.0,72.0 55.6,69.6" fill="#FFF480"/>
+    <polygon points="204.0,80.0 205.9,86.1 212.0,88.0 205.9,89.9 204.0,96.0 202.1,89.9 196.0,88.0 202.1,86.1" fill="#FFFFFF"/>
+  </g>
+</svg>

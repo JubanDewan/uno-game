@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_star_cobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_star_cobalt"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_star_cobalt)"/>
+  <g clip-path="url(#avc_avatar_star_cobalt)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <polygon points="80,30 94,60 126,64 102,86 108,118 80,102 52,118 58,86 34,64 66,60" fill="#FFE042" stroke="#2B194D" stroke-width="3.8" stroke-linejoin="round"/>
+        
+        <ellipse cx="61" cy="87" rx="6.5" ry="3.8" fill="#FB923C" opacity="0.68"/>
+        <ellipse cx="99" cy="87" rx="6.5" ry="3.8" fill="#FB923C" opacity="0.68"/>
+        <circle cx="68" cy="78" r="5.2" fill="#2B194D"/>
+        <circle cx="92" cy="78" r="5.2" fill="#2B194D"/>
+        <circle cx="66.2" cy="76.2" r="1.9" fill="#FFFFFF"/>
+        <circle cx="90.2" cy="76.2" r="1.9" fill="#FFFFFF"/><path d="M 73 88 Q 80 96 87 88" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

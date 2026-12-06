@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_spade_crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B6B"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_spade_crimson"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_spade_crimson)"/>
+  <g clip-path="url(#avc_avatar_spade_crimson)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <path d="M 80 32 C 94 52, 122 72, 122 92 C 122 108, 109 116, 97 116 C 90 116, 85 112, 83 107 C 84 116, 89 122, 97 126 H 63 C 71 122, 76 116, 77 107 C 75 112, 70 116, 63 116 C 51 116, 38 108, 38 92 C 38 72, 66 52, 80 32 Z" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.8" stroke-linejoin="round"/>
+        
+        <ellipse cx="60" cy="95" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <ellipse cx="100" cy="95" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <circle cx="67" cy="86" r="5.2" fill="#2B194D"/>
+        <circle cx="93" cy="86" r="5.2" fill="#2B194D"/>
+        <circle cx="65.2" cy="84.2" r="1.9" fill="#FFFFFF"/>
+        <circle cx="91.2" cy="84.2" r="1.9" fill="#FFFFFF"/><path d="M 73 96 Q 80 104 87 96" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

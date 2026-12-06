@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_diamond_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_diamond_cyan"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_diamond_cyan)"/>
+  <g clip-path="url(#avc_avatar_diamond_cyan)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <polygon points="80,28 124,80 80,132 36,80" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.8" stroke-linejoin="round"/>
+        <polygon points="80,40 110,80 80,120 50,80" fill="#E0F2FE"/>
+        
+        <ellipse cx="61" cy="87" rx="6.5" ry="3.8" fill="#7DD3FC" opacity="0.68"/>
+        <ellipse cx="99" cy="87" rx="6.5" ry="3.8" fill="#7DD3FC" opacity="0.68"/>
+        <circle cx="68" cy="78" r="5.2" fill="#2B194D"/>
+        <circle cx="92" cy="78" r="5.2" fill="#2B194D"/>
+        <circle cx="66.2" cy="76.2" r="1.9" fill="#FFFFFF"/>
+        <circle cx="90.2" cy="76.2" r="1.9" fill="#FFFFFF"/><path d="M 73 88 Q 80 96 87 88" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

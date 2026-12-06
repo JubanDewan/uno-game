@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs></defs>
+  
+      <g transform="translate(64,64) scale(1.0)">
+        <circle cx="0" cy="0" r="48" fill="#10B981" opacity="0.22"/>
+        <!-- Soft 3D Mint Coin -->
+        <circle cx="0" cy="5" r="37" fill="#047857"/>
+        <circle cx="0" cy="0" r="37" fill="#10B981" stroke="#FFFFFF" stroke-width="4.5"/>
+        <!-- Bright progress arc -->
+        <path d="M 0 -29 A 29 29 0 1 1 -25 14" fill="none" stroke="#A7F3D0" stroke-width="5" stroke-linecap="round"/>
+        <!-- Tactile '%' sign -->
+        <circle cx="-12" cy="-12" r="7.5" fill="#FFFFFF" stroke="#065F46" stroke-width="2.5"/>
+        <circle cx="12" cy="12" r="7.5" fill="#FFFFFF" stroke="#065F46" stroke-width="2.5"/>
+        <line x1="-14" y1="15" x2="14" y2="-15" stroke="#065F46" stroke-width="9" stroke-linecap="round"/>
+        <line x1="-14" y1="15" x2="14" y2="-15" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+        <!-- Rising arrow pop on top-right -->
+        <circle cx="28" cy="-26" r="12" fill="#FFE042" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M 23 -23 L 31 -30 M 25 -30 H 31 V -24" fill="none" stroke="#065F46" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+</svg>

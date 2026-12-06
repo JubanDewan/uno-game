@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_cat_lavender" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_cat_lavender"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_cat_lavender)"/>
+  <g clip-path="url(#avc_avatar_cat_lavender)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <polygon points="44,78 40,34 74,56" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6" stroke-linejoin="round"/>
+        <polygon points="116,78 120,34 86,56" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6" stroke-linejoin="round"/>
+        <polygon points="50,68 48,46 66,58" fill="#F9A8D4"/>
+        <polygon points="110,68 112,46 94,58" fill="#F9A8D4"/>
+        <ellipse cx="80" cy="92" rx="42" ry="37" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6"/>
+        <polygon points="75,92 85,92 80,98" fill="#F472B6"/>
+        
+        <ellipse cx="58" cy="97" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <ellipse cx="102" cy="97" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <circle cx="65" cy="88" r="5.2" fill="#2B194D"/>
+        <circle cx="95" cy="88" r="5.2" fill="#2B194D"/>
+        <circle cx="63.2" cy="86.2" r="1.9" fill="#FFFFFF"/>
+        <circle cx="93.2" cy="86.2" r="1.9" fill="#FFFFFF"/><path d="M 73 98 Q 80 106 87 98" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

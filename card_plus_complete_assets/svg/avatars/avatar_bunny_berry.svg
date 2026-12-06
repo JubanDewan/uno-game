@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="av_avatar_bunny_berry" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#BE185D"/>
+    </linearGradient>
+    <clipPath id="avc_avatar_bunny_berry"><circle cx="80" cy="80" r="72"/></clipPath></defs>
+  
+  <circle cx="80" cy="80" r="74" fill="url(#av_avatar_bunny_berry)"/>
+  <g clip-path="url(#avc_avatar_bunny_berry)">
+    <!-- Subtle soft bokeh light top-left -->
+    <circle cx="48" cy="38" r="36" fill="#FFFFFF" opacity="0.14"/>
+    
+        <ellipse cx="62" cy="48" rx="12" ry="32" transform="rotate(-10 62 48)" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6"/>
+        <ellipse cx="98" cy="48" rx="12" ry="32" transform="rotate(10 98 48)" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6"/>
+        <ellipse cx="62" cy="49" rx="6" ry="20" transform="rotate(-10 62 49)" fill="#F9A8D4"/>
+        <ellipse cx="98" cy="49" rx="6" ry="20" transform="rotate(10 98 49)" fill="#F9A8D4"/>
+        <ellipse cx="80" cy="98" rx="39" ry="35" fill="#FFFDF9" stroke="#2B194D" stroke-width="3.6"/>
+        <polygon points="76,97 84,97 80,102" fill="#FB7185"/>
+        
+        <ellipse cx="59" cy="101" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <ellipse cx="101" cy="101" rx="6.5" ry="3.8" fill="#FDA4AF" opacity="0.68"/>
+        <circle cx="66" cy="92" r="5.2" fill="#2B194D"/>
+        <circle cx="64.2" cy="90.2" r="1.9" fill="#FFFFFF"/>
+        <path d="M 88 92 Q 94 85 100 92" fill="none" stroke="#2B194D" stroke-width="4" stroke-linecap="round"/><path d="M 73 102 Q 80 110 87 102" fill="none" stroke="#2B194D" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <circle cx="80" cy="80" r="73" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+</svg>

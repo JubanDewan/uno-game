@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="darkBg_uno_small" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#272A34"/>
+      <stop offset="55%" stop-color="#17181E"/>
+      <stop offset="100%" stop-color="#0E0F14"/>
+    </linearGradient>
+    <radialGradient id="redOval_uno_small" cx="42%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#F53D18"/>
+      <stop offset="58%" stop-color="#D72600"/>
+      <stop offset="100%" stop-color="#9C1300"/>
+    </radialGradient>
+    <clipPath id="innerClip_uno_small">
+      <rect x="16" y="16" width="224" height="224" rx="44" ry="44"/>
+    </clipPath></defs>
+  
+  
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="#FFFFFF"/>
+  <rect x="18" y="18" width="220" height="220" rx="46" fill="url(#darkBg_uno_small)"/>
+  
+  <g transform="translate(128,128) scale(1.02) translate(-128,-128)">
+    
+    <g transform="translate(128, 128) rotate(-32)">
+      <ellipse cx="0" cy="0" rx="108" ry="72" fill="url(#redOval_uno_small)" stroke="#FFFFFF" stroke-width="10"/>
+    </g>
+    <g transform="translate(102, 130) rotate(-12)">
+      <text x="-4.0" y="50.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="-3.2" y="48.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="-2.4" y="47.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="-1.6" y="46.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="-0.8" y="45.3" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="0.0" y="44.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="24.0" stroke-linejoin="round">C</text>
+  <text x="-4.0" y="50.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#5E0E14" stroke="#5E0E14" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="-3.2" y="48.9" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#5E0E14" stroke="#5E0E14" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="-2.4" y="47.7" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#5E0E14" stroke="#5E0E14" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="-1.6" y="46.5" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#B84500" stroke="#B84500" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="-0.8" y="45.3" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#B84500" stroke="#B84500" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="0.0" y="44.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#5E0E14" stroke="#5E0E14" stroke-width="13.0" stroke-linejoin="round">C</text>
+  <text x="0.0" y="44.1" text-anchor="middle" font-family="'Lato', 'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="126" fill="#FFE02E">C</text>
+    </g>
+    <g transform="translate(178.0,138.0) rotate(-10)">
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-2.5,4.5)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-2.0,3.6)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-1.5,2.7)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-1.0,1.8)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-0.5,0.9)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-0.0,0.0)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="13.5" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-2.5,4.5)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-2.0,3.6)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-1.5,2.7)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-1.0,1.8)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(-0.5,0.9)" fill="#9C1300" stroke="#9C1300" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(0.0,0.0)" fill="#5E0E14" stroke="#5E0E14" stroke-width="7.0" stroke-linejoin="round"/>
+  <path d="M -11.0 -38.0 L 11.0 -38.0 L 11.0 -11.0 L 38.0 -11.0 L 38.0 11.0 L 11.0 11.0 L 11.0 38.0 L -11.0 38.0 L -11.0 11.0 L -38.0 11.0 L -38.0 -11.0 L -11.0 -11.0 Z" transform="translate(0.0,0.0)" fill="#FF3B1F"/>
+  <rect x="-5.7" y="-30.4" width="11.4" height="18.2" rx="3" fill="#FFFFFF" opacity="0.28"/>
+  </g>
+  </g>
+</svg>
