@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='46';
+const APP_VER='47';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -73,26 +73,35 @@ function cardSrc(raw,side='L',mode=null){
   if(m==='flip'){const p=side==='D'?'dark':'light';return `${dir}/${p}/${p}_${name}.svg`}
   return `${dir}/${name}.svg`
 }
-function backSrc(s,forPile=false){
+const FLIP_RAND_L=['RX','YX','GX','BX','R7','Y5','G9','B3','RA','YS','GR','WT','WW'];
+const FLIP_RAND_D=['PX','TX','UX','OX','P7','T5','U9','O3','PE','TK','UR','WC','WW'];
+function randFlipSrc(s,anySide=false){
+  const opp=anySide?(Math.random()<.5?'L':'D'):((s&&s.side)==='D'?'L':'D');
+  const pool=opp==='D'?FLIP_RAND_D:FLIP_RAND_L;
+  return cardSrc(pool[Math.random()*pool.length|0],opp,'flip')
+}
+function backSrc(s,forPile=false,anyFlip=false){
   const m=(s&&s.mode)||'classic';
   if(m==='flip'){
     if(forPile&&s&&s.draw&&s.draw.length){
       const opp=(s.side||'L')==='D'?'L':'D';
       return cardSrc(s.draw[s.draw.length-1],opp,'flip')
     }
-    return ''
+    return randFlipSrc(s,anyFlip)
   }
   return (MODE_DIR[m]||MODE_DIR.classic)+'/back.svg'
 }
-function backCard(s,cls='',at='',forPile=false){
-  const src=backSrc(s,forPile);
+function backCard(s,cls='',at='',forPile=false,anyFlip=false){
+  const src=backSrc(s,forPile,anyFlip);
   if(src)return `<div class="c img ${cls}" ${at}><img class="ci" src="${src}" alt="" width="240" height="360" draggable="false"></div>`;
   return `<div class="c back ${deckBackCls(s)} ${cls}" ${at}></div>`
 }
 const IG='card_plus_ingame_assets/svg';
-const RING_COL={R:'red',Y:'yellow',G:'green',B:'blue',P:'pink',T:'teal',O:'orange',U:'purple'};
+const TBG='card_plus_table_backgrounds/svg';
 const EMOTES=[['laugh','Haha'],['shock','Kaget'],['cool','Keren'],['angry_cute','Kesal'],['sweat','Gawat'],['gg','GG!'],['fire','Panas!'],['heart','Mantap']];
-const tableSvgSrc=(mode,side='L')=>`${IG}/tables/${mode==='express'?'table_express_cobalt':mode==='mercy'?'table_no_mercy_arena':mode==='flip'?(side==='D'?'table_flip_dark':'table_cardplus_royal'):mode==='allwild'?'table_cardplus_royal':'table_classic_emerald'}.svg`;
+const tableBgId=(mode,side='L')=>mode==='express'?'table_express_cobalt':mode==='mercy'?'table_no_mercy_arena':mode==='flip'?(side==='D'?'table_flip_dark':'table_cardplus_royal'):mode==='allwild'?'table_cardplus_royal':'table_classic_emerald';
+const tableBgSrc=(id,port=innerHeight>innerWidth)=>`${TBG}/${port?`portrait/${id}_portrait`:`landscape/${id}`}.svg`;
+const tableBgHTML=(mode,side='L')=>{const id=tableBgId(mode,side);return `<img class="felt-img" data-id="${id}" src="${tableBgSrc(id)}" alt="" draggable="false">`};
 const orbitSvgSrc=s=>{const th=isFlip(s)&&(s.side||'L')==='D'?'neon':isMercy(s)?'fire':'gold';return `${IG}/arrows/arrow_orbit_${(s&&s.dir===-1)?'ccw':'cw'}_${th}.svg`};
 function showTableFx(rel,txt='',sq=false){
   const t=$('#tbl');if(!t||!rel)return;
@@ -133,7 +142,8 @@ function preloadDeck(mode){
   if(m!=='flip')urls.add(MODE_DIR[m]+'/back.svg');
   const deck=m==='express'?mkExpressDeck():m==='flip'?mkFlipDeck():m==='mercy'?mkMercyDeck():m==='allwild'?mkAllWildDeck():mkDeck();
   for(const raw of deck){urls.add(cardSrc(raw,'L',m));if(m==='flip')urls.add(cardSrc(raw,'D',m))}
-  urls.add(tableSvgSrc(m,'L'));if(m==='flip')urls.add(tableSvgSrc(m,'D'));
+  const addTbl=id=>{urls.add(`${TBG}/landscape/${id}.svg`);urls.add(`${TBG}/portrait/${id}_portrait.svg`)};
+  addTbl(tableBgId(m,'L'));if(m==='flip')addTbl(tableBgId(m,'D'));
   ['table_zones/slot_draw_pile.svg','table_zones/slot_discard_pile.svg','table_zones/turn_timer_ring.svg','table_zones/turn_pointer_arrow.svg','table_zones/mercy_danger_badge.svg','action_fx/fx_skip.svg','action_fx/fx_skip_everyone.svg','action_fx/fx_reverse.svg','action_fx/fx_draw_burst.svg','action_fx/fx_flip.svg','action_fx/fx_discard_all.svg','arrows/arrow_reverse_burst.svg','arrows/arrow_pass_circle.svg','arrows/arrow_swap_hands.svg','hud_overlays/banner_victory.svg','hud_overlays/banner_defeat.svg','hud_overlays/banner_mercy_out.svg','color_indicators/wild_wheel_light.svg','color_indicators/wild_wheel_dark.svg','color_indicators/color_roulette_wheel.svg'].forEach(p=>urls.add(`${IG}/${p}`));
   EMOTES.forEach(([id])=>urls.add(`${IG}/emotes/emote_${id}.svg`));
   const list=[...urls];
@@ -1010,6 +1020,7 @@ function ellTable(a,b){const k=Math.round(a)+'x'+Math.round(b);if(ellC.k===k)ret
 function ellPt(u,a,b,cum){const L=cum[cum.length-1],s=(((u%1)+1)%1)*L;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const t=(s-cum[lo])/((cum[hi]-cum[lo])||1),f=Math.PI/2+((lo+t)/(cum.length-1))*2*Math.PI;return[a*Math.cos(f),b*Math.sin(f)]}
 function layoutTable(){
   const t=$('#tbl');if(!t){tblM=null;return null}
+  const fi=$('.tbg .felt-img');if(fi&&fi.dataset.id){const u=tableBgSrc(fi.dataset.id,innerHeight>innerWidth);if(fi.getAttribute('src')!==u)fi.setAttribute('src',u)}
   const n=+t.dataset.n,W=t.clientWidth,H=t.clientHeight;if(!W||!H){tblM=null;return null}
   const cs=getComputedStyle(t),mx=parseFloat(cs.getPropertyValue('--mx'))||44,my=parseFloat(cs.getPropertyValue('--my'))||52;
   const a=Math.max(60,W/2-mx),b=Math.max(40,H/2-my),cum=ellTable(a,b);
@@ -1905,10 +1916,11 @@ const pulseStageIn=()=>{
   stageT=setTimeout(()=>el.classList.remove('stage-in'),750)
 };
 prepAmb();bloomAmb(60);
-let zt=null,lastKind=null,dealState=0,prevStage='';
+let zt=null,lastKind=null,dealState=0,prevStage='',lastMode='classic',lastSide='L';
 const screenKind=()=>!room||!S?(!ready?'load':!AU?'login':!ME?'setup':'home'):S.status==='lobby'?'lobby':'game';
 function render(){
   const k=screenKind();
+  if(S&&S.mode){lastMode=S.mode;lastSide=S.side||'L'}
   if(zt){zt.dirty=true;return}
   if(lastKind===null||k===lastKind||!zoomOn()){renderNow();lastKind=k;maybeDeal();return}
   zoomTo()
@@ -1916,7 +1928,9 @@ function render(){
 function zoomTo(){
   window.scrollTo(0,0);
   const el=$('#shell'),ov=$('#zt'),f=ov.firstElementChild,rg=$('#zr');zt={dirty:false};
-  const zc=f&&f.firstElementChild;if(zc)zc.outerHTML=backCard(S,'','',false);
+  const tm=S&&S.mode?S:{mode:lastMode,side:lastSide};
+  if(S&&S.mode){lastMode=S.mode;lastSide=S.side||'L'}
+  const zc=f&&f.firstElementChild;if(zc)zc.outerHTML=backCard(tm,'','',false,true);
   const R=Math.hypot(innerWidth,innerHeight)/1+28;
   const circ=r=>{const b=el.getBoundingClientRect();return `circle(${r}px at ${innerWidth/2-b.left}px ${innerHeight/2-b.top}px)`};
   ov.style.display='grid';rg.style.display='block';el.style.height='100dvh';el.style.overflow='hidden';el.style.background='var(--bgi,var(--bgi-def))';el.style.backgroundColor='var(--bg)';el.style.backgroundAttachment='fixed';
@@ -1924,6 +1938,7 @@ function zoomTo(){
   const fin=()=>{clearTimeout(wd);clearTimeout(bt);[el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
     el.style.height='';el.style.overflow='';el.style.background='';el.style.backgroundColor='';el.style.backgroundAttachment='';ov.style.display='none';rg.style.display='none';
     if(document.documentElement.classList.contains('amb-prep'))bloomAmb(0);
+    if(!S){lastMode='classic';lastSide='L'}
     const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal()};
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4000);
   const eOut='cubic-bezier(.55,0,.85,.4)',eIn='cubic-bezier(.15,.75,.2,1)',sc=r=>`scale(${2*r/100})`;
@@ -2060,8 +2075,8 @@ function renderNow(){
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8,tl=tp?esc(nm(face(c,sd),S.color==='W'?'':S.color)):'';
     return card(c,tp?(S.color==='W'?'':S.color):'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` title="${tl}" data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd,S.mode)}).join('');
   const ring=`<div class="ringw"><div class="ringb"><img class="ring" src="${orbitSvgSrc(S)}" alt="" draggable="false" style="animation-direction:${S.dir===1?'normal':'reverse'};animation-delay:-${((Date.now()/1000)%11).toFixed(2)}s"></div></div>`;
-  const activeRing=!allwild&&RING_COL[S.color]?`<img class="cring" src="${IG}/color_indicators/active_ring_${RING_COL[S.color]}.svg" alt="" draggable="false">`:'';
-  const tblImg=`<img class="felt-img" src="${tableSvgSrc(S.mode,sd)}" alt="" draggable="false">`;
+  const tblCls=`${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}`;
+  const tblBg=`<div class="tbg ${tblCls}" aria-hidden="true">${tableBgHTML(S.mode,sd)}</div>`;
   const emoUi=play?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
@@ -2078,10 +2093,10 @@ function renderNow(){
   const specText=me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.'
     :me.elim?'Kamu tereliminasi karena memegang 25+ kartu (Aturan Mercy)!'
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
-  el.innerHTML=`<div class="gm">${bar}
-  <div class="tbl ${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}" id="tbl" data-n="${np}"><div class="felt">${tblImg}</div>
+  el.innerHTML=`<div class="gm">${tblBg}${bar}
+  <div class="tbl ${tblCls}" id="tbl" data-n="${np}"><div class="felt"></div>
    <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
-   <div class="piles">${ring}<div class="pile"><img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${activeRing}<img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">${stack}</div></div>
+   <div class="piles">${ring}<div class="pile"><img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3"><img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">${stack}</div></div>
    ${S.players.map((_,i)=>seat(i)).join('')}${emoUi}</div>
   <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc));return card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="Mainkan ${lbl}" onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode)}).join('')}</div><div class="hs"><i></i></div></div></div>

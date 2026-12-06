@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <pattern id="pt_table_poker_casino_tile" width="96" height="96" patternUnits="userSpaceOnUse">
+      
+      <g opacity="0.0552">
+        <path d="M 24 14 C 27 18, 33 23, 33 27 C 33 30, 30 32, 27.5 32 C 26 32, 25 31, 24.5 30 C 24.8 32, 26 33.5, 28 34.5 H 20 C 22 33.5, 23.2 32, 23.5 30 C 23 31, 22 32, 20.5 32 C 18 32, 15 30, 15 27 C 15 23, 21 18, 24 14 Z" fill="#FFFFFF"/>
+        <path d="M 72 34 C 69 30, 63 26, 63 21 C 63 17.5, 66 15, 69 15 C 70.8 15, 71.7 16.2, 72 17.5 C 72.3 16.2, 73.2 15, 75 15 C 78 15, 81 17.5, 81 21 C 81 26, 75 30, 72 34 Z" fill="#FFFFFF"/>
+        <path d="M 72 62 Q 76 68, 81 72 Q 76 76, 72 82 Q 68 76, 63 72 Q 68 68, 72 62 Z" fill="#FFFFFF"/>
+        <circle cx="24" cy="66" r="4.2" fill="#FFFFFF"/><circle cx="19.2" cy="73.5" r="4.2" fill="#FFFFFF"/><circle cx="28.8" cy="73.5" r="4.2" fill="#FFFFFF"/><path d="M 22.8 73 L 25.2 73 C 25.5 77, 26.5 79.5, 28.5 81 H 19.5 C 21.5 79.5, 22.5 77, 22.8 73 Z" fill="#FFFFFF"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="192" height="192" fill="#115639"/>
+  <rect width="192" height="192" fill="url(#pt_table_poker_casino_tile)"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="base_table_poker_casino_port" cx="50%" cy="48%" r="74%" fx="50%" fy="46%">
+      <stop offset="0%" stop-color="#1E8259"/>
+      <stop offset="56%" stop-color="#11593B"/>
+      <stop offset="100%" stop-color="#072B1C"/>
+    </radialGradient>
+    <radialGradient id="spot_table_poker_casino_port" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.11"/>
+      <stop offset="55%" stop-color="#FDE68A" stop-opacity="0.035"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomA_table_poker_casino_port" cx="16%" cy="18%" r="44%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomB_table_poker_casino_port" cx="84%" cy="84%" r="46%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig_table_poker_casino_port" cx="50%" cy="50%" r="76%">
+      <stop offset="58%" stop-color="#040208" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040208" stop-opacity="0.44"/>
+    </radialGradient>
+    <pattern id="pat_table_poker_casino_port" width="96" height="96" patternUnits="userSpaceOnUse">
+      
+      <g opacity="0.048">
+        <path d="M 24 14 C 27 18, 33 23, 33 27 C 33 30, 30 32, 27.5 32 C 26 32, 25 31, 24.5 30 C 24.8 32, 26 33.5, 28 34.5 H 20 C 22 33.5, 23.2 32, 23.5 30 C 23 31, 22 32, 20.5 32 C 18 32, 15 30, 15 27 C 15 23, 21 18, 24 14 Z" fill="#FFFFFF"/>
+        <path d="M 72 34 C 69 30, 63 26, 63 21 C 63 17.5, 66 15, 69 15 C 70.8 15, 71.7 16.2, 72 17.5 C 72.3 16.2, 73.2 15, 75 15 C 78 15, 81 17.5, 81 21 C 81 26, 75 30, 72 34 Z" fill="#FFFFFF"/>
+        <path d="M 72 62 Q 76 68, 81 72 Q 76 76, 72 82 Q 68 76, 63 72 Q 68 68, 72 62 Z" fill="#FFFFFF"/>
+        <circle cx="24" cy="66" r="4.2" fill="#FFFFFF"/><circle cx="19.2" cy="73.5" r="4.2" fill="#FFFFFF"/><circle cx="28.8" cy="73.5" r="4.2" fill="#FFFFFF"/><path d="M 22.8 73 L 25.2 73 C 25.5 77, 26.5 79.5, 28.5 81 H 19.5 C 21.5 79.5, 22.5 77, 22.8 73 Z" fill="#FFFFFF"/>
+      </g>
+    </pattern></defs>
+  
+  <!-- 1. Rich Plush Radial Felt Base -->
+  <rect width="1080" height="1920" fill="url(#base_table_poker_casino_port)"/>
+  <!-- 2. Soft Ambient Corner Blooms (Diffused, Zero Hard Edges) -->
+  <rect width="1080" height="1920" fill="url(#bloomA_table_poker_casino_port)"/>
+  <rect width="1080" height="1920" fill="url(#bloomB_table_poker_casino_port)"/>
+  <!-- 3. Subtle Seamless Tabletop Micro-Pattern -->
+  <rect width="1080" height="1920" fill="url(#pat_table_poker_casino_port)"/>
+  <!-- 4. Smooth Overhead Tabletop Spotlight Glow -->
+  <rect width="1080" height="1920" fill="url(#spot_table_poker_casino_port)"/>
+  <!-- 5. Natural Edge Vignette (Focuses Eye on Center Cards Without Any Border Lines) -->
+  <rect width="1080" height="1920" fill="url(#vig_table_poker_casino_port)"/>
+</svg>

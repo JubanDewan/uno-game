@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <pattern id="pt_table_classic_emerald_tile" width="96" height="96" patternUnits="userSpaceOnUse">
+      
+      <g opacity="0.06325">
+        <polygon points="48,14 54,23 48,32 42,23" fill="#FFFFFF"/>
+        <rect x="16" y="66" width="14" height="4.5" rx="2.2" fill="#FFFFFF"/>
+        <rect x="20.75" y="61.25" width="4.5" height="14" rx="2.2" fill="#FFFFFF"/>
+        <circle cx="76" cy="70" r="4.2" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="192" height="192" fill="#155E41"/>
+  <rect width="192" height="192" fill="url(#pt_table_classic_emerald_tile)"/>
+</svg>

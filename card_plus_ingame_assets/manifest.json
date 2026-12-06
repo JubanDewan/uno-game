@@ -1,8 +1,8 @@
 {
   "name": "Card+ Online Complete In-Game Tabletop Assets",
   "version": "1.0.0",
-  "style": "UI/UX Pro Max — Tactile Soft-3D, Fun & Readable, Zero Black Text",
-  "total_unique_assets": 56,
+  "style": "UI/UX Pro Max \u2014 Tactile Soft-3D, Fun & Readable, Zero Black Text",
+  "total_unique_assets": 48,
   "mode_table_mapping": {
     "uno_classic": "table_classic_emerald",
     "uno_express": "table_express_cobalt",
@@ -172,94 +172,6 @@
       "category": "arrows",
       "svg": "svg/arrows/arrow_swap_hands.svg",
       "png": "png/arrows/arrow_swap_hands.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_blue",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_blue.svg",
-      "png": "png/color_indicators/active_ring_blue.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_green",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_green.svg",
-      "png": "png/color_indicators/active_ring_green.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_orange",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_orange.svg",
-      "png": "png/color_indicators/active_ring_orange.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_pink",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_pink.svg",
-      "png": "png/color_indicators/active_ring_pink.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_purple",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_purple.svg",
-      "png": "png/color_indicators/active_ring_purple.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_red",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_red.svg",
-      "png": "png/color_indicators/active_ring_red.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_teal",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_teal.svg",
-      "png": "png/color_indicators/active_ring_teal.png",
-      "size_px": [
-        512,
-        512
-      ],
-      "transparent": true
-    },
-    {
-      "id": "active_ring_yellow",
-      "category": "color_indicators",
-      "svg": "svg/color_indicators/active_ring_yellow.svg",
-      "png": "png/color_indicators/active_ring_yellow.png",
       "size_px": [
         512,
         512

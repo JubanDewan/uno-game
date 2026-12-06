@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="base_table_classic_emerald_land" cx="50%" cy="48%" r="74%" fx="50%" fy="46%">
+      <stop offset="0%" stop-color="#248C61"/>
+      <stop offset="56%" stop-color="#166445"/>
+      <stop offset="100%" stop-color="#093323"/>
+    </radialGradient>
+    <radialGradient id="spot_table_classic_emerald_land" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#5EEAD4" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomA_table_classic_emerald_land" cx="16%" cy="18%" r="44%">
+      <stop offset="0%" stop-color="#FFE042" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFE042" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloomB_table_classic_emerald_land" cx="84%" cy="84%" r="46%">
+      <stop offset="0%" stop-color="#FFE042" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFE042" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig_table_classic_emerald_land" cx="50%" cy="50%" r="76%">
+      <stop offset="58%" stop-color="#040208" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040208" stop-opacity="0.44"/>
+    </radialGradient>
+    <pattern id="pat_table_classic_emerald_land" width="96" height="96" patternUnits="userSpaceOnUse">
+      
+      <g opacity="0.055">
+        <polygon points="48,14 54,23 48,32 42,23" fill="#FFFFFF"/>
+        <rect x="16" y="66" width="14" height="4.5" rx="2.2" fill="#FFFFFF"/>
+        <rect x="20.75" y="61.25" width="4.5" height="14" rx="2.2" fill="#FFFFFF"/>
+        <circle cx="76" cy="70" r="4.2" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+      </g>
+    </pattern></defs>
+  
+  <!-- 1. Rich Plush Radial Felt Base -->
+  <rect width="1920" height="1080" fill="url(#base_table_classic_emerald_land)"/>
+  <!-- 2. Soft Ambient Corner Blooms (Diffused, Zero Hard Edges) -->
+  <rect width="1920" height="1080" fill="url(#bloomA_table_classic_emerald_land)"/>
+  <rect width="1920" height="1080" fill="url(#bloomB_table_classic_emerald_land)"/>
+  <!-- 3. Subtle Seamless Tabletop Micro-Pattern -->
+  <rect width="1920" height="1080" fill="url(#pat_table_classic_emerald_land)"/>
+  <!-- 4. Smooth Overhead Tabletop Spotlight Glow -->
+  <rect width="1920" height="1080" fill="url(#spot_table_classic_emerald_land)"/>
+  <!-- 5. Natural Edge Vignette (Focuses Eye on Center Cards Without Any Border Lines) -->
+  <rect width="1920" height="1080" fill="url(#vig_table_classic_emerald_land)"/>
+</svg>

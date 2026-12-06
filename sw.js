@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v46';
+const V = 'uno-v47';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -47,7 +47,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Cache-first for static SVG card, WAV sound, & BGM assets (versioned by cache name V).
-  const isCardSvg = url.pathname.includes('_assets/svg/') && url.pathname.endsWith('.svg');
+  const isCardSvg = (url.pathname.includes('_assets/svg/') || url.pathname.includes('/card_plus_table_backgrounds/svg/')) && url.pathname.endsWith('.svg');
   const isAudioAsset = (
     url.pathname.includes('/card_plus_sfx_assets/') ||
     url.pathname.includes('/card_plus_bgm_assets/')
