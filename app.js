@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='49';
+const APP_VER='50';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -66,6 +66,74 @@ const COL_EN={R:'red',Y:'yellow',G:'green',B:'blue',P:'pink',T:'teal',U:'purple'
 const VAL_EN={S:'skip',R:'reverse',D:'draw2',A:'draw1',E:'draw5',F:'draw4',K:'skip_everyone',X:'flip',M:'discard_all'};
 const WILD_EN={WW:'wild',WF:'wild_draw4',WT:'wild_draw2',WC:'wild_draw_color',WR:'wild_reverse_draw4',W6:'wild_draw6',W0:'wild_draw10',WQ:'wild_color_roulette',WS:'wild_skip',W2:'wild_skip_two',WV:'wild_reverse',WG:'wild_targeted_draw2',WX:'wild_forced_swap'};
 const MODE_DIR={classic:'uno_classic_assets/svg',express:'uno_express_assets/svg',flip:'uno_flip_assets/svg',mercy:'uno_no_mercy_assets/svg',allwild:'uno_all_wild_assets/svg'};
+const GFX_TIERS={
+  superlow:{n:'Super Low',d:'Resolusi aset 25% (64x96) · Meja solid, tanpa animasi & bayangan',cw:64,ch:96,av:0,q:.55,tbl:'flat',th:'flat',amb:0,anim:0,act:0,shad:0,avOn:0},
+  low:{n:'Low',d:'Resolusi aset 40% (96x144) · Meja tile ringan, tanpa efek berat',cw:96,ch:144,av:48,q:.7,tbl:'tile',th:'flat',amb:0,anim:0,act:0,shad:0,avOn:1},
+  med:{n:'Medium',d:'Resolusi aset 65% (144x216) · Seimbang, hemat memori GPU',cw:144,ch:216,av:96,q:.82,tbl:'tile',th:'webp',amb:1,anim:1,act:1,shad:0,avOn:1},
+  high:{n:'High',d:'Resolusi penuh (SVG tajam) · Semua animasi & efek menyala',cw:0,ch:0,av:0,q:1,tbl:'full',th:'webp',amb:1,anim:1,act:1,shad:1,avOn:1}
+};
+function loadGfx(){
+  let g=null;try{g=JSON.parse(st.get('uno_gfx')||'null')}catch{}
+  const q=g&&GFX_TIERS[g.q]?g.q:'high',base=GFX_TIERS[q];
+  let oldZ=null;try{oldZ=JSON.parse(st.get('uno_zoom')||'null')}catch{}
+  const animDef=g&&g.anim!=null?!!g.anim:(oldZ===0?false:!!base.anim);
+  return{q,amb:g&&g.amb!=null?!!g.amb:!!base.amb,anim:animDef,act:g&&g.act!=null?!!g.act:!!base.act,shad:g&&g.shad!=null?!!g.shad:!!base.shad,av:g&&g.av!=null?!!g.av:!!base.avOn}
+}
+let GFX=loadGfx();
+function applyGfx(){
+  const cl=document.documentElement.classList;
+  ['gfx-superlow','gfx-low','gfx-med','gfx-high'].forEach(c=>cl.remove(c));
+  cl.add('gfx-'+GFX.q);
+  cl.toggle('no-amb',!GFX.amb);
+  cl.toggle('nomotion',!GFX.anim);
+  cl.toggle('no-afx',!GFX.act);
+  cl.toggle('no-shad',!GFX.shad);
+  cl.toggle('no-av',!GFX.av)
+}
+applyGfx();
+const rasterCache=new Map(),rasterPending=new Set();
+function rasterizeUrl(url,w,h,q,key){
+  if(!url||rasterCache.has(key)||rasterPending.has(key))return;
+  rasterPending.add(key);
+  const im=new Image();
+  im.decoding='async';
+  im.onload=()=>{
+    try{
+      const cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      const ctx=cv.getContext('2d');
+      if(ctx){
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality=w<=96?'low':'medium';
+        ctx.drawImage(im,0,0,w,h);
+        const done=out=>{
+          if(out){
+            rasterCache.set(key,out);
+            document.querySelectorAll(`img[data-rk="${key}"]`).forEach(el=>{if(el.getAttribute('src')!==out)el.setAttribute('src',out)})
+          }
+          rasterPending.delete(key)
+        };
+        if(cv.toBlob)cv.toBlob(b=>done(b&&b.size>0?URL.createObjectURL(b):cv.toDataURL('image/webp',q)),'image/webp',q);
+        else done(cv.toDataURL('image/webp',q));
+        return
+      }
+    }catch{}
+    rasterPending.delete(key)
+  };
+  im.onerror=()=>rasterPending.delete(key);
+  im.src=url
+}
+function resAttr(url,kind='card'){
+  if(!url)return{src:'',rk:'',w:kind==='av'?64:240,h:kind==='av'?64:360};
+  const tier=GFX_TIERS[GFX.q]||GFX_TIERS.high;
+  const w=kind==='av'?tier.av:tier.cw,h=kind==='av'?tier.av:tier.ch;
+  if(!w||!h)return{src:url,rk:'',w:kind==='av'?64:240,h:kind==='av'?64:360};
+  const key=`${GFX.q}:${kind}:${url}`;
+  const hit=rasterCache.get(key);
+  if(hit)return{src:hit,rk:key,w,h};
+  rasterizeUrl(url,w,h,tier.q,key);
+  return{src:url,rk:key,w,h}
+}
 function cardSrc(raw,side='L',mode=null){
   const m=mode||(S&&S.mode)||'classic',c=face(raw,side),dir=MODE_DIR[m]||MODE_DIR.classic;
   if(!c)return '';
@@ -93,7 +161,7 @@ function backSrc(s,forPile=false,anyFlip=false){
 }
 function backCard(s,cls='',at='',forPile=false,anyFlip=false){
   const src=backSrc(s,forPile,anyFlip);
-  if(src)return `<div class="c img ${cls}" ${at}><img class="ci" src="${src}" alt="" width="240" height="360" draggable="false"></div>`;
+  if(src){const r=resAttr(src,'card');return `<div class="c img ${cls}" ${at}><img class="ci" src="${r.src}"${r.rk?` data-rk="${r.rk}"`:''} alt="" width="${r.w}" height="${r.h}" draggable="false"></div>`}
   return `<div class="c back ${deckBackCls(s)} ${cls}" ${at}></div>`
 }
 const IG='card_plus_ingame_assets/svg';
@@ -110,6 +178,7 @@ const caIc=(p,cls='caic')=>`<img class="${cls}" src="${CA}/${p}.svg" alt="" drag
 const rankBadge=r=>r>=1&&r<=3?`<img class="rkmed" src="${CA}/stats_badges/rank_${r}_${r===1?'gold':r===2?'silver':'bronze'}.svg" alt="#${r}" draggable="false">`:`<b>${r}</b>`;
 function hashStr(s){let h=0;const t=String(s||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return Math.abs(h)}
 function avatarIdOf(p){
+  if(!GFX.av)return '';
   const id=(p&&(p.uid||p.id))||'';
   if(id&&id===pid){
     const pref=st.get('avatar');
@@ -122,9 +191,15 @@ function avatarIdOf(p){
 const EMOTES=[['laugh','Haha'],['shock','Kaget'],['cool','Keren'],['angry_cute','Kesal'],['sweat','Gawat'],['gg','GG!'],['fire','Panas!'],['heart','Mantap']];
 const tableBgId=(mode,side='L')=>mode==='express'?'table_express_cobalt':mode==='mercy'?'table_no_mercy_arena':mode==='flip'?(side==='D'?'table_flip_dark':'table_cardplus_royal'):mode==='allwild'?'table_cardplus_royal':'table_classic_emerald';
 const tableBgSrc=(id,port=innerHeight>innerWidth)=>`${TBG}/${port?`portrait/${id}_portrait`:`landscape/${id}`}.svg`;
-const tableBgHTML=(mode,side='L')=>{const id=tableBgId(mode,side);return `<img class="felt-img" data-id="${id}" src="${tableBgSrc(id)}" alt="" draggable="false">`};
+const tableBgHTML=(mode,side='L')=>{
+  const id=tableBgId(mode,side),tm=(GFX_TIERS[GFX.q]||GFX_TIERS.high).tbl;
+  if(tm==='flat')return '';
+  if(tm==='tile')return `<div class="felt-tile" data-id="${id}" style="background-image:url(${TBG}/seamless_tile/${id}_tile.svg)"></div>`;
+  return `<img class="felt-img" data-id="${id}" src="${tableBgSrc(id)}" alt="" draggable="false">`
+};
 const orbitSvgSrc=s=>{const th=isFlip(s)&&(s.side||'L')==='D'?'neon':isMercy(s)?'fire':'gold';return `${IG}/arrows/arrow_orbit_${(s&&s.dir===-1)?'ccw':'cw'}_${th}.svg`};
 function showTableFx(rel,txt='',sq=false){
+  if(!GFX.act)return;
   const t=$('#tbl');if(!t||!rel)return;
   const old=t.querySelector('.afx-pop');if(old)old.remove();
   const d=document.createElement('div');
@@ -133,7 +208,7 @@ function showTableFx(rel,txt='',sq=false){
   t.appendChild(d);setTimeout(()=>d.remove(),1180)
 }
 function showSeatEmote(uid,id){
-  if(!EMOTES.some(x=>x[0]===id))return;
+  if(!GFX.act||!EMOTES.some(x=>x[0]===id))return;
   const host=document.querySelector(`.sx[data-u="${uid}"] .sav`)||document.querySelector(`.pcd[data-u="${uid}"]`);
   if(!host)return;
   host.querySelectorAll('.emofly').forEach(x=>x.remove());
@@ -156,19 +231,29 @@ function triggerCardFx(fc,mercy){
 }
 const preloadedModes=new Set();
 function preloadDeck(mode){
-  const m=MODE_DIR[mode]?mode:'classic';
-  if(preloadedModes.has(m))return;
-  preloadedModes.add(m);
-  const urls=new Set();
-  if(m!=='flip')urls.add(MODE_DIR[m]+'/back.svg');
+  const m=MODE_DIR[mode]?mode:'classic',tier=GFX_TIERS[GFX.q]||GFX_TIERS.high,pk=m+':'+GFX.q;
+  if(preloadedModes.has(pk))return;
+  preloadedModes.add(pk);
+  const cardUrls=new Set(),extraUrls=new Set();
+  if(m!=='flip')cardUrls.add(MODE_DIR[m]+'/back.svg');
   const deck=m==='express'?mkExpressDeck():m==='flip'?mkFlipDeck():m==='mercy'?mkMercyDeck():m==='allwild'?mkAllWildDeck():mkDeck();
-  for(const raw of deck){urls.add(cardSrc(raw,'L',m));if(m==='flip')urls.add(cardSrc(raw,'D',m))}
-  const addTbl=id=>{urls.add(`${TBG}/landscape/${id}.svg`);urls.add(`${TBG}/portrait/${id}_portrait.svg`)};
+  for(const raw of deck){cardUrls.add(cardSrc(raw,'L',m));if(m==='flip')cardUrls.add(cardSrc(raw,'D',m))}
+  const addTbl=id=>{
+    if(tier.tbl==='full'){extraUrls.add(`${TBG}/landscape/${id}.svg`);extraUrls.add(`${TBG}/portrait/${id}_portrait.svg`)}
+    else if(tier.tbl==='tile'){extraUrls.add(`${TBG}/seamless_tile/${id}_tile.svg`)}
+  };
   addTbl(tableBgId(m,'L'));if(m==='flip')addTbl(tableBgId(m,'D'));
-  ['table_zones/slot_draw_pile.svg','table_zones/slot_discard_pile.svg','table_zones/turn_timer_ring.svg','table_zones/turn_pointer_arrow.svg','table_zones/mercy_danger_badge.svg','action_fx/fx_skip.svg','action_fx/fx_skip_everyone.svg','action_fx/fx_reverse.svg','action_fx/fx_draw_burst.svg','action_fx/fx_flip.svg','action_fx/fx_discard_all.svg','arrows/arrow_reverse_burst.svg','arrows/arrow_pass_circle.svg','arrows/arrow_swap_hands.svg','hud_overlays/banner_victory.svg','hud_overlays/banner_defeat.svg','hud_overlays/banner_mercy_out.svg','color_indicators/wild_wheel_light.svg','color_indicators/wild_wheel_dark.svg','color_indicators/color_roulette_wheel.svg'].forEach(p=>urls.add(`${IG}/${p}`));
-  EMOTES.forEach(([id])=>urls.add(`${IG}/emotes/emote_${id}.svg`));
-  const list=[...urls];
-  const load=()=>{for(const u of list){const im=new Image();im.decoding='async';im.src=u}};
+  ['hud_overlays/banner_victory.svg','hud_overlays/banner_defeat.svg','hud_overlays/banner_mercy_out.svg','color_indicators/wild_wheel_light.svg','color_indicators/wild_wheel_dark.svg','color_indicators/color_roulette_wheel.svg'].forEach(p=>extraUrls.add(`${IG}/${p}`));
+  if(GFX.act){
+    ['table_zones/slot_draw_pile.svg','table_zones/slot_discard_pile.svg','table_zones/turn_timer_ring.svg','table_zones/turn_pointer_arrow.svg','table_zones/mercy_danger_badge.svg','action_fx/fx_skip.svg','action_fx/fx_skip_everyone.svg','action_fx/fx_reverse.svg','action_fx/fx_draw_burst.svg','action_fx/fx_flip.svg','action_fx/fx_discard_all.svg','arrows/arrow_reverse_burst.svg','arrows/arrow_pass_circle.svg','arrows/arrow_swap_hands.svg'].forEach(p=>extraUrls.add(`${IG}/${p}`));
+    EMOTES.forEach(([id])=>extraUrls.add(`${IG}/emotes/emote_${id}.svg`))
+  }
+  const cList=[...cardUrls],eList=[...extraUrls];
+  const load=()=>{
+    if(tier.cw>0){cList.forEach(u=>rasterizeUrl(u,tier.cw,tier.ch,tier.q,`${GFX.q}:card:${u}`))}
+    else{for(const u of cList){const im=new Image();im.decoding='async';im.src=u}}
+    for(const u of eList){const im=new Image();im.decoding='async';im.src=u}
+  };
   if(typeof requestIdleCallback==='function')requestIdleCallback(load,{timeout:2000});
   else setTimeout(load,120)
 }
@@ -1011,7 +1096,7 @@ document.addEventListener('click',e=>{
 const rect=q=>{const e=document.querySelector(q);return e&&e.getBoundingClientRect()};
 const cwv=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'))||58;
 function fly(from,to,html,delay,after,dur=420){
-  if(!from||!to||!from.width||!to.width){after&&after();return}
+  if(!GFX.anim||!from||!to||!from.width||!to.width){after&&after();return}
   const w=document.createElement('div');w.innerHTML=html;const c=w.firstChild;
   c.style.cssText+=`;position:fixed;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;margin:0;z-index:50;pointer-events:none;font-size:${to.width*.42}px`;
   document.body.appendChild(c);
@@ -1024,6 +1109,7 @@ function bindHS(){
   h.addEventListener('scroll',u,{passive:true});u()
 }
 function throwCard(from,t,c,col,side='L',mode=null){
+  if(!GFX.anim)return;
   const d=$('#disc');if(!from||!t||!d||!from.width)return;
   const dr=d.getBoundingClientRect();if(!dr.width)return;
   const w=document.createElement('div');
@@ -1100,9 +1186,9 @@ function seatDestRect(i){
 function animRing(ta=null){
   const tgt=ringTarget(),fullSpin=!!(ta&&ta.mode==='spin')||(!ta&&ringSpinning);
   cancelAnimationFrame(ringRaf);
-  if(!follow()){
+  if(!follow()||!GFX.anim){
     ringSpinning=false;ringRot=tgt;setSeatsRot(ringRot);
-    if(ta)pulseCenterRing(fullSpin?360:180,fullSpin?880:620);
+    if(ta&&GFX.anim&&GFX.act)pulseCenterRing(fullSpin?360:180,fullSpin?880:620);
     return
   }
   let d=((tgt-ringRot)%360+360)%360;
@@ -1186,7 +1272,7 @@ function fx(a,b){
     sfx('play');
     setTimeout(()=>sfxCardAction('flip',{flipToSide:b.side==='D'?'dark':'light'}),110);
     setTimeout(()=>showTableFx('action_fx/fx_flip.svg'),120);
-    const gm=$('.gm');if(gm){gm.classList.add('flipping');setTimeout(()=>gm.classList.remove('flipping'),600)}
+    if(GFX.anim){const gm=$('.gm');if(gm){gm.classList.add('flipping');setTimeout(()=>gm.classList.remove('flipping'),600)}}
     lastRect=null
   }else if(cardPlayed&&b.discard.length){
     const raw=b.discard[b.discard.length-1],fc=lastDisc,t=$('#disc .c:last-child');
@@ -1323,7 +1409,7 @@ const C={get:k=>{try{return JSON.parse(localStorage.getItem('uno_'+k))}catch{ret
 const errMsg=e=>typeof e==='string'?e:e&&e.code==='permission-denied'?'Ditolak Firestore rules — pastikan rules terbaru sudah dipublish':'Gagal: '+((e&&(e.code||e.message))||e);
 const avatar=(p,z=30)=>{
   const aid=avatarIdOf(p),col=(p&&p.color)||'#2560cc';
-  if(aid)return `<i class="av av-img" style="background:${col};width:${z}px;height:${z}px"><img src="${CA}/avatars/${aid}.svg" alt="" draggable="false"></i>`;
+  if(aid){const r=resAttr(`${CA}/avatars/${aid}.svg`,'av');return `<i class="av av-img" style="background:${col};width:${z}px;height:${z}px"><img src="${r.src}"${r.rk?` data-rk="${r.rk}"`:''} alt="" draggable="false"></i>`}
   return `<i class="av" style="background:${col};width:${z}px;height:${z}px;font-size:${z*.45}px">${esc(((p&&p.name)||'?')[0].toUpperCase())}</i>`
 };
 const ver=async()=>{const d=await getDoc(doc(db,'meta','app'));return d.exists()?d.data().v:0};
@@ -1639,12 +1725,12 @@ function applyTheme(id){
   const t=THEMES.find(x=>x.id===id||x.s===id)||THEMES[0],r=document.documentElement.style;
   const sysDark=t.id==='auto'&&typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches;
   const vis=sysDark?(THEMES.find(x=>x.id==='night')||t):t;
-  const port=innerHeight>innerWidth;
+  const port=innerHeight>innerWidth,thMode=(typeof GFX_TIERS!=='undefined'&&typeof GFX!=='undefined'&&GFX_TIERS[GFX.q]?GFX_TIERS[GFX.q].th:'webp');
   const url=`card_plus_theme_assets/backgrounds/${port?`portrait/webp/${vis.s}_portrait`:`landscape/webp/${vis.s}`}.webp`;
-  if(typeof predecodeImg==='function')predecodeImg(url);
+  if(thMode==='webp'&&typeof predecodeImg==='function')predecodeImg(url);
   ['--bgi','--bg','--fg','--pn','--pn2','--mut','--ln','--ol','--yic','--ta1','--ta2','--ta3','--tb-orb','--tb-ray','--tb-pat','--tb-card','--tb-sheen'].forEach(k=>r.removeProperty(k));
   r.colorScheme='';
-  r.setProperty('--bgi',`url("${url}")`);
+  r.setProperty('--bgi',thMode==='flat'?'none':`url("${url}")`);
   if(t.id!=='auto'){
     r.colorScheme=t.d?'dark':'light';
     const P=t.d?{'--bg':vis.fc,'--fg':'#f4f6fb','--pn':'#1e2538','--pn2':'#26304a','--mut':'#a9b4ca','--ln':'#343f5b','--ol':'#070a12','--yic':'#ffd447','--tb-orb':'.32','--tb-ray':'.15','--tb-pat':'.065','--tb-card':'.35','--tb-sheen':'.09'}:{'--bg':vis.fc,'--fg':'#182038','--pn':'#ffffff','--pn2':'#fff8ec','--mut':'#4b556b','--ln':'#e2dacb','--ol':'#232a4a','--yic':'#8a5e00','--tb-orb':'.38','--tb-ray':'.18','--tb-pat':'.055','--tb-card':'.32','--tb-sheen':'.18'};
@@ -1752,10 +1838,20 @@ function listenInbox(){
     if($('#fl'))listFriends()
   },()=>{})
 }
+function syncGfxUi(){
+  document.querySelectorAll('.gbtn').forEach(b=>{const on=b.dataset.gq===GFX.q;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
+  const d=$('#gfxd');if(d&&GFX_TIERS[GFX.q])d.textContent=GFX_TIERS[GFX.q].d;
+  document.querySelectorAll('.gtog').forEach(b=>{const on=!!GFX[b.dataset.gt];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const em=b.querySelector('em');if(em)em.textContent=on?'Nyala':'Mati'})
+}
 function openSettings(){
+  const td=(GFX_TIERS[GFX.q]||GFX_TIERS.high).d;
   panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button type="button" class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" data-th="${t.s}" data-id="${t.id}" aria-pressed="${t.id===THEME}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
+  <label class="mut">Kualitas grafik &amp; resolusi aset</label>
+  <div class="gseg" role="group" aria-label="Preset kualitas grafik">${[['superlow','Super Low'],['low','Low'],['med','Medium'],['high','High']].map(([k,l])=>`<button type="button" class="gbtn ${GFX.q===k?'sel':''}" data-gq="${k}" aria-pressed="${GFX.q===k}" onclick="A.gfx('${k}')">${l}</button>`).join('')}</div>
+  <p id="gfxd" class="mut" style="font-size:12px;margin:4px 0 8px">${td}</p>
+  <label class="mut">Animasi &amp; elemen visual (hemat performa)</label>
+  <div class="gtogs">${[['amb','Latar animasi &amp; kartu terbang'],['anim','Animasi transisi &amp; kartu'],['act','Efek komik, panah &amp; emote'],['shad','Bayangan, blur &amp; kilau UI'],['av','Avatar karakter bergambar']].map(([k,l])=>`<button type="button" class="gtog ${GFX[k]?'on':''}" data-gt="${k}" aria-pressed="${!!GFX[k]}" onclick="A.gfxTog('${k}')"><span>${l}</span><em>${GFX[k]?'Nyala':'Mati'}</em></button>`).join('')}</div>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
-  <label class="mut">Animasi transisi &amp; pembagian kartu</label><button onclick="A.zoom()">${ic('animation-play')} ${zoomOn()?'Menyala':'Mati'}</button>
   <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
   <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
@@ -1795,7 +1891,9 @@ Object.assign(A,{
   close(){chatUn&&chatUn();chatUn=null;chatWith=null;rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
-  zoom(){C.set('zoom',zoomOn()?0:1);syncMotion();openSettings()},
+  gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
+  gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
+  zoom(){A.gfxTog('anim')},
   theme(id){THEME=id;C.set('theme',id);applyTheme(id);document.querySelectorAll('.ths .th').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})},
   snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
   vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
@@ -1939,8 +2037,8 @@ Object.assign(A,{
 });
 
 /* ===== Transisi Zoom-to-Reveal & animasi membagi kartu ===== */
-const zoomOn=()=>C.get('zoom')!==0;
-const syncMotion=()=>document.documentElement.classList.toggle('nomotion',!zoomOn());
+const zoomOn=()=>GFX.anim;
+const syncMotion=()=>applyGfx();
 syncMotion();
 let ambT=0,ambT2=0,ambRaf=0,stageT=0;
 const clearAmbT=()=>{clearTimeout(ambT);clearTimeout(ambT2);cancelAnimationFrame(ambRaf);ambT=ambT2=ambRaf=0};
@@ -2035,12 +2133,12 @@ function finishDeal(){
 
 /* ===== Tampilan ===== */
 const card=(raw,col,cls='',at='',side='L',mode=null)=>{
-  const c=face(raw,side),w=c[0]==='W',src=cardSrc(raw,side,mode);
+  const c=face(raw,side),w=c[0]==='W',r=resAttr(cardSrc(raw,side,mode),'card');
   const wCol=w&&col&&COL[col]?col:'';
   const wcCls=wCol?`wc-${wCol}`:'';
   const badge=wCol?`<span class="wcol ${wCol}">${COL[wCol]}</span>`:'';
   const prio=cls&&cls.includes('hero-c')?' fetchpriority="high"':'';
-  return `<div class="c img ${wcCls} ${cls}" ${at}><img class="ci" src="${src}" alt="" width="240" height="360" draggable="false"${prio}>${badge}</div>`
+  return `<div class="c img ${wcCls} ${cls}" ${at}><img class="ci" src="${r.src}"${r.rk?` data-rk="${r.rk}"`:''} alt="" width="${r.w}" height="${r.h}" draggable="false"${prio}>${badge}</div>`
 };
 function renderNow(){
   const el=$('#app'),game=!!(room&&S&&S.status!=='lobby');
@@ -2117,17 +2215,21 @@ function renderNow(){
   const flw=follow();
   const seat=i=>{const p=S.players[i],r=flw?(meI-i+np)%np:(i-meI+np)%np,c=p.hand.length,isTurn=play&&i===S.turn;
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:p.elim?`<span class="cnt out">${ic('skull')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt ${mercy&&c>=20?'warn':''}">${c}</span>`;
-    const danger=mercy&&!p.w&&!p.elim&&c>=20?`<img class="mdng" src="${IG}/table_zones/mercy_danger_badge.svg" alt="" draggable="false">`:'';
-    const ptr=isTurn?`<img class="tptr" src="${IG}/table_zones/turn_pointer_arrow.svg" alt="" draggable="false">`:'';
+    const danger=mercy&&!p.w&&!p.elim&&c>=20&&GFX.act?`<img class="mdng" src="${IG}/table_zones/mercy_danger_badge.svg" alt="" draggable="false">`:'';
+    const ptr=isTurn&&GFX.act?`<img class="tptr" src="${IG}/table_zones/turn_pointer_arrow.svg" alt="" draggable="false">`:'';
     const aid=avatarIdOf(p);
-    const avBody=aid?`<img class="sav-av" src="${CA}/avatars/${aid}.svg" alt="" draggable="false">`:esc((p.name||'?')[0].toUpperCase());
+    const avR=aid?resAttr(`${CA}/avatars/${aid}.svg`,'av'):null;
+    const avBody=avR?`<img class="sav-av" src="${avR.src}"${avR.rk?` data-rk="${avR.rk}"`:''} alt="" draggable="false">`:esc((p.name||'?')[0].toUpperCase());
     return `<div class="sx ${isTurn?'t':''} ${play&&!c&&!p.w&&!p.elim?'done':''} ${p.elim?'elim':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}"><div class="sav" style="--c:${colOf(p)}">${ptr}${avBody}${badge}${danger}${c===1&&!p.elim?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8,tl=tp?esc(nm(face(c,sd),S.color==='W'?'':S.color)):'';
     return card(c,tp?(S.color==='W'?'':S.color):'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` title="${tl}" data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd,S.mode)}).join('');
-  const ring=`<div class="ringw"><div class="ringb"><img class="ring" src="${orbitSvgSrc(S)}" alt="" draggable="false" style="animation-direction:${S.dir===1?'normal':'reverse'};animation-delay:-${((Date.now()/1000)%11).toFixed(2)}s"></div></div>`;
+  const ring=GFX.act?`<div class="ringw"><div class="ringb"><img class="ring" src="${orbitSvgSrc(S)}" alt="" draggable="false" style="animation-direction:${S.dir===1?'normal':'reverse'};animation-delay:-${((Date.now()/1000)%11).toFixed(2)}s"></div></div>`:'';
+  const trkSvg=GFX.act?`<svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>`:'';
+  const slotDraw=GFX.act?`<img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">`:'';
+  const slotDisc=GFX.act?`<img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">`:'';
   const tblCls=`${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}`;
   const tblBg=`<div class="tbg ${tblCls}" aria-hidden="true">${tableBgHTML(S.mode,sd)}</div>`;
-  const emoUi=play?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
+  const emoUi=play&&GFX.act?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
   const isRoulPick=play&&S.roul&&S.roul.to===pid;
@@ -2145,8 +2247,8 @@ function renderNow(){
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
   el.innerHTML=`<div class="gm">${tblBg}${bar}
   <div class="tbl ${tblCls}" id="tbl" data-n="${np}"><div class="felt"></div>
-   <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
-   <div class="piles">${ring}<div class="pile"><img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3"><img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">${stack}</div></div>
+   ${trkSvg}
+   <div class="piles">${ring}<div class="pile">${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${slotDisc}${stack}</div></div>
    ${S.players.map((_,i)=>seat(i)).join('')}${emoUi}</div>
   <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc));return card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="Mainkan ${lbl}" onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode)}).join('')}</div><div class="hs"><i></i></div></div></div>
