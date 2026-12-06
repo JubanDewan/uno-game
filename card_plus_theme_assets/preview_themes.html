@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card+ Online — Demo Pemilihan Tema Tanpa Lag (20 Tema)</title>
+  <link rel="stylesheet" href="./themes.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #f8fafc;
+    }
+    .panel {
+      width: 100%;
+      max-width: 660px;
+      background: rgba(20, 25, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 22px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.15rem; color: #e2e8f0; }
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 200, 0, 0.18);
+      color: #ffe042;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 200, 0, 0.45);
+    }
+    .foot {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body data-theme="anggur">
+  <div class="panel">
+    <div class="head">
+      <h1>Tema latar belakang</h1>
+      <span class="pill" id="activeLabel">Aktif: Anggur (1 Spritesheet · 27 KB)</span>
+    </div>
+    <div class="cp-theme-grid" id="grid"></div>
+    <div class="foot">Semua 20 tombol dirender dari 1 file WebP spritesheet (0 CSS gradient, 0 CSS box-shadow).</div>
+  </div>
+
+  <script>
+    const THEMES = [{"id": "otomatis", "label": "Otomatis", "group": "light", "mode": "auto", "text_color": "#151926", "fallback_color": "#F6F2EA", "gradient_stops": ["#FFF3D6", "#F7F3EA", "#EDF2FA"], "sprite": {"x": 0, "y": 0, "w": 240, "h": 120, "col": 0, "row": 0}, "swatch_clean": {"webp": "swatches/clean/webp/otomatis.webp", "png": "swatches/clean/png/otomatis.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/otomatis.webp", "png": "swatches/labeled/png/otomatis.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/otomatis.webp", "landscape_png": "backgrounds/landscape/png/otomatis.png", "portrait_webp": "backgrounds/portrait/webp/otomatis_portrait.webp"}}, {"id": "langit", "label": "Langit", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#CFE2FF", "gradient_stops": ["#E2EEFF", "#CEE2FF", "#B8D3FF"], "sprite": {"x": 240, "y": 0, "w": 240, "h": 120, "col": 1, "row": 0}, "swatch_clean": {"webp": "swatches/clean/webp/langit.webp", "png": "swatches/clean/png/langit.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/langit.webp", "png": "swatches/labeled/png/langit.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/langit.webp", "landscape_png": "backgrounds/landscape/png/langit.png", "portrait_webp": "backgrounds/portrait/webp/langit_portrait.webp"}}, {"id": "mint", "label": "Mint", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#CCF0DC", "gradient_stops": ["#DDF7E8", "#CBF0DC", "#B2E8CA"], "sprite": {"x": 480, "y": 0, "w": 240, "h": 120, "col": 2, "row": 0}, "swatch_clean": {"webp": "swatches/clean/webp/mint.webp", "png": "swatches/clean/png/mint.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/mint.webp", "png": "swatches/labeled/png/mint.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/mint.webp", "landscape_png": "backgrounds/landscape/png/mint.png", "portrait_webp": "backgrounds/portrait/webp/mint_portrait.webp"}}, {"id": "senja", "label": "Senja", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#FFDDCA", "gradient_stops": ["#FFE9D6", "#FFDBCA", "#FFC7B0"], "sprite": {"x": 720, "y": 0, "w": 240, "h": 120, "col": 3, "row": 0}, "swatch_clean": {"webp": "swatches/clean/webp/senja.webp", "png": "swatches/clean/png/senja.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/senja.webp", "png": "swatches/labeled/png/senja.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/senja.webp", "landscape_png": "backgrounds/landscape/png/senja.png", "portrait_webp": "backgrounds/portrait/webp/senja_portrait.webp"}}, {"id": "lilac", "label": "Lilac", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#E2D0FB", "gradient_stops": ["#EFE2FF", "#E1CFFB", "#D1B8F8"], "sprite": {"x": 0, "y": 120, "w": 240, "h": 120, "col": 0, "row": 1}, "swatch_clean": {"webp": "swatches/clean/webp/lilac.webp", "png": "swatches/clean/png/lilac.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/lilac.webp", "png": "swatches/labeled/png/lilac.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/lilac.webp", "landscape_png": "backgrounds/landscape/png/lilac.png", "portrait_webp": "backgrounds/portrait/webp/lilac_portrait.webp"}}, {"id": "pelangi", "label": "Pelangi", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#E3EBA8", "gradient_stops": ["#FFCEAE", "#F8EB94", "#A9F0C6", "#A4DCF2"], "sprite": {"x": 240, "y": 120, "w": 240, "h": 120, "col": 1, "row": 1}, "swatch_clean": {"webp": "swatches/clean/webp/pelangi.webp", "png": "swatches/clean/png/pelangi.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/pelangi.webp", "png": "swatches/labeled/png/pelangi.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/pelangi.webp", "landscape_png": "backgrounds/landscape/png/pelangi.png", "portrait_webp": "backgrounds/portrait/webp/pelangi_portrait.webp"}}, {"id": "permen", "label": "Permen", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#D4BBFB", "gradient_stops": ["#F3B5E8", "#D5B9FC", "#A9D2FF"], "sprite": {"x": 480, "y": 120, "w": 240, "h": 120, "col": 2, "row": 1}, "swatch_clean": {"webp": "swatches/clean/webp/permen.webp", "png": "swatches/clean/png/permen.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/permen.webp", "png": "swatches/labeled/png/permen.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/permen.webp", "landscape_png": "backgrounds/landscape/png/permen.png", "portrait_webp": "backgrounds/portrait/webp/permen_portrait.webp"}}, {"id": "tropis", "label": "Tropis", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#F6B89A", "gradient_stops": ["#FFCB80", "#FFB196", "#C3D8BD"], "sprite": {"x": 720, "y": 120, "w": 240, "h": 120, "col": 3, "row": 1}, "swatch_clean": {"webp": "swatches/clean/webp/tropis.webp", "png": "swatches/clean/png/tropis.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/tropis.webp", "png": "swatches/labeled/png/tropis.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/tropis.webp", "landscape_png": "backgrounds/landscape/png/tropis.png", "portrait_webp": "backgrounds/portrait/webp/tropis_portrait.webp"}}, {"id": "beri", "label": "Beri", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#F7C4C2", "gradient_stops": ["#FFB7BC", "#FFD0AE", "#DDB5EA"], "sprite": {"x": 0, "y": 240, "w": 240, "h": 120, "col": 0, "row": 2}, "swatch_clean": {"webp": "swatches/clean/webp/beri.webp", "png": "swatches/clean/png/beri.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/beri.webp", "png": "swatches/labeled/png/beri.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/beri.webp", "landscape_png": "backgrounds/landscape/png/beri.png", "portrait_webp": "backgrounds/portrait/webp/beri_portrait.webp"}}, {"id": "laguna", "label": "Laguna", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#9EE4FA", "gradient_stops": ["#9EF0EB", "#9BE3FD", "#B0CBFF"], "sprite": {"x": 240, "y": 240, "w": 240, "h": 120, "col": 1, "row": 2}, "swatch_clean": {"webp": "swatches/clean/webp/laguna.webp", "png": "swatches/clean/png/laguna.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/laguna.webp", "png": "swatches/labeled/png/laguna.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/laguna.webp", "landscape_png": "backgrounds/landscape/png/laguna.png", "portrait_webp": "backgrounds/portrait/webp/laguna_portrait.webp"}}, {"id": "sitrus", "label": "Sitrus", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#C7EEA0", "gradient_stops": ["#ECF48D", "#B8F2A3", "#E6D298"], "sprite": {"x": 480, "y": 240, "w": 240, "h": 120, "col": 2, "row": 2}, "swatch_clean": {"webp": "swatches/clean/webp/sitrus.webp", "png": "swatches/clean/png/sitrus.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/sitrus.webp", "png": "swatches/labeled/png/sitrus.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/sitrus.webp", "landscape_png": "backgrounds/landscape/png/sitrus.png", "portrait_webp": "backgrounds/portrait/webp/sitrus_portrait.webp"}}, {"id": "sakura", "label": "Sakura", "group": "light", "mode": "light", "text_color": "#151926", "fallback_color": "#F8D2D4", "gradient_stops": ["#FFBFD0", "#FFD6C8", "#D4DAF0"], "sprite": {"x": 720, "y": 240, "w": 240, "h": 120, "col": 3, "row": 2}, "swatch_clean": {"webp": "swatches/clean/webp/sakura.webp", "png": "swatches/clean/png/sakura.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/sakura.webp", "png": "swatches/labeled/png/sakura.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/sakura.webp", "landscape_png": "backgrounds/landscape/png/sakura.png", "portrait_webp": "backgrounds/portrait/webp/sakura_portrait.webp"}}, {"id": "malam", "label": "Malam", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#141B29", "gradient_stops": ["#1E273A", "#141B29", "#0B0F19"], "sprite": {"x": 0, "y": 360, "w": 240, "h": 120, "col": 0, "row": 3}, "swatch_clean": {"webp": "swatches/clean/webp/malam.webp", "png": "swatches/clean/png/malam.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/malam.webp", "png": "swatches/labeled/png/malam.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/malam.webp", "landscape_png": "backgrounds/landscape/png/malam.png", "portrait_webp": "backgrounds/portrait/webp/malam_portrait.webp"}}, {"id": "hutan", "label": "Hutan", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#112B20", "gradient_stops": ["#183A2C", "#112B20", "#0A1C13"], "sprite": {"x": 240, "y": 360, "w": 240, "h": 120, "col": 1, "row": 3}, "swatch_clean": {"webp": "swatches/clean/webp/hutan.webp", "png": "swatches/clean/png/hutan.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/hutan.webp", "png": "swatches/labeled/png/hutan.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/hutan.webp", "landscape_png": "backgrounds/landscape/png/hutan.png", "portrait_webp": "backgrounds/portrait/webp/hutan_portrait.webp"}}, {"id": "anggur", "label": "Anggur", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#29163E", "gradient_stops": ["#382152", "#29163E", "#190C29"], "sprite": {"x": 480, "y": 360, "w": 240, "h": 120, "col": 2, "row": 3}, "swatch_clean": {"webp": "swatches/clean/webp/anggur.webp", "png": "swatches/clean/png/anggur.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/anggur.webp", "png": "swatches/labeled/png/anggur.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/anggur.webp", "landscape_png": "backgrounds/landscape/png/anggur.png", "portrait_webp": "backgrounds/portrait/webp/anggur_portrait.webp"}}, {"id": "aurora", "label": "Aurora", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#154F5E", "gradient_stops": ["#143B63", "#11585E", "#2C3E6B"], "sprite": {"x": 720, "y": 360, "w": 240, "h": 120, "col": 3, "row": 3}, "swatch_clean": {"webp": "swatches/clean/webp/aurora.webp", "png": "swatches/clean/png/aurora.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/aurora.webp", "png": "swatches/labeled/png/aurora.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/aurora.webp", "landscape_png": "backgrounds/landscape/png/aurora.png", "portrait_webp": "backgrounds/portrait/webp/aurora_portrait.webp"}}, {"id": "galaksi", "label": "Galaksi", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#4B2062", "gradient_stops": ["#2F2464", "#5C2069", "#371754"], "sprite": {"x": 0, "y": 480, "w": 240, "h": 120, "col": 0, "row": 4}, "swatch_clean": {"webp": "swatches/clean/webp/galaksi.webp", "png": "swatches/clean/png/galaksi.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/galaksi.webp", "png": "swatches/labeled/png/galaksi.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/galaksi.webp", "landscape_png": "backgrounds/landscape/png/galaksi.png", "portrait_webp": "backgrounds/portrait/webp/galaksi_portrait.webp"}}, {"id": "fajar", "label": "Fajar", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#5F244A", "gradient_stops": ["#332454", "#64234B", "#7B3230"], "sprite": {"x": 240, "y": 480, "w": 240, "h": 120, "col": 1, "row": 4}, "swatch_clean": {"webp": "swatches/clean/webp/fajar.webp", "png": "swatches/clean/png/fajar.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/fajar.webp", "png": "swatches/labeled/png/fajar.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/fajar.webp", "landscape_png": "backgrounds/landscape/png/fajar.png", "portrait_webp": "backgrounds/portrait/webp/fajar_portrait.webp"}}, {"id": "neon", "label": "Neon", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#5C1B5F", "gradient_stops": ["#421666", "#6D195F", "#383B68"], "sprite": {"x": 480, "y": 480, "w": 240, "h": 120, "col": 2, "row": 4}, "swatch_clean": {"webp": "swatches/clean/webp/neon.webp", "png": "swatches/clean/png/neon.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/neon.webp", "png": "swatches/labeled/png/neon.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/neon.webp", "landscape_png": "backgrounds/landscape/png/neon.png", "portrait_webp": "backgrounds/portrait/webp/neon_portrait.webp"}}, {"id": "lava", "label": "Lava", "group": "dark", "mode": "dark", "text_color": "#FFFFFF", "fallback_color": "#6E251C", "gradient_stops": ["#721922", "#7A2D18", "#482224"], "sprite": {"x": 720, "y": 480, "w": 240, "h": 120, "col": 3, "row": 4}, "swatch_clean": {"webp": "swatches/clean/webp/lava.webp", "png": "swatches/clean/png/lava.png"}, "swatch_labeled": {"webp": "swatches/labeled/webp/lava.webp", "png": "swatches/labeled/png/lava.png"}, "background": {"landscape_webp": "backgrounds/landscape/webp/lava.webp", "landscape_png": "backgrounds/landscape/png/lava.png", "portrait_webp": "backgrounds/portrait/webp/lava_portrait.webp"}}];
+    const grid = document.getElementById('grid');
+    const lbl = document.getElementById('activeLabel');
+    let current = 'anggur';
+
+    function selectTheme(t) {
+      current = t.id;
+      document.body.dataset.theme = t.id;
+      lbl.textContent = `Aktif: ${t.label} (${t.group === 'dark' ? 'Gelap' : 'Terang'})`;
+      grid.querySelectorAll('.cp-theme-btn').forEach(el => {
+        el.classList.toggle('is-active', el.dataset.theme === t.id);
+      });
+    }
+
+    THEMES.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cp-theme-btn' + (t.id === current ? ' is-active' : '');
+      btn.dataset.theme = t.id;
+      btn.textContent = t.label;
+      btn.onclick = () => selectTheme(t);
+      grid.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

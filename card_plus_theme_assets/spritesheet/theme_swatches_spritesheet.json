@@ -1,0 +1,174 @@
+{
+  "clean_webp": "theme_swatches_clean.webp",
+  "clean_png": "theme_swatches_clean.png",
+  "labeled_webp": "theme_swatches_labeled.webp",
+  "labeled_png": "theme_swatches_labeled.png",
+  "width": 960,
+  "height": 600,
+  "cellWidth": 240,
+  "cellHeight": 120,
+  "cols": 4,
+  "rows": 5,
+  "frames": {
+    "otomatis": {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 120,
+      "col": 0,
+      "row": 0
+    },
+    "langit": {
+      "x": 240,
+      "y": 0,
+      "w": 240,
+      "h": 120,
+      "col": 1,
+      "row": 0
+    },
+    "mint": {
+      "x": 480,
+      "y": 0,
+      "w": 240,
+      "h": 120,
+      "col": 2,
+      "row": 0
+    },
+    "senja": {
+      "x": 720,
+      "y": 0,
+      "w": 240,
+      "h": 120,
+      "col": 3,
+      "row": 0
+    },
+    "lilac": {
+      "x": 0,
+      "y": 120,
+      "w": 240,
+      "h": 120,
+      "col": 0,
+      "row": 1
+    },
+    "pelangi": {
+      "x": 240,
+      "y": 120,
+      "w": 240,
+      "h": 120,
+      "col": 1,
+      "row": 1
+    },
+    "permen": {
+      "x": 480,
+      "y": 120,
+      "w": 240,
+      "h": 120,
+      "col": 2,
+      "row": 1
+    },
+    "tropis": {
+      "x": 720,
+      "y": 120,
+      "w": 240,
+      "h": 120,
+      "col": 3,
+      "row": 1
+    },
+    "beri": {
+      "x": 0,
+      "y": 240,
+      "w": 240,
+      "h": 120,
+      "col": 0,
+      "row": 2
+    },
+    "laguna": {
+      "x": 240,
+      "y": 240,
+      "w": 240,
+      "h": 120,
+      "col": 1,
+      "row": 2
+    },
+    "sitrus": {
+      "x": 480,
+      "y": 240,
+      "w": 240,
+      "h": 120,
+      "col": 2,
+      "row": 2
+    },
+    "sakura": {
+      "x": 720,
+      "y": 240,
+      "w": 240,
+      "h": 120,
+      "col": 3,
+      "row": 2
+    },
+    "malam": {
+      "x": 0,
+      "y": 360,
+      "w": 240,
+      "h": 120,
+      "col": 0,
+      "row": 3
+    },
+    "hutan": {
+      "x": 240,
+      "y": 360,
+      "w": 240,
+      "h": 120,
+      "col": 1,
+      "row": 3
+    },
+    "anggur": {
+      "x": 480,
+      "y": 360,
+      "w": 240,
+      "h": 120,
+      "col": 2,
+      "row": 3
+    },
+    "aurora": {
+      "x": 720,
+      "y": 360,
+      "w": 240,
+      "h": 120,
+      "col": 3,
+      "row": 3
+    },
+    "galaksi": {
+      "x": 0,
+      "y": 480,
+      "w": 240,
+      "h": 120,
+      "col": 0,
+      "row": 4
+    },
+    "fajar": {
+      "x": 240,
+      "y": 480,
+      "w": 240,
+      "h": 120,
+      "col": 1,
+      "row": 4
+    },
+    "neon": {
+      "x": 480,
+      "y": 480,
+      "w": 240,
+      "h": 120,
+      "col": 2,
+      "row": 4
+    },
+    "lava": {
+      "x": 720,
+      "y": 480,
+      "w": 240,
+      "h": 120,
+      "col": 3,
+      "row": 4
+    }
+  }
+}

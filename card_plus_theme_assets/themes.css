@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Card+ Online — Zero-Lag Theme Picker & Background CSS
+   Menggunakan 1 single WebP spritesheet (27 KB) tanpa CSS gradient/box-shadow
+   sehingga modal Setelan terbuka instan 60fps/120fps di Android & Desktop.
+   ========================================================================== */
+
+body[data-theme] {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  transition: background-color 0.2s ease;
+}
+
+.cp-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  contain: layout style;
+}
+
+.cp-theme-btn {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  border: none;
+  padding: 0 6px 10%;
+  margin: 0;
+  cursor: pointer;
+  background-color: transparent;
+  background-image: url("./spritesheet/theme_swatches_clean.webp");
+  background-size: 400% 500%;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: clamp(11px, 2.6vw, 15px);
+  line-height: 1;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  contain: layout paint style;
+  transform: translateZ(0);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Opsi super-ringan: jika ingin tombol TANPA teks HTML (teks sudah baked di spritesheet):
+   ganti background-image ke ./spritesheet/theme_swatches_labeled.webp */
+
+.cp-theme-btn:active {
+  transform: scale(0.95);
+}
+
+/* Frame aktif memakai aset pre-rendered (tanpa box-shadow berat!) */
+.cp-theme-btn.is-active::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: url("./ui/webp/theme_frame_selected.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Koordinat 20 tema pada 1 Spritesheet (4 kolom x 5 baris) */
+.cp-theme-btn[data-theme="otomatis"] { background-position: 0.0% 0.0%; color: #151926; }
+.cp-theme-btn[data-theme="langit"] { background-position: 33.3333% 0.0%; color: #151926; }
+.cp-theme-btn[data-theme="mint"] { background-position: 66.6667% 0.0%; color: #151926; }
+.cp-theme-btn[data-theme="senja"] { background-position: 100.0% 0.0%; color: #151926; }
+.cp-theme-btn[data-theme="lilac"] { background-position: 0.0% 25.0%; color: #151926; }
+.cp-theme-btn[data-theme="pelangi"] { background-position: 33.3333% 25.0%; color: #151926; }
+.cp-theme-btn[data-theme="permen"] { background-position: 66.6667% 25.0%; color: #151926; }
+.cp-theme-btn[data-theme="tropis"] { background-position: 100.0% 25.0%; color: #151926; }
+.cp-theme-btn[data-theme="beri"] { background-position: 0.0% 50.0%; color: #151926; }
+.cp-theme-btn[data-theme="laguna"] { background-position: 33.3333% 50.0%; color: #151926; }
+.cp-theme-btn[data-theme="sitrus"] { background-position: 66.6667% 50.0%; color: #151926; }
+.cp-theme-btn[data-theme="sakura"] { background-position: 100.0% 50.0%; color: #151926; }
+.cp-theme-btn[data-theme="malam"] { background-position: 0.0% 75.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="hutan"] { background-position: 33.3333% 75.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="anggur"] { background-position: 66.6667% 75.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="aurora"] { background-position: 100.0% 75.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="galaksi"] { background-position: 0.0% 100.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="fajar"] { background-position: 33.3333% 100.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="neon"] { background-position: 66.6667% 100.0%; color: #FFFFFF; }
+.cp-theme-btn[data-theme="lava"] { background-position: 100.0% 100.0%; color: #FFFFFF; }
+
+/* Latar belakang full-screen pre-rendered WebP (~2.8 KB per file) */
+body[data-theme="otomatis"] {
+  background-color: #F6F2EA;
+  background-image: url("./backgrounds/landscape/webp/otomatis.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="otomatis"] { background-image: url("./backgrounds/portrait/webp/otomatis_portrait.webp"); }
+}
+body[data-theme="langit"] {
+  background-color: #CFE2FF;
+  background-image: url("./backgrounds/landscape/webp/langit.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="langit"] { background-image: url("./backgrounds/portrait/webp/langit_portrait.webp"); }
+}
+body[data-theme="mint"] {
+  background-color: #CCF0DC;
+  background-image: url("./backgrounds/landscape/webp/mint.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="mint"] { background-image: url("./backgrounds/portrait/webp/mint_portrait.webp"); }
+}
+body[data-theme="senja"] {
+  background-color: #FFDDCA;
+  background-image: url("./backgrounds/landscape/webp/senja.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="senja"] { background-image: url("./backgrounds/portrait/webp/senja_portrait.webp"); }
+}
+body[data-theme="lilac"] {
+  background-color: #E2D0FB;
+  background-image: url("./backgrounds/landscape/webp/lilac.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="lilac"] { background-image: url("./backgrounds/portrait/webp/lilac_portrait.webp"); }
+}
+body[data-theme="pelangi"] {
+  background-color: #E3EBA8;
+  background-image: url("./backgrounds/landscape/webp/pelangi.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="pelangi"] { background-image: url("./backgrounds/portrait/webp/pelangi_portrait.webp"); }
+}
+body[data-theme="permen"] {
+  background-color: #D4BBFB;
+  background-image: url("./backgrounds/landscape/webp/permen.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="permen"] { background-image: url("./backgrounds/portrait/webp/permen_portrait.webp"); }
+}
+body[data-theme="tropis"] {
+  background-color: #F6B89A;
+  background-image: url("./backgrounds/landscape/webp/tropis.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="tropis"] { background-image: url("./backgrounds/portrait/webp/tropis_portrait.webp"); }
+}
+body[data-theme="beri"] {
+  background-color: #F7C4C2;
+  background-image: url("./backgrounds/landscape/webp/beri.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="beri"] { background-image: url("./backgrounds/portrait/webp/beri_portrait.webp"); }
+}
+body[data-theme="laguna"] {
+  background-color: #9EE4FA;
+  background-image: url("./backgrounds/landscape/webp/laguna.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="laguna"] { background-image: url("./backgrounds/portrait/webp/laguna_portrait.webp"); }
+}
+body[data-theme="sitrus"] {
+  background-color: #C7EEA0;
+  background-image: url("./backgrounds/landscape/webp/sitrus.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="sitrus"] { background-image: url("./backgrounds/portrait/webp/sitrus_portrait.webp"); }
+}
+body[data-theme="sakura"] {
+  background-color: #F8D2D4;
+  background-image: url("./backgrounds/landscape/webp/sakura.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="sakura"] { background-image: url("./backgrounds/portrait/webp/sakura_portrait.webp"); }
+}
+body[data-theme="malam"] {
+  background-color: #141B29;
+  background-image: url("./backgrounds/landscape/webp/malam.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="malam"] { background-image: url("./backgrounds/portrait/webp/malam_portrait.webp"); }
+}
+body[data-theme="hutan"] {
+  background-color: #112B20;
+  background-image: url("./backgrounds/landscape/webp/hutan.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="hutan"] { background-image: url("./backgrounds/portrait/webp/hutan_portrait.webp"); }
+}
+body[data-theme="anggur"] {
+  background-color: #29163E;
+  background-image: url("./backgrounds/landscape/webp/anggur.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="anggur"] { background-image: url("./backgrounds/portrait/webp/anggur_portrait.webp"); }
+}
+body[data-theme="aurora"] {
+  background-color: #154F5E;
+  background-image: url("./backgrounds/landscape/webp/aurora.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="aurora"] { background-image: url("./backgrounds/portrait/webp/aurora_portrait.webp"); }
+}
+body[data-theme="galaksi"] {
+  background-color: #4B2062;
+  background-image: url("./backgrounds/landscape/webp/galaksi.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="galaksi"] { background-image: url("./backgrounds/portrait/webp/galaksi_portrait.webp"); }
+}
+body[data-theme="fajar"] {
+  background-color: #5F244A;
+  background-image: url("./backgrounds/landscape/webp/fajar.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="fajar"] { background-image: url("./backgrounds/portrait/webp/fajar_portrait.webp"); }
+}
+body[data-theme="neon"] {
+  background-color: #5C1B5F;
+  background-image: url("./backgrounds/landscape/webp/neon.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="neon"] { background-image: url("./backgrounds/portrait/webp/neon_portrait.webp"); }
+}
+body[data-theme="lava"] {
+  background-color: #6E251C;
+  background-image: url("./backgrounds/landscape/webp/lava.webp");
+}
+@media (orientation: portrait) {
+  body[data-theme="lava"] { background-image: url("./backgrounds/portrait/webp/lava_portrait.webp"); }
+}

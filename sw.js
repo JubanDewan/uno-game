@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v48';
+const V = 'uno-v49';
 
 const PRECACHE_URLS = [
   './',
@@ -10,6 +10,9 @@ const PRECACHE_URLS = [
   './boot.js',
   './app.js',
   './manifest.webmanifest',
+  './card_plus_theme_assets/spritesheet/theme_swatches_clean.webp',
+  './card_plus_theme_assets/ui/webp/theme_frame_selected.webp',
+  './card_plus_theme_assets/ui/svg/theme_check_badge.svg',
   './card_plus_swjs_icons/icons/icon.svg',
   './card_plus_swjs_icons/icons/icon-maskable.svg',
   './card_plus_swjs_icons/icons/favicon.ico',
@@ -85,6 +88,12 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('.svg') ||
     url.pathname.endsWith('.ico')
   );
+  const isThemeAsset = url.pathname.includes('/card_plus_theme_assets/') && (
+    url.pathname.endsWith('.webp') ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.json')
+  );
   const isAudioAsset = (
     url.pathname.includes('/card_plus_sfx_assets/') ||
     url.pathname.includes('/card_plus_bgm_assets/')
@@ -93,7 +102,7 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.js')
   );
-  if (isCardSvg || isAppIcon || isAudioAsset) {
+  if (isCardSvg || isAppIcon || isThemeAsset || isAudioAsset) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(V);
