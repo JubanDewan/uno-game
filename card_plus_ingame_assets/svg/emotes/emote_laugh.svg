@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs></defs>
+  
+  <!-- Soft comic chat-bubble shadow -->
+  <circle cx="80" cy="84" r="64" fill="#D97706"/>
+  <circle cx="80" cy="78" r="64" fill="#FFE042" stroke="#FFFFFF" stroke-width="6.5"/>
+  <!-- Top soft candy highlight -->
+  <ellipse cx="64" cy="40" rx="28" ry="12" transform="rotate(-18 64 40)" fill="#FFFFFF" opacity="0.35"/>
+  
+      <path d="M 46 66 L 64 74 L 46 82" fill="none" stroke="#2B194D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 114 66 L 96 74 L 114 82" fill="none" stroke="#2B194D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 50 92 Q 80 126 110 92 Z" fill="#EF2D3F" stroke="#2B194D" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M 60 94 H 100" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <!-- Tears of joy -->
+      <path d="M 38 84 Q 26 98 36 106 Q 46 100 38 84 Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"/>
+      <path d="M 122 84 Q 134 98 124 106 Q 114 100 122 84 Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"/>
+</svg>

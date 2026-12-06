@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='45';
+const APP_VER='46';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -89,6 +89,41 @@ function backCard(s,cls='',at='',forPile=false){
   if(src)return `<div class="c img ${cls}" ${at}><img class="ci" src="${src}" alt="" width="240" height="360" draggable="false"></div>`;
   return `<div class="c back ${deckBackCls(s)} ${cls}" ${at}></div>`
 }
+const IG='card_plus_ingame_assets/svg';
+const RING_COL={R:'red',Y:'yellow',G:'green',B:'blue',P:'pink',T:'teal',O:'orange',U:'purple'};
+const EMOTES=[['laugh','Haha'],['shock','Kaget'],['cool','Keren'],['angry_cute','Kesal'],['sweat','Gawat'],['gg','GG!'],['fire','Panas!'],['heart','Mantap']];
+const tableSvgSrc=(mode,side='L')=>`${IG}/tables/${mode==='express'?'table_express_cobalt':mode==='mercy'?'table_no_mercy_arena':mode==='flip'?(side==='D'?'table_flip_dark':'table_cardplus_royal'):mode==='allwild'?'table_cardplus_royal':'table_classic_emerald'}.svg`;
+const orbitSvgSrc=s=>{const th=isFlip(s)&&(s.side||'L')==='D'?'neon':isMercy(s)?'fire':'gold';return `${IG}/arrows/arrow_orbit_${(s&&s.dir===-1)?'ccw':'cw'}_${th}.svg`};
+function showTableFx(rel,txt='',sq=false){
+  const t=$('#tbl');if(!t||!rel)return;
+  const old=t.querySelector('.afx-pop');if(old)old.remove();
+  const d=document.createElement('div');
+  d.className='afx-pop'+(sq?' sq':'');d.setAttribute('aria-hidden','true');
+  d.innerHTML=`<img src="${IG}/${rel}" alt="" draggable="false">${txt?`<span class="afx-txt">${esc(txt)}</span>`:''}`;
+  t.appendChild(d);setTimeout(()=>d.remove(),1180)
+}
+function showSeatEmote(uid,id){
+  if(!EMOTES.some(x=>x[0]===id))return;
+  const host=document.querySelector(`.sx[data-u="${uid}"] .sav`)||document.querySelector(`.pcd[data-u="${uid}"]`);
+  if(!host)return;
+  host.querySelectorAll('.emofly').forEach(x=>x.remove());
+  const im=document.createElement('img');
+  im.className='emofly';im.src=`${IG}/emotes/emote_${id}.svg`;im.alt='';im.draggable=false;
+  host.appendChild(im);setTimeout(()=>im.remove(),2350)
+}
+function triggerCardFx(fc,mercy){
+  if(!fc)return;
+  if(fc[0]==='W'){
+    const wm={WR:['arrows/arrow_reverse_burst.svg','',1],W0:['action_fx/fx_draw_burst.svg','+10'],W6:['action_fx/fx_draw_burst.svg','+6'],WF:['action_fx/fx_draw_burst.svg','+4'],WT:['action_fx/fx_draw_burst.svg','+2'],WG:['action_fx/fx_draw_burst.svg','+2'],WC:['action_fx/fx_draw_burst.svg','+C'],WS:['action_fx/fx_skip.svg',''],W2:['action_fx/fx_skip.svg',''],WV:['action_fx/fx_reverse.svg',''],WX:['arrows/arrow_swap_hands.svg','',1]}[fc];
+    if(wm)showTableFx(wm[0],wm[1],!!wm[2]);
+    return
+  }
+  const v=fc.slice(1);
+  const vm={S:['action_fx/fx_skip.svg',''],K:['action_fx/fx_skip_everyone.svg',''],R:['action_fx/fx_reverse.svg',''],M:['action_fx/fx_discard_all.svg',''],A:['action_fx/fx_draw_burst.svg','+1'],D:['action_fx/fx_draw_burst.svg','+2'],F:['action_fx/fx_draw_burst.svg','+4'],E:['action_fx/fx_draw_burst.svg','+5']}[v];
+  if(vm)showTableFx(vm[0],vm[1]);
+  else if(mercy&&v==='0')showTableFx('arrows/arrow_pass_circle.svg','',true);
+  else if(mercy&&v==='7')showTableFx('arrows/arrow_swap_hands.svg','',true)
+}
 const preloadedModes=new Set();
 function preloadDeck(mode){
   const m=MODE_DIR[mode]?mode:'classic';
@@ -98,6 +133,9 @@ function preloadDeck(mode){
   if(m!=='flip')urls.add(MODE_DIR[m]+'/back.svg');
   const deck=m==='express'?mkExpressDeck():m==='flip'?mkFlipDeck():m==='mercy'?mkMercyDeck():m==='allwild'?mkAllWildDeck():mkDeck();
   for(const raw of deck){urls.add(cardSrc(raw,'L',m));if(m==='flip')urls.add(cardSrc(raw,'D',m))}
+  urls.add(tableSvgSrc(m,'L'));if(m==='flip')urls.add(tableSvgSrc(m,'D'));
+  ['table_zones/slot_draw_pile.svg','table_zones/slot_discard_pile.svg','table_zones/turn_timer_ring.svg','table_zones/turn_pointer_arrow.svg','table_zones/mercy_danger_badge.svg','action_fx/fx_skip.svg','action_fx/fx_skip_everyone.svg','action_fx/fx_reverse.svg','action_fx/fx_draw_burst.svg','action_fx/fx_flip.svg','action_fx/fx_discard_all.svg','arrows/arrow_reverse_burst.svg','arrows/arrow_pass_circle.svg','arrows/arrow_swap_hands.svg','hud_overlays/banner_victory.svg','hud_overlays/banner_defeat.svg','hud_overlays/banner_mercy_out.svg','color_indicators/wild_wheel_light.svg','color_indicators/wild_wheel_dark.svg','color_indicators/color_roulette_wheel.svg'].forEach(p=>urls.add(`${IG}/${p}`));
+  EMOTES.forEach(([id])=>urls.add(`${IG}/emotes/emote_${id}.svg`));
   const list=[...urls];
   const load=()=>{for(const u of list){const im=new Image();im.decoding='async';im.src=u}};
   if(typeof requestIdleCallback==='function')requestIdleCallback(load,{timeout:2000});
@@ -733,7 +771,7 @@ function openModePicker(forLobby=false){
       <button class="mopt ex ${cur==='express'?'cur':''}" id="mex" ${tooManyForEx?'disabled':''} ${cur==='express'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('flash')}</span><span><b>Card+ Express</b><small>${tooManyForEx?'Maksimal 4 pemain (saat ini '+S.players.length+' pemain).':'Cepat! 56 kartu, 2–4 pemain, 5 kartu awal, +1, Wild +2 &amp; target 250 poin.'}</small></span>${tag('express')}</button>
       <button class="mopt fl ${cur==='flip'?'cur':''}" id="mfl" ${cur==='flip'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('sync')}</span><span><b>Card+ Flip!</b><small>112 kartu 2 sisi (Light &amp; Dark), Flip, +1/+5, Skip Semua, Wild Draw Color &amp; Tantang.</small></span>${tag('flip')}</button>
       <button class="mopt nm ${cur==='mercy'?'cur':''}" id="mnm" ${cur==='mercy'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('fire')}</span><span><b>Card+ No Mercy</b><small>168 kartu brutal! Tumpuk kartu +, Swap 7, Pass 0, Discard All, Roulette &amp; eliminasi 25+ kartu.</small></span>${tag('mercy')}</button>
-      <button class="mopt aw ${cur==='allwild'?'cur':''}" id="maw" ${cur==='allwild'?'aria-current="true"':''}><span class="mic" aria-hidden="true"><span class="awheel"></span></span><span><b>Card+ All Wild</b><small>112 kartu Wild semua! Bebas warna: Skip Two, Targeted +2, Forced Swap &amp; +4.</small></span>${tag('allwild')}</button>
+      <button class="mopt aw ${cur==='allwild'?'cur':''}" id="maw" ${cur==='allwild'?'aria-current="true"':''}><span class="mic" aria-hidden="true"><img src="${IG}/color_indicators/wild_wheel_light.svg" alt="" style="width:28px;height:28px;display:block"></span><span><b>Card+ All Wild</b><small>112 kartu Wild semua! Bebas warna: Skip Two, Targeted +2, Forced Swap &amp; +4.</small></span>${tag('allwild')}</button>
     </div>
     <div class="drow"><button id="mno">Batal</button></div>
   </div></div>`;
@@ -846,7 +884,8 @@ const A=window.A={
   pass(){sfx('tick');return act(s=>{if(!s.drew||s.players[s.turn].id!==pid)throw'Tidak bisa melewati';if(isAllWild(s)){const kept=advAllWild(s);if(kept)s.log=s.players[s.turn].name+' melewati (masih ada giliran ekstra!)'}else adv(s)})},
   again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.scores={};s.round=1;s.players.forEach(p=>{p.hand=[];p.w=0;p.elim=false;p.elimOrd=0;delete p.ec})})
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){if(PN().firstChild)A.close();else if(pick!==null||swapPick!==null)A.cancel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){const ep=$('#emopop');if(ep&&!ep.hidden)ep.hidden=true;else if(PN().firstChild)A.close();else if(pick!==null||swapPick!==null)A.cancel()}});
+document.addEventListener('click',e=>{const ep=$('#emopop');if(ep&&!ep.hidden&&!e.target.closest('#emopop,.emobtn'))ep.hidden=true});
 
 /* ===== Suara & Musik Latar (100% aset card_plus_sfx_assets & card_plus_bgm_assets) ===== */
 const SM=new SoundManager('./card_plus_sfx_assets');
@@ -977,7 +1016,8 @@ function layoutTable(){
   const ss=Math.max(.5,Math.min(1,cum[cum.length-1]/n/108));t.style.setProperty('--ss',ss.toFixed(3));
   const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,av=land?Math.min(36,Math.max(28,H*.15)):48;
   const ext=Math.max(av*.61+(land?11:27),av*.61+12)*ss,half=b-ext-4,cw=Math.max(20,Math.min(land?31:46,(2*half-(land?12:17))/1.92));
-  t.style.setProperty('--cw',cw.toFixed(1)+'px');t.style.setProperty('--ch',(cw*1.5).toFixed(1)+'px');
+  const rs=Math.max(82,Math.min(land?112:208,Math.min(2*half+(land?8:24),cw*(land?3.45:4.2))));
+  t.style.setProperty('--cw',cw.toFixed(1)+'px');t.style.setProperty('--ch',(cw*1.5).toFixed(1)+'px');t.style.setProperty('--rs',rs.toFixed(0)+'px');
   const fl=t.querySelector('.trk .flow');if(fl){fl.setAttribute('rx',a/W*100);fl.setAttribute('ry',b/H*100)}
   const seats=[...t.querySelectorAll('.sx')].map(el=>({el,r:+el.dataset.r,uid:el.dataset.u,sav:el.querySelector('.sav')}));
   tblM={t,n,W,H,a,b,cum,ss,seats};
@@ -1103,7 +1143,7 @@ function fx(a,b){
   const recycled=b.draw.length>a.draw.length&&a.discard.length>2&&b.discard.length<=2;
   if(recycled)sfx('shuffle');
   if(a.needCol&&!b.needCol&&ap!==me)sfx('wild_col');
-  if(a.roul&&!b.roul)sfx('roulette');
+  if(a.roul&&!b.roul){sfx('roulette');showTableFx('color_indicators/color_roulette_wheel.svg','',true)}
   if(a.pend&&!b.pend&&/BERHASIL|GAGAL/.test(b.log||''))sfx('catch');
   if((!a.pend&&b.pend&&b.pend.to===pid)||(!a.roul&&b.roul&&b.roul.to===pid))setTimeout(sfx,260,'urgent');
   const flipped=isFlip(b)&&a.side&&b.side&&a.side!==b.side;
@@ -1113,6 +1153,7 @@ function fx(a,b){
   if(flipped){
     sfx('play');
     setTimeout(()=>sfxCardAction('flip',{flipToSide:b.side==='D'?'dark':'light'}),110);
+    setTimeout(()=>showTableFx('action_fx/fx_flip.svg'),120);
     const gm=$('.gm');if(gm){gm.classList.add('flipping');setTimeout(()=>gm.classList.remove('flipping'),600)}
     lastRect=null
   }else if(cardPlayed&&b.discard.length){
@@ -1122,7 +1163,8 @@ function fx(a,b){
     sfx('play');
     const actId=cardActionId(fc,mercy);
     const skipWildDup=actId==='wild'&&(allwild||ap===me);
-    if(actId&&!skipWildDup)setTimeout(()=>sfxCardAction(actId),150)
+    if(actId&&!skipWildDup)setTimeout(()=>sfxCardAction(actId),150);
+    setTimeout(()=>triggerCardFx(fc,mercy),160)
   }
   const drawTasks=[];
   b.players.forEach((p,i)=>{
@@ -1599,7 +1641,7 @@ function notify(msg,act,title){
 const updRc=()=>document.querySelectorAll('.rc').forEach(e=>{e.textContent=rcUnread>9?'9+':rcUnread;e.hidden=!rcUnread});
 function renderRC(){
   const el=$('#rcm');if(!el)return;el.className='cm';
-  el.innerHTML=rcMsgs.length?rcMsgs.map(m=>`<div class="msg ${m.from===pid?'out':''}">${m.from===pid?'':`<small class="mut">${esc(m.name)}</small>`}${esc(m.text)}</div>`).join(''):emptyBox('chat-processing-outline','Belum ada pesan. Sapa pemain lain di room ini!');
+  el.innerHTML=rcMsgs.length?rcMsgs.map(m=>{const em=m.emote&&EMOTES.some(x=>x[0]===m.emote)?`<img class="emomsg" src="${IG}/emotes/emote_${m.emote}.svg" alt="${esc(m.text||m.emote)}">`:esc(m.text);return `<div class="msg ${m.from===pid?'out':''}">${m.from===pid?'':`<small class="mut">${esc(m.name)}</small>`}${em}</div>`}).join(''):emptyBox('chat-processing-outline','Belum ada pesan. Sapa pemain lain di room ini!');
   el.scrollTop=el.scrollHeight
 }
 function listenRoomChat(code){
@@ -1608,13 +1650,19 @@ function listenRoomChat(code){
     rcMsgs=sn.docs.map(d=>d.data()).reverse();
     if(rcFirst){rcFirst=false;updRc();return}
     const fresh=sn.docChanges().filter(c=>c.type==='added'&&c.doc.data().from!==pid).map(c=>c.doc.data());
+    fresh.forEach(x=>{if(x.emote)showSeatEmote(x.from,x.emote)});
     if(rcOpen){renderRC();if(fresh.length)sfx('chat')}
-    else if(fresh.length){rcUnread+=fresh.length;updRc();const x=fresh[fresh.length-1];notify(x.name+': '+x.text,'rchat','Chat room')}
+    else if(fresh.length){
+      const textOnly=fresh.filter(x=>!x.emote);
+      if(textOnly.length){rcUnread+=textOnly.length;updRc();const x=textOnly[textOnly.length-1];notify(x.name+': '+x.text,'rchat','Chat room')}
+      else sfx('chat',{pitch:1.12})
+    }
   },()=>{})
 }
 function openRoomChat(){
   chatUn&&chatUn();chatUn=null;chatWith=null;
-  panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button class="p" data-sfx="none" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup.</div>`);
+  const emoStrip=`<div class="emobar" role="group" aria-label="Reaksi cepat">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`;
+  panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div>${emoStrip}<div class="row" style="margin-top:4px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button class="p" data-sfx="none" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup.</div>`);
   rcOpen=true;rcUnread=0;updRc();renderRC()
 }
 function listenInbox(){
@@ -1676,6 +1724,13 @@ Object.assign(A,{
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openFriends():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
+  toggleEmotes(){const p=$('#emopop');if(p)p.hidden=!p.hidden},
+  async emote(id){
+    const hit=EMOTES.find(x=>x[0]===id);if(!hit||!room)return;
+    const p=$('#emopop');if(p)p.hidden=true;
+    showSeatEmote(pid,id);sfx('chat',{pitch:1.16});
+    try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,emote:id,text:hit[1],ts:Date.now()})}catch(e){toast(errMsg(e))}
+  },
   async rsend(){const el=$('#rci'),t=el.value.trim();if(!t||!room)return;el.value='';sfx('chat',{pitch:1.06});
     try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
   close(){chatUn&&chatUn();chatUn=null;chatWith=null;rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
@@ -1997,17 +2052,25 @@ function renderNow(){
   const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>allwild?((AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99)):(a[2]<b[2]?-1:1));
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
   const flw=follow();
-  const seat=i=>{const p=S.players[i],r=flw?(meI-i+np)%np:(i-meI+np)%np,c=p.hand.length;
+  const seat=i=>{const p=S.players[i],r=flw?(meI-i+np)%np:(i-meI+np)%np,c=p.hand.length,isTurn=play&&i===S.turn;
     const badge=p.w?`<span class="cnt">${ic('eye')}</span>`:p.elim?`<span class="cnt out">${ic('skull')}</span>`:play&&!c?`<span class="cnt rk">${ic('medal')}${p.rank}</span>`:`<span class="cnt ${mercy&&c>=20?'warn':''}">${c}</span>`;
-    return `<div class="sx ${play&&i===S.turn?'t':''} ${play&&!c&&!p.w&&!p.elim?'done':''} ${p.elim?'elim':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}"><div class="sav" style="--c:${colOf(p)}">${esc((p.name||'?')[0].toUpperCase())}${badge}${c===1&&!p.elim?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
+    const danger=mercy&&!p.w&&!p.elim&&c>=20?`<img class="mdng" src="${IG}/table_zones/mercy_danger_badge.svg" alt="" draggable="false">`:'';
+    const ptr=isTurn?`<img class="tptr" src="${IG}/table_zones/turn_pointer_arrow.svg" alt="" draggable="false">`:'';
+    return `<div class="sx ${isTurn?'t':''} ${play&&!c&&!p.w&&!p.elim?'done':''} ${p.elim?'elim':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}"><div class="sav" style="--c:${colOf(p)}">${ptr}${esc((p.name||'?')[0].toUpperCase())}${badge}${danger}${c===1&&!p.elim?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8,tl=tp?esc(nm(face(c,sd),S.color==='W'?'':S.color)):'';
     return card(c,tp?(S.color==='W'?'':S.color):'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` title="${tl}" data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd,S.mode)}).join('');
-  const ring=`<div class="ringw" style="transform:scaleX(${S.dir})"><div class="ringb"><svg class="ring" style="animation-delay:-${((Date.now()/1000)%8).toFixed(2)}s" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs><path d="M16 30A40 40 0 0 1 84 30" marker-end="url(#ah)"/><path d="M84 70A40 40 0 0 1 16 70" marker-end="url(#ah)"/></svg></div></div>`;
+  const ring=`<div class="ringw"><div class="ringb"><img class="ring" src="${orbitSvgSrc(S)}" alt="" draggable="false" style="animation-direction:${S.dir===1?'normal':'reverse'};animation-delay:-${((Date.now()/1000)%11).toFixed(2)}s"></div></div>`;
+  const activeRing=!allwild&&RING_COL[S.color]?`<img class="cring" src="${IG}/color_indicators/active_ring_${RING_COL[S.color]}.svg" alt="" draggable="false">`:'';
+  const tblImg=`<img class="felt-img" src="${tableSvgSrc(S.mode,sd)}" alt="" draggable="false">`;
+  const emoUi=play?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
   const isRoulPick=play&&S.roul&&S.roul.to===pid;
   const showColPick=(pick!==null)||(play&&S.needCol&&cur.id===pid)||isRoulPick;
   const showChallenge=play&&S.pend&&S.pend.to===pid;
+  const finBan=!me.w?(me.rank===1?`<img class="finban" src="${IG}/hud_overlays/banner_victory.svg" alt="Menang!" draggable="false">`:me.elim?`<img class="finban" src="${IG}/hud_overlays/banner_mercy_out.svg" alt="Mercy Out!" draggable="false">`:`<img class="finban" src="${IG}/hud_overlays/banner_defeat.svg" alt="Coba Lagi!" draggable="false">`):'';
+  const colWheel=isRoulPick?`<img class="mwic spin" src="${IG}/color_indicators/color_roulette_wheel.svg" alt="" draggable="false">`:`<img class="mwic" src="${IG}/color_indicators/wild_wheel_${sd==='D'?'dark':'light'}.svg" alt="" draggable="false">`;
+  const swapIco=`<img class="mwic" src="${IG}/arrows/arrow_swap_hands.svg" alt="" draggable="false">`;
   const swapTargets=swapPick!==null?S.players.filter(q=>isAlive(q)&&q.id!==pid):[];
   const swapMeta=swapPick?(swapPick.type==='WG'?{t:'Wild Targeted Draw Two (+2)',d:'Pilih pemain untuk mengambil 2 kartu (giliran mereka tidak dilewati):'}:swapPick.type==='WX'?{t:'Wild Forced Swap · Tukar Kartu',d:'Pilih pemain untuk menukar seluruh kartu tanganmu:'}:{t:'Angka 7 · Tukar Kartu',d:'Pilih pemain untuk menukar seluruh isi tanganmu:'}):null;
   const goal=express?250:500;
@@ -2016,19 +2079,19 @@ function renderNow(){
     :me.elim?'Kamu tereliminasi karena memegang 25+ kartu (Aturan Mercy)!'
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
   el.innerHTML=`<div class="gm">${bar}
-  <div class="tbl ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}" id="tbl" data-n="${np}"><div class="felt"></div>
+  <div class="tbl ${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}" id="tbl" data-n="${np}"><div class="felt">${tblImg}</div>
    <svg class="trk" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse class="flow" cx="50" cy="50" rx="${RX}" ry="${RY}" style="animation-direction:${S.dir===1?'normal':'reverse'}"/></svg>
-   <div class="piles">${ring}<div class="pile">${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${stack}</div></div>
-   ${S.players.map((_,i)=>seat(i)).join('')}</div>
+   <div class="piles">${ring}<div class="pile"><img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${activeRing}<img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">${stack}</div></div>
+   ${S.players.map((_,i)=>seat(i)).join('')}${emoUi}</div>
   <div class="me ${mine?'t':''}"><div class="mehead"><div class="bub">${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small></div>${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc));return card(c,'',mine?(can(i)?'on':'off'):'',`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="Mainkan ${lbl}" onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode)}).join('')}</div><div class="hs"><i></i></div></div></div>
-  ${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}
-  ${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}
+  ${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}
+  ${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}
   ${showChallenge?`<div class="ov"><div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3>
     <p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p>
     <p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p>
     <div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}
-  ${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div><h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2>
+  ${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2>
     <p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>
     <ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li><b>${x.rank}</b><span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol>
     ${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound()">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?'Ke lobi':'Main lagi'}</button><button onclick="A.leave()">Tutup room</button></div>`:'<p class="mut" style="font-size:13px;margin:0 0 10px">Menunggu host melanjutkan…</p><button onclick="A.leave()">Keluar</button>'}</div></div>`:''}`

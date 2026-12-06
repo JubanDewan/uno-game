@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <defs></defs>
+  
+  <rect x="16" y="16" width="208" height="308" rx="26" fill="rgba(18, 7, 38, 0.28)" stroke="#FFE042" stroke-width="5" stroke-dasharray="16 12"/>
+  <rect x="28" y="28" width="184" height="284" rx="18" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.22"/>
+  
+        <circle cx="120" cy="158" r="44" fill="rgba(255,224,66,0.12)" stroke="#FFE042" stroke-width="4" stroke-dasharray="10 8"/>
+        <polygon points="120.0,140.0 124.3,153.7 138.0,158.0 124.3,162.3 120.0,176.0 115.7,162.3 102.0,158.0 115.7,153.7" fill="#FFE042"/>
+        <text x="120" y="254" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="2.5" fill="#FFFFFF" opacity="0.85">BUANG</text>
+</svg>

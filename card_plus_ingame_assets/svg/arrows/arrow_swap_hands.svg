@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="shG1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="shG2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient></defs>
+  
+  <path d="M 42 102 C 62 42, 146 30, 188 74 L 202 60 L 214 108 L 166 98 L 178 86 C 142 54, 78 62, 62 108 Z" fill="#0E7490" opacity="0.5" transform="translate(0, 6)"/>
+  <path d="M 42 102 C 62 42, 146 30, 188 74 L 202 60 L 214 108 L 166 98 L 178 86 C 142 54, 78 62, 62 108 Z" fill="url(#shG1)" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round"/>
+  <g transform="rotate(180 128 128)">
+    <path d="M 42 102 C 62 42, 146 30, 188 74 L 202 60 L 214 108 L 166 98 L 178 86 C 142 54, 78 62, 62 108 Z" fill="#6B1235" opacity="0.5" transform="translate(0, 6)"/>
+    <path d="M 42 102 C 62 42, 146 30, 188 74 L 202 60 L 214 108 L 166 98 L 178 86 C 142 54, 78 62, 62 108 Z" fill="url(#shG2)" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round"/>
+  </g>
+  <!-- Mini card icons on left & right -->
+  <g transform="translate(54, 134) rotate(-14)">
+    <rect x="-18" y="-26" width="36" height="52" rx="7" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+    <rect x="-13" y="-21" width="26" height="42" rx="4" fill="#2563EB"/>
+  </g>
+  <g transform="translate(202, 122) rotate(14)">
+    <rect x="-18" y="-26" width="36" height="52" rx="7" fill="#FFFFFF" stroke="#2B194D" stroke-width="3.5"/>
+    <rect x="-13" y="-21" width="26" height="42" rx="4" fill="#EF2D3F"/>
+  </g>
+</svg>

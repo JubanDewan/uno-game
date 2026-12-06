@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="tbBg_table_express_cobalt" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#0B205E"/>
+      <stop offset="100%" stop-color="#05122E"/>
+    </radialGradient>
+    <radialGradient id="tbFelt_table_express_cobalt" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="58%" stop-color="#163899"/>
+      <stop offset="100%" stop-color="#0B205E"/>
+    </radialGradient>
+    <linearGradient id="tbRim_table_express_cobalt" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <pattern id="tbPat_table_express_cobalt" width="96" height="96" patternUnits="userSpaceOnUse">
+      <polygon points="48,14 54,22 48,30 42,22" fill="#FFFFFF" opacity="0.065"/>
+      <rect x="18" y="64" width="12" height="4" rx="2" fill="#FFFFFF" opacity="0.065"/>
+      <rect x="22" y="60" width="4" height="12" rx="2" fill="#FFFFFF" opacity="0.065"/>
+      <circle cx="78" cy="70" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.065"/>
+    </pattern>
+    <clipPath id="tbClip_table_express_cobalt">
+      <rect x="74" y="54" width="1132" height="612" rx="286" ry="286"/>
+    </clipPath></defs>
+  
+  <!-- Ambient room floor backdrop -->
+  <rect width="1280" height="720" fill="url(#tbBg_table_express_cobalt)"/>
+  <!-- Soft under-table floor shadow -->
+  <rect x="44" y="42" width="1192" height="656" rx="310" ry="310" fill="#090412" opacity="0.52"/>
+  <!-- Tactile cushioned outer table rim -->
+  <rect x="44" y="26" width="1192" height="668" rx="312" ry="312" fill="url(#tbRim_table_express_cobalt)" stroke="#38BDF8" stroke-width="4.5"/>
+  <!-- Inner rim bevel highlight -->
+  <rect x="64" y="44" width="1152" height="632" rx="294" ry="294" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.22"/>
+  <!-- Plush Tabletop Surface -->
+  <g clip-path="url(#tbClip_table_express_cobalt)">
+    <rect x="74" y="54" width="1132" height="612" fill="url(#tbFelt_table_express_cobalt)"/>
+    <rect x="74" y="54" width="1132" height="612" fill="url(#tbPat_table_express_cobalt)"/>
+    <!-- Soft overhead spotlight reflection -->
+    <ellipse cx="640" cy="270" rx="440" ry="190" fill="#FFFFFF" opacity="0.06"/>
+    
+      <!-- Inner soft decorative tabletop lane -->
+      <rect x="118" y="96" width="1044" height="528" rx="250" ry="250" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.32"/>
+      <!-- Center Arena Medallion Ring (where Draw & Discard piles sit!) -->
+      <ellipse cx="640" cy="360" rx="218" ry="132" fill="rgba(255,255,255,0.04)" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="14 10" opacity="0.42"/>
+      <ellipse cx="640" cy="360" rx="188" ry="108" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.14"/>
+    <!-- Subtle inner felt edge shadow -->
+    <rect x="74" y="54" width="1132" height="612" rx="286" ry="286" fill="none" stroke="#080312" stroke-width="18" opacity="0.26"/>
+  </g>
+  <!-- Crisp Accent Rim Trim -->
+  <rect x="74" y="54" width="1132" height="612" rx="286" ry="286" fill="none" stroke="#38BDF8" stroke-width="3" opacity="0.65"/>
+</svg>

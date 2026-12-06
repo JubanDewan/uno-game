@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs></defs>
+  
+  <circle cx="80" cy="86" r="68" fill="#B45309"/>
+  <circle cx="80" cy="78" r="68" fill="#FFFFFF" stroke="#FFE042" stroke-width="7"/>
+  <circle cx="80" cy="78" r="54" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3" stroke-dasharray="8 6"/>
+  <text x="78.5" y="98.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="normal" font-size="62" fill="#6B1235" stroke="#6B1235" stroke-width="5.0" stroke-linejoin="round">D</text>
+  <text x="79.0" y="97.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="normal" font-size="62" fill="#6B1235" stroke="#6B1235" stroke-width="5.0" stroke-linejoin="round">D</text>
+  <text x="79.5" y="96.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="normal" font-size="62" fill="#9F1239" stroke="#9F1239" stroke-width="5.0" stroke-linejoin="round">D</text>
+  <text x="80.0" y="95.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="normal" font-size="62" fill="#6B1235" stroke="#6B1235" stroke-width="5.0" stroke-linejoin="round">D</text>
+  <text x="80.0" y="95.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="normal" font-size="62" fill="#EF2D3F">D</text>
+  <text x="80" y="122" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-size="13" letter-spacing="2.2" fill="#92400E">DEALER</text>
+</svg>

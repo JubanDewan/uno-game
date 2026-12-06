@@ -1,0 +1,633 @@
+{
+  "name": "Card+ Online Complete In-Game Tabletop Assets",
+  "version": "1.0.0",
+  "style": "UI/UX Pro Max — Tactile Soft-3D, Fun & Readable, Zero Black Text",
+  "total_unique_assets": 56,
+  "mode_table_mapping": {
+    "uno_classic": "table_classic_emerald",
+    "uno_express": "table_express_cobalt",
+    "uno_flip_light": "table_cardplus_royal",
+    "uno_flip_dark": "table_flip_dark",
+    "uno_no_mercy": "table_no_mercy_arena",
+    "uno_all_wild": "table_cardplus_royal",
+    "poker": "table_poker_casino"
+  },
+  "assets": [
+    {
+      "id": "fx_discard_all",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_discard_all.svg",
+      "png": "png/action_fx/fx_discard_all.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "fx_draw_burst",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_draw_burst.svg",
+      "png": "png/action_fx/fx_draw_burst.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "fx_flip",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_flip.svg",
+      "png": "png/action_fx/fx_flip.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "fx_reverse",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_reverse.svg",
+      "png": "png/action_fx/fx_reverse.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "fx_skip",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_skip.svg",
+      "png": "png/action_fx/fx_skip.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "fx_skip_everyone",
+      "category": "action_fx",
+      "svg": "svg/action_fx/fx_skip_everyone.svg",
+      "png": "png/action_fx/fx_skip_everyone.png",
+      "size_px": [
+        1024,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_ccw_fire",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_ccw_fire.svg",
+      "png": "png/arrows/arrow_orbit_ccw_fire.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_ccw_gold",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_ccw_gold.svg",
+      "png": "png/arrows/arrow_orbit_ccw_gold.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_ccw_neon",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_ccw_neon.svg",
+      "png": "png/arrows/arrow_orbit_ccw_neon.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_cw_fire",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_cw_fire.svg",
+      "png": "png/arrows/arrow_orbit_cw_fire.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_cw_gold",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_cw_gold.svg",
+      "png": "png/arrows/arrow_orbit_cw_gold.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_orbit_cw_neon",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_orbit_cw_neon.svg",
+      "png": "png/arrows/arrow_orbit_cw_neon.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_pass_circle",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_pass_circle.svg",
+      "png": "png/arrows/arrow_pass_circle.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_reverse_burst",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_reverse_burst.svg",
+      "png": "png/arrows/arrow_reverse_burst.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "arrow_swap_hands",
+      "category": "arrows",
+      "svg": "svg/arrows/arrow_swap_hands.svg",
+      "png": "png/arrows/arrow_swap_hands.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_blue",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_blue.svg",
+      "png": "png/color_indicators/active_ring_blue.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_green",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_green.svg",
+      "png": "png/color_indicators/active_ring_green.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_orange",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_orange.svg",
+      "png": "png/color_indicators/active_ring_orange.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_pink",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_pink.svg",
+      "png": "png/color_indicators/active_ring_pink.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_purple",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_purple.svg",
+      "png": "png/color_indicators/active_ring_purple.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_red",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_red.svg",
+      "png": "png/color_indicators/active_ring_red.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_teal",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_teal.svg",
+      "png": "png/color_indicators/active_ring_teal.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "active_ring_yellow",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/active_ring_yellow.svg",
+      "png": "png/color_indicators/active_ring_yellow.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "color_roulette_wheel",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/color_roulette_wheel.svg",
+      "png": "png/color_indicators/color_roulette_wheel.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "wild_wheel_dark",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/wild_wheel_dark.svg",
+      "png": "png/color_indicators/wild_wheel_dark.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "wild_wheel_light",
+      "category": "color_indicators",
+      "svg": "svg/color_indicators/wild_wheel_light.svg",
+      "png": "png/color_indicators/wild_wheel_light.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_angry_cute",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_angry_cute.svg",
+      "png": "png/emotes/emote_angry_cute.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_cool",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_cool.svg",
+      "png": "png/emotes/emote_cool.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_fire",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_fire.svg",
+      "png": "png/emotes/emote_fire.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_gg",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_gg.svg",
+      "png": "png/emotes/emote_gg.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_heart",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_heart.svg",
+      "png": "png/emotes/emote_heart.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_laugh",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_laugh.svg",
+      "png": "png/emotes/emote_laugh.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_shock",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_shock.svg",
+      "png": "png/emotes/emote_shock.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "emote_sweat",
+      "category": "emotes",
+      "svg": "svg/emotes/emote_sweat.svg",
+      "png": "png/emotes/emote_sweat.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "banner_defeat",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/banner_defeat.svg",
+      "png": "png/hud_overlays/banner_defeat.png",
+      "size_px": [
+        1280,
+        440
+      ],
+      "transparent": true
+    },
+    {
+      "id": "banner_mercy_out",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/banner_mercy_out.svg",
+      "png": "png/hud_overlays/banner_mercy_out.png",
+      "size_px": [
+        1280,
+        440
+      ],
+      "transparent": true
+    },
+    {
+      "id": "banner_victory",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/banner_victory.svg",
+      "png": "png/hud_overlays/banner_victory.png",
+      "size_px": [
+        1280,
+        440
+      ],
+      "transparent": true
+    },
+    {
+      "id": "player_seat_active",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/player_seat_active.svg",
+      "png": "png/hud_overlays/player_seat_active.png",
+      "size_px": [
+        640,
+        220
+      ],
+      "transparent": true
+    },
+    {
+      "id": "player_seat_normal",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/player_seat_normal.svg",
+      "png": "png/hud_overlays/player_seat_normal.png",
+      "size_px": [
+        640,
+        220
+      ],
+      "transparent": true
+    },
+    {
+      "id": "poker_chip_100",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/poker_chip_100.svg",
+      "png": "png/hud_overlays/poker_chip_100.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "poker_chip_25",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/poker_chip_25.svg",
+      "png": "png/hud_overlays/poker_chip_25.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "poker_chip_5",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/poker_chip_5.svg",
+      "png": "png/hud_overlays/poker_chip_5.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "poker_chip_500",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/poker_chip_500.svg",
+      "png": "png/hud_overlays/poker_chip_500.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "poker_dealer_btn",
+      "category": "hud_overlays",
+      "svg": "svg/hud_overlays/poker_dealer_btn.svg",
+      "png": "png/hud_overlays/poker_dealer_btn.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "mercy_danger_badge",
+      "category": "table_zones",
+      "svg": "svg/table_zones/mercy_danger_badge.svg",
+      "png": "png/table_zones/mercy_danger_badge.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "slot_discard_pile",
+      "category": "table_zones",
+      "svg": "svg/table_zones/slot_discard_pile.svg",
+      "png": "png/table_zones/slot_discard_pile.png",
+      "size_px": [
+        480,
+        680
+      ],
+      "transparent": true
+    },
+    {
+      "id": "slot_draw_pile",
+      "category": "table_zones",
+      "svg": "svg/table_zones/slot_draw_pile.svg",
+      "png": "png/table_zones/slot_draw_pile.png",
+      "size_px": [
+        480,
+        680
+      ],
+      "transparent": true
+    },
+    {
+      "id": "stack_counter_badge",
+      "category": "table_zones",
+      "svg": "svg/table_zones/stack_counter_badge.svg",
+      "png": "png/table_zones/stack_counter_badge.png",
+      "size_px": [
+        640,
+        320
+      ],
+      "transparent": true
+    },
+    {
+      "id": "turn_pointer_arrow",
+      "category": "table_zones",
+      "svg": "svg/table_zones/turn_pointer_arrow.svg",
+      "png": "png/table_zones/turn_pointer_arrow.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "transparent": true
+    },
+    {
+      "id": "turn_timer_ring",
+      "category": "table_zones",
+      "svg": "svg/table_zones/turn_timer_ring.svg",
+      "png": "png/table_zones/turn_timer_ring.png",
+      "size_px": [
+        512,
+        512
+      ],
+      "transparent": true
+    },
+    {
+      "id": "table_cardplus_royal",
+      "category": "tables",
+      "svg": "svg/tables/table_cardplus_royal.svg",
+      "png": "png/tables/table_cardplus_royal.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    },
+    {
+      "id": "table_classic_emerald",
+      "category": "tables",
+      "svg": "svg/tables/table_classic_emerald.svg",
+      "png": "png/tables/table_classic_emerald.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    },
+    {
+      "id": "table_express_cobalt",
+      "category": "tables",
+      "svg": "svg/tables/table_express_cobalt.svg",
+      "png": "png/tables/table_express_cobalt.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    },
+    {
+      "id": "table_flip_dark",
+      "category": "tables",
+      "svg": "svg/tables/table_flip_dark.svg",
+      "png": "png/tables/table_flip_dark.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    },
+    {
+      "id": "table_no_mercy_arena",
+      "category": "tables",
+      "svg": "svg/tables/table_no_mercy_arena.svg",
+      "png": "png/tables/table_no_mercy_arena.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    },
+    {
+      "id": "table_poker_casino",
+      "category": "tables",
+      "svg": "svg/tables/table_poker_casino.svg",
+      "png": "png/tables/table_poker_casino.png",
+      "size_px": [
+        1280,
+        720
+      ],
+      "transparent": false
+    }
+  ]
+}

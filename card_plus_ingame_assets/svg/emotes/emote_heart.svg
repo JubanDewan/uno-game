@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs></defs>
+  
+  <!-- Soft comic chat-bubble shadow -->
+  <circle cx="80" cy="84" r="64" fill="#9D174D"/>
+  <circle cx="80" cy="78" r="64" fill="#F472B6" stroke="#FFFFFF" stroke-width="6.5"/>
+  <!-- Top soft candy highlight -->
+  <ellipse cx="64" cy="40" rx="28" ry="12" transform="rotate(-18 64 40)" fill="#FFFFFF" opacity="0.35"/>
+  
+      <path d="M 80 120 C 66 102, 36 84, 36 62 C 36 46, 48 36, 62 36 C 72 36, 77 42, 80 48 C 83 42, 88 36, 98 36 C 112 36, 124 46, 124 62 C 124 84, 94 102, 80 120 Z"
+            fill="#FFFFFF" stroke="#9D174D" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M 80 108 C 70 95, 48 81, 48 64 C 48 53, 56 46, 65 46 C 73 46, 78 51, 80 56 C 82 51, 87 46, 95 46 C 104 46, 112 53, 112 64 C 112 81, 90 95, 80 108 Z" fill="#EF2D3F"/>
+      <polygon points="60.0,51.0 61.7,56.3 67.0,58.0 61.7,59.7 60.0,65.0 58.3,59.7 53.0,58.0 58.3,56.3" fill="#FFFFFF"/>
+</svg>

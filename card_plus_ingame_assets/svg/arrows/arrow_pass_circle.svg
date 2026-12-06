@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="pcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE042"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient></defs>
+  
+  <circle cx="128" cy="128" r="52" fill="#2B194D" stroke="#FFE042" stroke-width="5"/>
+  <text x="126.5" y="151.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.0" stroke-linejoin="round">0</text>
+  <text x="127.0" y="150.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.0" stroke-linejoin="round">0</text>
+  <text x="127.5" y="149.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.0" stroke-linejoin="round">0</text>
+  <text x="128.0" y="148.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.0" stroke-linejoin="round">0</text>
+  <text x="126.5" y="151.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#5B165E" stroke="#5B165E" stroke-width="5.0" stroke-linejoin="round">0</text>
+  <text x="127.0" y="150.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#5B165E" stroke="#5B165E" stroke-width="5.0" stroke-linejoin="round">0</text>
+  <text x="127.5" y="149.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#C2410C" stroke="#C2410C" stroke-width="5.0" stroke-linejoin="round">0</text>
+  <text x="128.0" y="148.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#5B165E" stroke="#5B165E" stroke-width="5.0" stroke-linejoin="round">0</text>
+  <text x="128.0" y="148.3" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="58" fill="#FFE042">0</text>
+  <g transform="rotate(0 128 128)"><path d="M 128 32 A 96 96 0 0 1 206 72 L 218 62 L 214 106 L 176 92 L 188 83 A 76 76 0 0 0 128 52 Z" fill="url(#pcGrad)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/></g><g transform="rotate(120 128 128)"><path d="M 128 32 A 96 96 0 0 1 206 72 L 218 62 L 214 106 L 176 92 L 188 83 A 76 76 0 0 0 128 52 Z" fill="url(#pcGrad)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/></g><g transform="rotate(240 128 128)"><path d="M 128 32 A 96 96 0 0 1 206 72 L 218 62 L 214 106 L 176 92 L 188 83 A 76 76 0 0 0 128 52 Z" fill="url(#pcGrad)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/></g>
+</svg>

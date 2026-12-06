@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220">
+  <defs>
+    <linearGradient id="rb_banner_victory" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient></defs>
+  
+  <!-- Ribbon tails -->
+  <polygon points="36,78 134,78 134,174 36,174 74,126" fill="#064E3B" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="604,78 506,78 506,174 604,174 566,126" fill="#064E3B" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Main tactile banner pill -->
+  <rect x="104" y="54" width="432" height="128" rx="34" fill="#064E3B" transform="translate(0, 10)"/>
+  <rect x="104" y="48" width="432" height="128" rx="34" fill="url(#rb_banner_victory)" stroke="#FFFFFF" stroke-width="7"/>
+  <rect x="116" y="60" width="408" height="104" rx="24" fill="none" stroke="#FFE042" stroke-width="3" opacity="0.75"/>
+  <text x="318.0" y="139.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12.0" stroke-linejoin="round">MENANG!</text>
+  <text x="318.5" y="138.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12.0" stroke-linejoin="round">MENANG!</text>
+  <text x="319.0" y="137.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12.0" stroke-linejoin="round">MENANG!</text>
+  <text x="319.5" y="136.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12.0" stroke-linejoin="round">MENANG!</text>
+  <text x="320.0" y="135.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12.0" stroke-linejoin="round">MENANG!</text>
+  <text x="318.0" y="139.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#1E1B4B" stroke="#1E1B4B" stroke-width="8.0" stroke-linejoin="round">MENANG!</text>
+  <text x="318.5" y="138.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#1E1B4B" stroke="#1E1B4B" stroke-width="8.0" stroke-linejoin="round">MENANG!</text>
+  <text x="319.0" y="137.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#C2410C" stroke="#C2410C" stroke-width="8.0" stroke-linejoin="round">MENANG!</text>
+  <text x="319.5" y="136.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#C2410C" stroke="#C2410C" stroke-width="8.0" stroke-linejoin="round">MENANG!</text>
+  <text x="320.0" y="135.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#1E1B4B" stroke="#1E1B4B" stroke-width="8.0" stroke-linejoin="round">MENANG!</text>
+  <text x="320.0" y="135.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="62" letter-spacing="2" fill="#FFE042">MENANG!</text>
+  <polygon points="84.0,43.0 87.1,52.9 97.0,56.0 87.1,59.1 84.0,69.0 80.9,59.1 71.0,56.0 80.9,52.9" fill="#FFF380"/>
+  <polygon points="556.0,43.0 559.1,52.9 569.0,56.0 559.1,59.1 556.0,69.0 552.9,59.1 543.0,56.0 552.9,52.9" fill="#FFF380"/>
+</svg>

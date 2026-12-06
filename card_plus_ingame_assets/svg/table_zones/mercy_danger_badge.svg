@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="mdBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B2B"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient></defs>
+  
+  <!-- Rounded warning triangle -->
+  <path d="M 128 24 L 234 214 A 18 18 0 0 1 218 240 H 38 A 18 18 0 0 1 22 214 Z" fill="#7F1D1D" transform="translate(0, 7)"/>
+  <path d="M 128 24 L 234 214 A 18 18 0 0 1 218 240 H 38 A 18 18 0 0 1 22 214 Z" fill="url(#mdBg)" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M 128 46 L 214 206 A 10 10 0 0 1 205 222 H 51 A 10 10 0 0 1 42 206 Z" fill="none" stroke="#FFE042" stroke-width="3.5"/>
+  <text x="126.0" y="181.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.0" stroke-linejoin="round">25</text>
+  <text x="126.5" y="180.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.0" stroke-linejoin="round">25</text>
+  <text x="127.0" y="179.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.0" stroke-linejoin="round">25</text>
+  <text x="127.5" y="178.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.0" stroke-linejoin="round">25</text>
+  <text x="128.0" y="177.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10.0" stroke-linejoin="round">25</text>
+  <text x="126.0" y="181.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#5B165E" stroke="#5B165E" stroke-width="6.0" stroke-linejoin="round">25</text>
+  <text x="126.5" y="180.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#5B165E" stroke="#5B165E" stroke-width="6.0" stroke-linejoin="round">25</text>
+  <text x="127.0" y="179.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#991B1B" stroke="#991B1B" stroke-width="6.0" stroke-linejoin="round">25</text>
+  <text x="127.5" y="178.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#991B1B" stroke="#991B1B" stroke-width="6.0" stroke-linejoin="round">25</text>
+  <text x="128.0" y="177.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#5B165E" stroke="#5B165E" stroke-width="6.0" stroke-linejoin="round">25</text>
+  <text x="128.0" y="177.9" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="74" fill="#FFE042">25</text>
+  <text x="128" y="210" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-size="18" letter-spacing="2" fill="#FFFFFF">MERCY!</text>
+</svg>

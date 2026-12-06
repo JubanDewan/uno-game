@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs></defs>
+  
+  <circle cx="128" cy="141" r="108" fill="#120726" opacity="0.45"/>
+  <circle cx="128" cy="134" r="108" fill="#2B194D"/>
+  <path d="M 128 134 L 218.5 96.5 A 98 98 0 0 1 218.5 171.5 Z" fill="#EF2D3F" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 218.5 171.5 A 98 98 0 0 1 165.5 224.5 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 165.5 224.5 A 98 98 0 0 1 90.5 224.5 Z" fill="#FFD426" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 90.5 224.5 A 98 98 0 0 1 37.5 171.5 Z" fill="#10B981" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 37.5 171.5 A 98 98 0 0 1 37.5 96.5 Z" fill="#EF2D3F" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 37.5 96.5 A 98 98 0 0 1 90.5 43.5 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 90.5 43.5 A 98 98 0 0 1 165.5 43.5 Z" fill="#FFD426" stroke="#FFFFFF" stroke-width="4"/><path d="M 128 134 L 165.5 43.5 A 98 98 0 0 1 218.5 96.5 Z" fill="#10B981" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="128" cy="134" r="100" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="232.0" cy="134.0" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="201.5" cy="207.5" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="128.0" cy="238.0" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="54.5" cy="207.5" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="24.0" cy="134.0" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="54.5" cy="60.5" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="128.0" cy="30.0" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/><circle cx="201.5" cy="60.5" r="5.5" fill="#FFF380" stroke="#2B194D" stroke-width="2"/>
+  <circle cx="128" cy="134" r="34" fill="#2B194D" stroke="#FFFFFF" stroke-width="5.5"/>
+  <text x="127.0" y="150.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="42" fill="#2B194D" stroke="#2B194D" stroke-width="4.0" stroke-linejoin="round">?</text>
+  <text x="127.5" y="149.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="42" fill="#C2410C" stroke="#C2410C" stroke-width="4.0" stroke-linejoin="round">?</text>
+  <text x="128.0" y="148.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="42" fill="#2B194D" stroke="#2B194D" stroke-width="4.0" stroke-linejoin="round">?</text>
+  <text x="128.0" y="148.7" text-anchor="middle" font-family="'Lato', 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="900" font-style="italic" font-size="42" fill="#FFE042">?</text>
+  <!-- Top golden pointer triangle -->
+  <polygon points="128,50 108,14 148,14" fill="#FFE042" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>

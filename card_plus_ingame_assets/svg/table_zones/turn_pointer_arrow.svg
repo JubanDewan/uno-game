@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="tpGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF380"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient></defs>
+  
+  <path d="M 48 18 H 80 V 64 H 102 L 64 110 L 26 64 H 48 Z" fill="#B45309" transform="translate(0, 6)"/>
+  <path d="M 48 18 H 80 V 64 H 102 L 64 110 L 26 64 H 48 Z" fill="url(#tpGrad)" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="56" y="28" width="8" height="36" rx="4" fill="#FFFFFF" opacity="0.45"/>
+</svg>
