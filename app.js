@@ -1,9 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
-let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
+const APP_CHECK_SITE_KEY='6LcV30AuAAAAAAo35FJe3q4ydgt3hMWFdjayBqzp';
+let initializeApp,initializeAppCheck,ReCaptchaV3Provider,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,appCheck,db,auth;
 
-const APP_VER='51';
+const APP_VER='52';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -2384,9 +2385,14 @@ async function loadSDK(){
   for(const f of SRC){
     const host=new URL(f('app')).host;sdkMsg='Memuat Firebase dari '+host+'…';stat();
     try{
-      const[A1,F1,U1]=await Promise.all([T(f('app')),T(f('firestore')),T(f('auth'))]);
-      ({initializeApp}=A1);({getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc}=F1);({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup}=U1);
-      const app=initializeApp(CFG);db=getFirestore(app);auth=getAuth(app);return
+      const[A1,AC1,F1,U1]=await Promise.all([T(f('app')),T(f('app-check')),T(f('firestore')),T(f('auth'))]);
+      ({initializeApp}=A1);({initializeAppCheck,ReCaptchaV3Provider}=AC1);({getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc}=F1);({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup}=U1);
+      const app=initializeApp(CFG);
+      if(APP_CHECK_SITE_KEY){
+        try{appCheck=initializeAppCheck(app,{provider:new ReCaptchaV3Provider(APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}
+        catch(e){console.warn('App Check gagal diinisialisasi:',e)}
+      }
+      db=getFirestore(app);auth=getAuth(app);return
     }catch(e){errs.push(host+': '+(e&&e.message||e))}
   }
   throw new Error(errs.join(' | '))
