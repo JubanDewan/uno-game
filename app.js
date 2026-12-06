@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='50';
+const APP_VER='51';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -1529,12 +1529,17 @@ async function findUser(q){
   const d=await getDoc(doc(db,'players',u.data().uid));if(!d.exists())throw'Username tidak ditemukan';
   return{uid:d.id,...d.data()}
 }
-let pnlOpener=null;
+let pnlOpener=null,stUn=null,socialTab='fr';
+const STATUS_TTL=24*60*60*1000;
 const PN=()=>$('#pnl');
 const emptyBox=(i,t)=>`<div class="empty"><span class="eic">${ic(i)}</span><span>${t}</span></div>`;
 const loadBox=(t='Memuat…')=>`<div class="ld">${ic('loading mdi-spin')}<span>${t}</span></div>`;
-const panel=(t,b)=>{rcOpen=false;if(!PN().firstChild)pnlOpener=document.activeElement;PN().innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;const x=$('#pnx');if(x)x.focus()};
-const urow=(x,extra='',rank='')=>`<li class="${x.uid===pid?'you':''}">${rank}${avatar(x)}<span><b>${esc(x.name)}</b><small class="mut">${x.username?`${caIc('stats_badges/badge_verified_at','vbadge')}${esc(x.username)}`:'belum ada username'}</small></span>${extra}</li>`;
+const stopSubPnl=()=>{if(stUn){stUn();stUn=null}};
+const panel=(t,b)=>{rcOpen=false;stopSubPnl();if(!PN().firstChild)pnlOpener=document.activeElement;PN().innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;const x=$('#pnx');if(x)x.focus()};
+const relTime=ts=>{const m=Math.max(0,Math.floor((Date.now()-ts)/60000));if(m<1)return'Baru saja';if(m<60)return m+' mnt lalu';const h=Math.floor(m/60);return h+' jam lalu'};
+const remTime=exp=>{const ms=Math.max(0,exp-Date.now()),m=Math.ceil(ms/60000);if(m<60)return'sisa '+m+' mnt';return'sisa '+Math.ceil(m/60)+' jam'};
+const titleOfLv=lv=>lv>=12?'Legenda':lv>=8?'Master':lv>=5?'Jagoan':lv>=3?'Pemain':'Pemula';
+const urow=(x,extra='',rank='')=>`<li class="${x.uid===pid?'you':''}">${rank}<button type="button" class="urow-btn" onclick="A.viewProf('${x.uid}')" aria-label="Lihat profil ${esc(x.name)}">${avatar(x)}<span><b>${esc(x.name)}</b><small class="mut">${x.username?`${caIc('stats_badges/badge_verified_at','vbadge')}${esc(x.username)}`:'belum ada username'}</small></span></button>${extra}</li>`;
 async function openLB(tab='all'){
   if(isGuest()){
     panel('Papan peringkat',`<div class="lockbox">${ic('lock')}<h3>Anda perlu login untuk masuk leaderboard</h3><p class="mut" style="margin:6px 0 16px">Akun Guest tidak tercatat di papan peringkat global maupun teman. Hubungkan akun Google untuk membuka leaderboard dan menyimpan progresmu.</p><button class="p big" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></div>`);
@@ -1545,7 +1550,7 @@ async function openLB(tab='all'){
     const r=tab==='all'?await getLB():await getFriends();
     const rows=[...(tab==='all'?r.rows:[...r.rows,ME])].map(x=>x.uid===pid?{...x,...ME}:x).filter((x,i,a)=>a.findIndex(y=>y.uid===x.uid)===i).sort((a,b)=>b.points-a.points).slice(0,20);
     const el=$('#pb');if(!el)return;el.className='';
-    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,rankBadge(i+1))).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${r.src}. Skor: menang +10, ditambah 10 poin per pemain yang dikalahkan.</p>`:emptyBox('trophy-outline','Belum ada data peringkat. Mainkan satu ronde untuk mulai mengumpulkan poin!')
+    el.innerHTML=rows.length?`<ul class="lbl">${rows.map((x,i)=>urow(x,`<em>${x.points}<small class="mut"> poin</small><br><small class="mut">${x.wins} menang · ${x.games} main</small></em>`,rankBadge(i+1))).join('')}</ul><p class="mut" style="font-size:12px">Ketuk pemain untuk melihat profilnya. Data dari ${r.src}. Skor: menang +10, ditambah 10 poin per pemain yang dikalahkan.</p>`:emptyBox('trophy-outline','Belum ada data peringkat. Mainkan satu ronde untuk mulai mengumpulkan poin!')
   }catch(e){const el=$('#pb');if(el)el.textContent=errMsg(e)}
 }
 async function listFriends(){
@@ -1555,15 +1560,76 @@ async function listFriends(){
     const reqs=Object.values(inbox).filter(x=>x.type==='friend');
     const invs=Object.values(inbox).filter(x=>x.type==='invite');
     let h='';
-    if(invs.length)h+=`<h4>Undangan bermain</h4><ul class="lbl">${invs.map(x=>`<li><span><b>${esc(x.name)}</b><small class="mut">Mengundangmu bermain ${esc(x.modeLabel||modeName(x.mode))} (${esc(x.room||'')})</small></span><button class="g" onclick="A.acceptInvite('${x.key}')">Terima</button><button onclick="A.declineInvite('${x.key}')">Tolak</button></li>`).join('')}</ul>`;
-    if(reqs.length)h+=`<h4>Permintaan teman</h4><ul class="lbl">${reqs.map(x=>`<li><span><b>${esc(x.name)}</b><small class="mut">${esc(x.username)} ${esc(x.text)}</small></span>${ids.has(x.from)?'':`<button class="p" onclick="A.befriend('${x.from}')">Tambahkan balik</button>`}<button onclick="A.dismiss('${x.key}')">${ids.has(x.from)?'OK':'Abaikan'}</button></li>`).join('')}</ul>`;
-    h+='<h4>Daftar teman</h4>'+(f.rows.length?`<ul class="lbl">${f.rows.map(x=>urow(x,`<button onclick="A.chat('${x.uid}')">${ic('chat-outline')} Chat${inbox['c_'+x.uid]?'<span class="dot">●</span>':''}</button><button onclick="A.unfriend('${x.uid}')" aria-label="Hapus ${esc(x.name)}">${ic('account-remove-outline')}</button>`)).join('')}</ul><p class="mut" style="font-size:12px">Data dari ${f.src}. Chat &amp; undangan bermain aktif setelah kalian saling menambahkan.</p>`:emptyBox('account-group-outline','Belum ada teman. Cari username @temanmu di atas untuk mulai bermain bareng!'));
+    if(invs.length)h+=`<h4>Undangan bermain</h4><ul class="lbl">${invs.map(x=>`<li><button type="button" class="urow-btn" onclick="A.viewProf('${x.from}')"><span><b>${esc(x.name)}</b><small class="mut">Mengundangmu bermain ${esc(x.modeLabel||modeName(x.mode))} (${esc(x.room||'')})</small></span></button><button class="g" onclick="A.acceptInvite('${x.key}')">Terima</button><button onclick="A.declineInvite('${x.key}')">Tolak</button></li>`).join('')}</ul>`;
+    if(reqs.length)h+=`<h4>Permintaan teman</h4><ul class="lbl">${reqs.map(x=>`<li><button type="button" class="urow-btn" onclick="A.viewProf('${x.from}')"><span><b>${esc(x.name)}</b><small class="mut">${esc(x.username)} ${esc(x.text)}</small></span></button>${ids.has(x.from)?'':`<button class="p" onclick="A.befriend('${x.from}')">Tambahkan balik</button>`}<button onclick="A.dismiss('${x.key}')">${ids.has(x.from)?'OK':'Abaikan'}</button></li>`).join('')}</ul>`;
+    h+='<h4>Daftar teman</h4>'+(f.rows.length?`<ul class="lbl">${f.rows.map(x=>urow(x,`<button onclick="A.chat('${x.uid}')">${ic('chat-outline')} Chat${inbox['c_'+x.uid]?'<span class="dot">●</span>':''}</button><button onclick="A.unfriend('${x.uid}')" aria-label="Hapus ${esc(x.name)}">${ic('account-remove-outline')}</button>`)).join('')}</ul><p class="mut" style="font-size:12px">Ketuk nama/avatar untuk melihat profil. Data dari ${f.src}. Chat &amp; undangan aktif setelah saling menambahkan.</p>`:emptyBox('account-group-outline','Belum ada teman. Cari username @temanmu di atas untuk mulai bermain bareng!'));
     el.className='';el.innerHTML=h
   }catch(e){el.textContent=errMsg(e)}
 }
-function openFriends(){
+function renderStatuses(docs){
+  const el=$('#stlist');if(!el)return;
+  const now=Date.now(),active=[];
+  docs.forEach(d=>{
+    const s={id:d.id,...d.data()};
+    const exp=s.exp||((s.ts||0)+STATUS_TTL);
+    if(exp>now)active.push({...s,exp});
+    else if(s.uid===pid)deleteDoc(doc(db,'statuses',d.id)).catch(()=>{})
+  });
+  el.innerHTML=active.length?active.map(s=>`<article class="stcard"><div class="sthead"><button type="button" class="urow-btn" onclick="A.viewProf('${s.uid}')">${avatar({uid:s.uid,name:s.name,color:s.color},36)}<span><b>${esc(s.name)}${s.uid===pid?' (kamu)':''}</b><small class="mut">${s.username?`${caIc('stats_badges/badge_verified_at','vbadge')}${esc(s.username)} · `:''}${relTime(s.ts)} · ${remTime(s.exp)}</small></span></button>${s.uid===pid?`<button type="button" class="stdel" onclick="A.delStatus('${s.id}')" aria-label="Hapus status" title="Hapus status">${ic('trash-can-outline')}</button>`:''}</div><p class="sttxt">${esc(s.text)}</p></article>`).join('')
+    :emptyBox('post-outline','Belum ada status aktif dalam 24 jam terakhir. Jadilah yang pertama menulis status!')
+}
+function listenStatuses(){
+  stopSubPnl();
+  stUn=onSnapshot(query(collection(db,'statuses'),orderBy('exp','desc'),limit(40)),sn=>{
+    renderStatuses(sn.docs)
+  },e=>{const el=$('#stlist');if(el)el.innerHTML=`<div class="mut" style="color:var(--R)">${esc(errMsg(e))}</div>`})
+}
+function openSocial(sub=socialTab||'fr'){
+  socialTab=sub==='st'?'st':'fr';
   const guest=isGuest();
-  panel('Teman',`${guest?`<div class="card" style="margin:0 0 8px"><b>Mode Guest</b><p class="mut" style="margin:4px 0 10px;font-size:14px">Akun Guest tidak bisa membuat username <code>@</code> untuk dicari pemain lain. Hubungkan Google untuk memakai fitur teman penuh.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></div>`:ME.username?`<div class="row"><input id="fq" placeholder="Cari username, mis. @budi" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')A.find()"><button class="p" onclick="A.find()">${ic('magnify')} Cari</button></div>`:`<div class="card" style="margin:0 0 8px"><b>Atur username dulu</b><p class="mut" style="margin:4px 0 10px;font-size:14px">Username (berawalan @) dibutuhkan untuk mencari dan menambah teman.</p><button class="p" onclick="A.panel('pf')">${ic('account-edit')} Atur username</button></div>`}<div id="fres" style="margin-top:8px"></div><div id="fl" style="margin-top:8px">${loadBox('Memuat daftar teman…')}</div>`);listFriends()
+  const tabs=`<div class="tabs"><button type="button" class="${socialTab==='fr'?'p':''}" onclick="A.social('fr')">${ic('account-group')} Teman${NB?`<span class="dot">${NB}</span>`:''}</button><button type="button" class="${socialTab==='st'?'p':''}" onclick="A.social('st')">${ic('post-outline')} Sosial</button></div>`;
+  if(socialTab==='fr'){
+    panel('Sosial',`${tabs}${guest?`<div class="card" style="margin:0 0 8px"><b>Mode Guest</b><p class="mut" style="margin:4px 0 10px;font-size:14px">Akun Guest tidak bisa membuat username <code>@</code> untuk dicari pemain lain. Hubungkan Google untuk memakai fitur teman penuh.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></div>`:ME.username?`<div class="row"><input id="fq" placeholder="Cari username, mis. @budi" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')A.find()"><button class="p" onclick="A.find()">${ic('magnify')} Cari</button></div>`:`<div class="card" style="margin:0 0 8px"><b>Atur username dulu</b><p class="mut" style="margin:4px 0 10px;font-size:14px">Username (berawalan @) dibutuhkan untuk mencari dan menambah teman.</p><button class="p" onclick="A.panel('pf')">${ic('account-edit')} Atur username</button></div>`}<div id="fres" style="margin-top:8px"></div><div id="fl" style="margin-top:8px">${loadBox('Memuat daftar teman…')}</div>`);
+    listFriends()
+  }else{
+    const composer=guest?`<div class="card" style="margin:0 0 10px"><b>Login untuk membuat status</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Akun Guest hanya dapat melihat status pemain lain. Hubungkan Google untuk menulis status 24 jam.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></div>`
+      :`<div class="stbox"><textarea id="stinp" maxlength="200" rows="2" placeholder="Tulis status atau ajakan main… (hilang otomatis dalam 24 jam)" oninput="A.stCnt()"></textarea><div class="stfoot"><small id="stcnt" class="mut">0/200 · hilang 24 jam</small><button type="button" class="p" onclick="A.postStatus()">${ic('send')} Bagikan</button></div></div>`;
+    panel('Sosial',`${tabs}${composer}<div id="stlist" style="margin-top:10px">${loadBox('Memuat status terbaru…')}</div>`);
+    listenStatuses()
+  }
+}
+const openFriends=()=>openSocial('fr');
+async function openUserProfile(uid){
+  if(!uid)return;
+  panel('Profil pemain',`<div id="upb">${loadBox('Memuat profil pemain…')}</div>`);
+  try{
+    let x=null;
+    if(uid===pid&&ME)x={uid:pid,...ME};
+    else{
+      const d=await getDoc(doc(db,'players',uid));
+      if(!d.exists()){const el=$('#upb');if(el)el.innerHTML=emptyBox('account-alert-outline','Profil pemain tidak ditemukan.');return}
+      x={uid:d.id,...d.data()}
+    }
+    const g=x.games||0,w=x.wins||0,pts=x.points||0,wr=g?Math.round(w*100/g):0,lv=Math.floor(pts/100)+1,ttl=titleOfLv(lv);
+    const bio=(x.bio||'').trim();
+    let isF=false;
+    if(uid!==pid&&!isGuest()){
+      const c=C.get('fr');
+      if(c&&Array.isArray(c.rows))isF=c.rows.some(r=>r.uid===uid);
+      else{try{const fd=await getDoc(doc(db,'players',pid,'friends',uid));isF=fd.exists()}catch{}}
+    }
+    const act=uid===pid?`<button type="button" class="p" onclick="A.panel('pf')">${ic('account-edit')} Edit profil</button>`
+      :isGuest()?''
+      :isF?`<button type="button" class="p" onclick="A.chat('${uid}')">${ic('chat-outline')} Kirim pesan</button>`
+      :(ME&&ME.username?`<button type="button" class="g" onclick="A.befriend('${uid}')">${ic('account-plus')} Tambah teman</button>`:'');
+    const el=$('#upb');if(!el)return;
+    el.innerHTML=`<div class="uprof"><div class="avb">${avatar(x,76)}<span class="lv">${caIc('stats_badges/badge_level_shield','lv-ic')}Lv ${lv}</span></div>
+      <h3 class="upnm">${esc(x.name||'Pemain')}${uid===pid?' (kamu)':''}</h3>
+      <div class="mut" style="font-size:13px">${x.username?`${caIc('stats_badges/badge_verified_at','vbadge')}${esc(x.username)}`:'belum ada username'} · ${ttl}</div>
+      <div class="ubio ${bio?'':'empty-bio'}">${bio?esc(bio):'Belum ada deskripsi profil.'}</div>
+      <div class="stats">${[['stat_main',g,'Main'],['stat_menang',w,'Menang'],['stat_rasio',wr+'%','Rasio'],['stat_poin',pts,'Poin']].map(([i,v,l])=>`<div class="chip"><img class="stic" src="${CA}/stats_badges/${i}.svg" alt="" draggable="false"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+      ${act?`<div class="row" style="justify-content:center;margin-top:14px">${act}</div>`:''}</div>`
+  }catch(e){const el=$('#upb');if(el)el.textContent=errMsg(e)}
 }
 async function openInviteModal(){
   if(!room||!S)return;
@@ -1571,7 +1637,7 @@ async function openInviteModal(){
   panel('Undang teman ke room '+esc(room),`<p class="mut" style="margin:0 0 10px;font-size:13px">Mode saat ini: <b>${esc(modeName(S.mode))}</b>. Hanya teman yang sudah saling berteman yang bisa menerima undangan.</p><div id="invl">${loadBox('Memuat daftar teman…')}</div>`);
   try{
     const f=await getFriends(),el=$('#invl');if(!el)return;
-    if(!f.rows.length){el.innerHTML=emptyBox('account-plus-outline','Belum ada teman di daftarmu. Tambahkan teman lewat tab <b>Teman</b> dulu.');return}
+    if(!f.rows.length){el.innerHTML=emptyBox('account-plus-outline','Belum ada teman di daftarmu. Tambahkan teman lewat tab <b>Sosial</b> dulu.');return}
     el.className='';
     el.innerHTML=`<ul class="lbl">${f.rows.map(x=>{
       const inRoom=S.pids&&S.pids.includes(x.uid);
@@ -1603,20 +1669,41 @@ function showNextInvite(){
 }
 function openProfile(){
   pcol=ME.color;
-  const guest=isGuest(),curAv=avatarIdOf(ME);
+  const guest=isGuest(),curAv=avatarIdOf(ME),wr=ME.games?Math.round(ME.wins*100/ME.games):0,bio=ME.bio||'';
   panel('Profil',`<div style="text-align:center"><span id="pav">${avatar(ME,64)}</span><div class="mut" style="margin-top:6px;font-size:13px">${guest?'Akun Guest (Anonim)':esc((AU&&AU.email)||'')}</div></div>
+  <div class="stats" style="margin-top:10px">${[['stat_main',ME.games,'Main'],['stat_menang',ME.wins,'Menang'],['stat_rasio',wr+'%','Rasio'],['stat_poin',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip"><img class="stic" src="${CA}/stats_badges/${i}.svg" alt="" draggable="false"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
   <label class="mut">Nickname</label><input id="pn" maxlength="14" value="${esc(ME.name)}">
   ${guest?`<div class="card" style="margin:10px 0 6px;padding:12px"><b>Username &amp; Leaderboard terkunci</b><p class="mut" style="margin:4px 0 8px;font-size:13px">Akun Guest tidak dapat menambahkan username <code>@</code> dan tidak masuk ke papan peringkat. Hubungkan akun Google untuk membukanya.</p><button class="g" style="width:100%" onclick="A.linkGoogle()">${ic('google')} Hubungkan akun Google</button></div>`
-    :`<label class="mut">Username — dibutuhkan untuk mencari &amp; menambah teman</label><input id="pu" maxlength="17" autocapitalize="none" autocomplete="off" placeholder="@username" value="${esc(ME.username||'')}">`}
+    :`<label class="mut">Username (dibutuhkan untuk mencari &amp; menambah teman)</label><input id="pu" maxlength="17" autocapitalize="none" autocomplete="off" placeholder="@username" value="${esc(ME.username||'')}">`}
+  <label class="mut" for="pbio">Deskripsi profil karakter (<span id="biocnt">${bio.length}</span>/160)</label><textarea id="pbio" maxlength="160" rows="3" placeholder="Ceritakan gaya main atau karakter favoritmu…" oninput="const c=document.getElementById('biocnt');if(c)c.textContent=this.value.length">${esc(bio)}</textarea>
   <label class="mut">Karakter avatar</label><div class="avs"><button type="button" class="avopt ${!curAv?'sel':''}" onclick="A.pickAv('initial',this)" title="Huruf inisial">${esc((ME.name||'?')[0].toUpperCase())}</button>${AVATARS.map(([id,l])=>`<button type="button" class="avopt ${curAv===id?'sel':''}" onclick="A.pickAv('${id}',this)" aria-label="${l}" title="${l}"><img src="${CA}/avatars/${id}.svg" alt="" draggable="false"></button>`).join('')}</div>
   <label class="mut">Warna avatar</label><div class="cols">${COLORS.map(c=>`<button class="sw ${c===pcol?'sel':''}" style="background:${c}" onclick="A.pick('${c}',this)" aria-label="${c}"></button>`).join('')}</div>
-  <p class="mut">${ME.games} main · ${ME.wins} menang · ${ME.points} poin${guest?' (tidak masuk leaderboard)':''}</p><button class="p" onclick="A.saveP()">${ic('content-save')} Simpan</button><div id="perr" style="margin-top:8px;font-size:14px"></div>
+  <p class="mut">${ME.games} main · ${ME.wins} menang · ${wr}% rasio · ${ME.points} poin${guest?' (tidak masuk leaderboard)':''}</p><button class="p" onclick="A.saveP()">${ic('content-save')} Simpan</button><div id="perr" style="margin-top:8px;font-size:14px"></div>
   <button style="margin-top:10px;width:100%" onclick="A.logout()">${ic('logout')} Keluar akun</button>`)
 }
 Object.assign(A,{
-  panel(n){n==='lb'?openLB('all'):n==='fr'?openFriends():openProfile()},
-  lb:openLB,close(){PN().innerHTML=''},
+  panel(n){n==='lb'?openLB('all'):n==='fr'?openSocial():openProfile()},
+  lb:openLB,social:openSocial,viewProf:openUserProfile,close(){stopSubPnl();PN().innerHTML=''},
   inviteModal:openInviteModal,
+  stCnt(){const i=$('#stinp'),c=$('#stcnt');if(i&&c)c.textContent=`${i.value.length}/200 · hilang 24 jam`},
+  async postStatus(){
+    if(isGuest()){toast('Hubungkan akun Google dulu untuk menulis status');return}
+    const inp=$('#stinp');if(!inp)return;
+    const text=inp.value.trim();
+    if(!text)return toast('Tulis teks status terlebih dahulu');
+    if(text.length>200)return toast('Status maksimal 200 karakter');
+    const ts=Date.now(),exp=ts+STATUS_TTL;
+    inp.value='';A.stCnt();
+    try{
+      await addDoc(collection(db,'statuses'),{uid:pid,name:ME.name,username:ME.username||'',color:ME.color||'#2560cc',text,ts,exp});
+      sfx('chat',{pitch:1.08});toast('Status dibagikan (aktif 24 jam)')
+    }catch(e){inp.value=text;A.stCnt();toast(errMsg(e))}
+  },
+  async delStatus(id){
+    if(!id)return;
+    try{await deleteDoc(doc(db,'statuses',id));toast('Status dihapus')}
+    catch(e){toast(errMsg(e))}
+  },
   pick(c,b){pcol=c;document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b));const pv=$('#pav');if(pv)pv.innerHTML=avatar({...ME,color:c},64)},
   pickAv(id,b){st.set('avatar',id);document.querySelectorAll('.avopt').forEach(x=>x.classList.toggle('sel',x===b));const pv=$('#pav');if(pv)pv.innerHTML=avatar({...ME,color:pcol||ME.color},64);render()},
   async saveP(){
@@ -1624,6 +1711,7 @@ Object.assign(A,{
     const nm=$('#pn').value.trim();
     const puEl=$('#pu');
     const un=!guest&&puEl?puEl.value.trim().toLowerCase().replace(/^(?!@)(?=.)/,'@'):'';
+    const bio=($('#pbio')?$('#pbio').value:'').trim().slice(0,160);
     const e=$('#perr'),old=ME.username||'';
     const err=m=>{e.style.color='var(--R)';e.textContent=m};
     if(!nm||nm.length>14)return err('Nickname wajib diisi (maks. 14 karakter)');
@@ -1636,12 +1724,12 @@ Object.assign(A,{
           const nr=doc(db,'usernames',un),n=await t.get(nr);
           if(n.exists()&&n.data().uid!==pid)throw'Username sudah dimiliki pemain lain';
           if(!n.exists())t.set(nr,{uid:pid});
-          t.set(doc(db,'players',pid),{name:nm,color:pcol,username:un},{merge:true});
+          t.set(doc(db,'players',pid),{name:nm,color:pcol,username:un,bio},{merge:true});
           if(old)t.delete(doc(db,'usernames',old))
         });
-        ME={...ME,name:nm,color:pcol,username:un}
-      }else{await setDoc(doc(db,'players',pid),{name:nm,color:pcol},{merge:true});ME={...ME,name:nm,color:pcol}}
-      C.set('me',ME);C.set('fr',null);bump();e.style.color='var(--G)';e.textContent='Tersimpan';if(!room)render()
+        ME={...ME,name:nm,color:pcol,username:un,bio}
+      }else{await setDoc(doc(db,'players',pid),{name:nm,color:pcol,bio},{merge:true});ME={...ME,name:nm,color:pcol,bio}}
+      C.set('me',ME);C.set('fr',null);C.set('lb',null);bump();e.style.color='var(--G)';e.textContent='Tersimpan';if(!room)render()
     }catch(x){err(errMsg(x))}
   },
   async find(){
@@ -1756,7 +1844,7 @@ const setTab=()=>document.querySelectorAll('.ni').forEach(b=>{
   b.classList.toggle('on',on);
   if(b.dataset.t==='main'){const im=b.querySelector('.nic img');if(im)im.src=`${CA}/nav_icons/${on?'nav_beranda_active':'nav_beranda'}.svg`}
 });
-const navHTML=home=>`<nav class="bnav">${[['main',curTab==='main'?'nav_beranda_active':'nav_beranda',home?'Beranda':'Room'],['lb','nav_peringkat','Peringkat'],['fr','nav_teman','Teman'],['pf','nav_profil','Profil'],...(home?[['st','nav_setelan','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}"><span class="nic"><img src="${CA}/nav_icons/${i}.svg" alt="" draggable="false"></span><span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
+const navHTML=home=>`<nav class="bnav">${[['main',curTab==='main'?'nav_beranda_active':'nav_beranda',home?'Beranda':'Room'],['lb','nav_peringkat','Peringkat'],['fr','nav_teman','Sosial'],['pf','nav_profil','Profil'],...(home?[['st','nav_setelan','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}"><span class="nic"><img src="${CA}/nav_icons/${i}.svg" alt="" draggable="false"></span><span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
 const hero=()=>`<div class="hero">${[['WW',-22,16,0],['GS',-13,6,.25],['RS',-5,0,.5],['R3',4,0,.75],['B2',12,6,1],['Y3',21,16,1.25]].map(([c,r,y,d])=>`<span class="hc" style="--d:${d}s">${card(c,'','hero-c',`style="--r:${r}deg;--y:${y}px"`,'L','classic')}</span>`).join('')}</div>`;
 const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
@@ -1858,7 +1946,22 @@ function openSettings(){
   <label class="mut" for="bgmvol">Volume musik latar (<span id="bgmvolv">${Math.round(BGM.volume*100)}%</span>)</label><input id="bgmvol" type="range" min="0" max="100" step="5" value="${Math.round(BGM.volume*100)}" oninput="A.bgmVol(this.value)" ${BGM.muted?'disabled':''}>
   <label class="mut" for="bgmsel">Pilihan lagu latar</label><select id="bgmsel" onchange="A.bgmTrack(this.value)">${BGM_TRACKS.map(([id,n])=>`<option value="${id}" ${bgmPref===id?'selected':''}>${n}</option>`).join('')}</select>
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
-  <p class="mut" style="font-size:12px">Notifikasi sistem muncul saat aplikasi terbuka di latar belakang. Notifikasi di dalam aplikasi selalu aktif.</p>`)
+  <p class="mut" style="font-size:12px">Notifikasi sistem muncul saat aplikasi terbuka di latar belakang. Notifikasi di dalam aplikasi selalu aktif.</p>
+  <section class="about-card">
+    <div class="about-head">
+      <img src="card_plus_swjs_icons/icons/icon-96x96.png" alt="Card+" width="48" height="48" draggable="false">
+      <div><b>Tentang Card+ Online</b><small class="mut">Versi v${APP_VER} · Multiplayer Web &amp; PWA</small></div>
+    </div>
+    <p class="mut" style="margin:8px 0 10px;font-size:13px">Card+ Online adalah game kartu multiplayer realtime dengan 5 mode permainan (Klasik, Express, Flip!, No Mercy, dan All Wild), voice chat, reaksi cepat, 20 tema ringan, serta pengaturan grafis 4 tingkat untuk Android &amp; desktop.</p>
+    <div class="about-dev">
+      <small class="mut" style="display:block;font-weight:700;margin-bottom:6px">Profil Pembuat · JubanDewan</small>
+      <div class="about-links">
+        <a class="alink" href="https://www.instagram.com/jubandewan/" target="_blank" rel="noopener noreferrer">${ic('instagram')}<span>Instagram · @jubandewan</span></a>
+        <a class="alink" href="mailto:jubandewan@gmail.com">${ic('email-outline')}<span>jubandewan@gmail.com</span></a>
+        <a class="alink" href="https://github.com/JubanDewan" target="_blank" rel="noopener noreferrer">${ic('github')}<span>GitHub · JubanDewan</span></a>
+      </div>
+    </div>
+  </section>`)
 }
 async function openChat(uid){
   let f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name});
@@ -1877,7 +1980,7 @@ async function openChat(uid){
 Object.assign(A,{
   panel(n){if(n==='st'&&room)return;
     curTab=n;setTab();
-    n==='lb'?openLB('all'):n==='fr'?openFriends():n==='st'?openSettings():openProfile()},
+    n==='lb'?openLB('all'):n==='fr'?openSocial():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
   toggleEmotes(){const p=$('#emopop');if(p)p.hidden=!p.hidden},
   async emote(id){
@@ -1888,7 +1991,7 @@ Object.assign(A,{
   },
   async rsend(){const el=$('#rci'),t=el.value.trim();if(!t||!room)return;el.value='';sfx('chat',{pitch:1.06});
     try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
-  close(){chatUn&&chatUn();chatUn=null;chatWith=null;rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
+  close(){chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
   gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
@@ -1929,7 +2032,7 @@ Object.assign(A,{
       const c=C.get('fr');if(c&&!c.rows.some(r=>r.uid===uid)){c.rows.push(x);C.set('fr',c)}
       await setDoc(doc(db,'players',uid,'inbox','f_'+pid),{type:'friend',from:pid,name:ME.name,username:ME.username||'',text:'menambahkanmu sebagai teman',ts:Date.now()}).catch(()=>{});
       delInbox('f_'+uid);toast('Berteman dengan '+x.name+', notifikasi terkirim');sfx('join');
-      const f=$('#fres');if(f)f.textContent='';listFriends()
+      const f=$('#fres');if(f)f.textContent='';listFriends();if($('#upb'))openUserProfile(uid)
     }catch(e){toast(errMsg(e))}
   },
   async install(){if(!dip)return;dip.prompt();await dip.userChoice.catch(()=>{});dip=null;const b=$('#inst');if(b)b.hidden=true}
@@ -2201,7 +2304,7 @@ function renderNow(){
     <div><span class="mbadge ${modeCls}">${ic(modeIcon)} Mode: ${modeLabel}</span></div>
     <div class="mut" style="font-size:13px;margin-top:6px">Bagikan kode ini ke temanmu · ${S.players.length}/${maxP} pemain</div>
     <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button onclick="A.copy(this)">${caIc('nav_icons/ui_copy_code','caic chip-ic sm')} Salin kode</button>${!guest&&S.players.length<maxP?`<button class="g" onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>`:''}${host?`<button onclick="A.pickMode()">${ic('swap-horizontal')} Ganti mode</button>`:''}</div></div>
-    <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
+    <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')" title="Lihat profil ${esc(p.name)}">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
     ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start()" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+modeLabel}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}</div></div>${navHTML()}`;
     return
   }
