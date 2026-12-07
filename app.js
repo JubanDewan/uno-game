@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='51';
+const APP_VER='52';
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
 const $=s=>document.querySelector(s);
 const st={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
@@ -1952,15 +1952,7 @@ function openSettings(){
       <img src="card_plus_swjs_icons/icons/icon-96x96.png" alt="Card+" width="48" height="48" draggable="false">
       <div><b>Tentang Card+ Online</b><small class="mut">Versi v${APP_VER} · Multiplayer Web &amp; PWA</small></div>
     </div>
-    <p class="mut" style="margin:8px 0 10px;font-size:13px">Card+ Online adalah game kartu multiplayer realtime dengan 5 mode permainan (Klasik, Express, Flip!, No Mercy, dan All Wild), voice chat, reaksi cepat, 20 tema ringan, serta pengaturan grafis 4 tingkat untuk Android &amp; desktop.</p>
-    <div class="about-dev">
-      <small class="mut" style="display:block;font-weight:700;margin-bottom:6px">Profil Pembuat · JubanDewan</small>
-      <div class="about-links">
-        <a class="alink" href="https://www.instagram.com/jubandewan/" target="_blank" rel="noopener noreferrer">${ic('instagram')}<span>Instagram · @jubandewan</span></a>
-        <a class="alink" href="mailto:jubandewan@gmail.com">${ic('email-outline')}<span>jubandewan@gmail.com</span></a>
-        <a class="alink" href="https://github.com/JubanDewan" target="_blank" rel="noopener noreferrer">${ic('github')}<span>GitHub · JubanDewan</span></a>
-      </div>
-    </div>
+    <p class="mut" style="margin:8px 0 0;font-size:13px">Card+ Online adalah game kartu multiplayer realtime dengan 5 mode permainan (Klasik, Express, Flip!, No Mercy, dan All Wild), voice chat, reaksi cepat, 20 tema ringan, serta pengaturan grafis 4 tingkat untuk Android &amp; desktop.</p>
   </section>`)
 }
 async function openChat(uid){

@@ -156,7 +156,7 @@ html.gfx-med #amb .amb-halo,html.gfx-med #amb .amb-sp,html.gfx-med #amb i:nth-of
 html.no-afx .sx.t .sav:after{display:none!important}
 html.no-afx .sx.t .sav{outline:3px solid var(--Y);outline-offset:2px}
 html.no-shad .ov,html.no-shad .dov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .alink{box-shadow:none!important}
+html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card{box-shadow:none!important}
 html.no-shad .tbg::after,html.no-shad .codec::after,html.no-shad button.sheen::after{display:none!important}
 html.no-shad img,html.no-shad .d3 .c:last-child,html.no-shad .dtop{filter:none!important}
 html.no-shad .c,html.no-shad .c.img{box-shadow:0 0 0 2px var(--ol)!important}
@@ -285,12 +285,6 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 10px);margin:0;min-wid
 .about-head{display:flex;align-items:center;gap:12px}
 .about-head img{width:48px;height:48px;border-radius:14px;border:2.5px solid var(--ol);flex:none;display:block}
 .about-head b{display:block;font-family:var(--fd);font-size:17px;line-height:1.2}
-.about-dev{margin-top:10px;padding-top:10px;border-top:2px dashed var(--ln)}
-.about-links{display:flex;flex-direction:column;gap:7px}
-.alink{display:flex;align-items:center;gap:9px;padding:9px 12px;min-height:42px;border-radius:14px;background:var(--pn);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol);color:var(--fg);text-decoration:none;font:700 13.5px/1.2 var(--fd);transition:transform .18s var(--spring)}
-.alink:hover{transform:translateY(-1px)}
-.alink .mdi{font-size:19px;color:var(--B);flex:none}
-.alink span{min-width:0;overflow-wrap:anywhere}
 .lbl li.you{background:color-mix(in srgb,var(--Y) 18%,var(--pn));border-color:var(--ol)}
 .lbl em{font-style:normal;text-align:right;font-weight:800}
 .cols{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
