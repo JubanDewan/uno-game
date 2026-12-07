@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='58';
+const APP_VER='59';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -911,7 +911,12 @@ function drawCardCore(s,actorId=pid){
   const got=take(s,p,1);
   s.log=p.name+(got.length?' mengambil 1 kartu':' tidak bisa mengambil kartu (dek kosong)');
   if(isMercy(s)&&eliminateMercy(s,p,true,got))return;
-  s.drew=true
+  if(p.hand.some(c=>ok(s,c,p.hand))){
+    s.drew=true
+  }else{
+    if(isAllWild(s))advAllWild(s);else adv(s);
+    s.log=p.name+(got.length?' mengambil 1 kartu (tidak cocok, otomatis lewat)':' melewati giliran (dek kosong)')
+  }
 }
 
 function chooseAutoColor(s,p){
@@ -2455,7 +2460,7 @@ let rcUn=null,rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
 let roomCdUntil=0,dmCdUntil=0,roomCdT=0,dmCdT=0,lastEmoBy={};
 function syncChatCdUI(){
   const now=Date.now(),rOn=roomCdUntil>now,dOn=dmCdUntil>now;
-  const rb=$('#rcsend');if(rb){rb.disabled=rOn;rb.textContent=rOn?'1d…':'Kirim'}
+  const rb=$('#rcsend');if(rb){rb.disabled=rOn;rb.textContent=rOn?'Kirim':'Kirim'}
   const eb=$('.emobtn');if(eb)eb.classList.toggle('cd',rOn);
   document.querySelectorAll('#emopop button,.emobar button').forEach(b=>{b.disabled=rOn;b.classList.toggle('cd',rOn)});
   const dbBtn=$('#csend');if(dbBtn){dbBtn.disabled=dOn;dbBtn.textContent=dOn?'1d…':'Kirim'}

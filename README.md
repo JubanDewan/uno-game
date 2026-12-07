@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://jubandewan.github.io/uno-game/"><img src="https://img.shields.io/badge/Main%20Sekarang-Card%2B%20Online-D72600?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Main Sekarang" /></a>
-    <img src="https://img.shields.io/badge/Versi-v58-FFC20E?style=for-the-badge&labelColor=232A4A" alt="Versi v58" />
+    <img src="https://img.shields.io/badge/Versi-v59-FFC20E?style=for-the-badge&labelColor=232A4A" alt="Versi v59" />
     <img src="https://img.shields.io/badge/PWA-Fullscreen%20Ready-1B8346?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Fullscreen" />
     <img src="https://img.shields.io/badge/Firebase-Realtime%20Firestore-2560CC?style=for-the-badge&logo=firebase&logoColor=FFC20E" alt="Firebase Firestore" />
     <img src="https://img.shields.io/badge/Voice%20Chat-LiveKit-7B2CBF?style=for-the-badge" alt="LiveKit Voice Chat" />
@@ -99,7 +99,7 @@ uno-game-main/
 ├── styles.css                    # Desain Gamified Tactile, responsif & mode grafis
 ├── boot.js                       # Fallback loader & deteksi kesalahan awal
 ├── app.js                        # Mesin aturan 5 mode, UI, audio, Firebase & LiveKit
-├── sw.js                         # Service Worker offline-first & precache aset (uno-v58)
+├── sw.js                         # Service Worker offline-first & precache aset (uno-v59)
 ├── manifest.webmanifest          # Manifest PWA fullscreen
 ├── card_plus_swjs_icons/         # Paket ikon PWA, maskable, Apple Touch & favicon
 ├── card_plus_theme_assets/       # Spritesheet WebP 20 tema & latar pre-rendered
