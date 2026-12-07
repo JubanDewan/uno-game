@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='55';
+const APP_VER='56';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -898,37 +898,18 @@ function drawCardCore(s,actorId=pid){
   const p=s.players[s.turn];
   if(s.status!=='playing'||!p||p.id!==actorId||s.drew||s.pend||s.needCol||s.roul)throw'Tidak bisa mengambil kartu';
   clearElimCache(s);
-  if(isMercy(s)){
-    if((s.stk||0)>0){
-      const tot=s.stk;
-      const got=take(s,p,tot);
-      s.stk=0;s.stkMin=0;
-      s.log=`${p.name} menerima tumpukan +${tot} kartu!`;
-      if(eliminateMercy(s,p,true,got))return;
-      adv(s,1);return
-    }
-    if(p.hand.some(x=>ok(s,x,p.hand)))throw'Kamu masih punya kartu yang bisa dimainkan';
-    const got=[];
-    while(true){
-      if(!s.draw.length)recycleDeck(s);
-      if(!s.draw.length)break;
-      const c=s.draw.pop();
-      p.hand.push(c);got.push(c);
-      if(p.hand.length>=25)break;
-      if(ok(s,c,p.hand))break
-    }
-    s.log=`${p.name} mengambil ${got.length} kartu`;
+  if(isMercy(s)&&(s.stk||0)>0){
+    const tot=s.stk;
+    const got=take(s,p,tot);
+    s.stk=0;s.stkMin=0;
+    s.log=`${p.name} menerima tumpukan +${tot} kartu!`;
     if(eliminateMercy(s,p,true,got))return;
-    if(got.length>0&&ok(s,p.hand[p.hand.length-1],p.hand)){
-      s.drew=true;
-      s.log+=' & mendapat kartu yang bisa dimainkan'
-    }else{
-      adv(s,1)
-    }
-    return
+    adv(s,1);return
   }
-  const n=p.hand.length;take(s,p,1);s.log=p.name+' mengambil kartu';
-  if(p.hand.length>n&&ok(s,p.hand[n],p.hand))s.drew=true;else adv(s)
+  const got=take(s,p,1);
+  s.log=p.name+(got.length?' mengambil 1 kartu':' tidak bisa mengambil kartu (dek kosong)');
+  if(isMercy(s)&&eliminateMercy(s,p,true,got))return;
+  s.drew=true
 }
 
 function chooseAutoColor(s,p){
@@ -1437,7 +1418,7 @@ const A=window.A={
   acceptPend:()=>act(s=>resolvePend(s,false)),
   challengePend:()=>act(s=>resolvePend(s,true)),
   snd(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);render();if(!mute)sfx('turn')},
-  pass(){sfx('tick');return act(s=>{if(!s.drew||s.players[s.turn].id!==pid)throw'Tidak bisa melewati';if(isAllWild(s)){const kept=advAllWild(s);if(kept)s.log=s.players[s.turn].name+' melewati (masih ada giliran ekstra!)'}else adv(s);touchTurn(s)})},
+  pass(){sfx('tick');return act(s=>{const p=s.players[s.turn];if(!s.drew||!p||p.id!==pid)throw'Tidak bisa melewati';if(isAllWild(s)){const kept=advAllWild(s);s.log=kept?p.name+' melewati (masih ada giliran ekstra!)':p.name+' melewati giliran'}else{s.log=p.name+' melewati giliran';adv(s)}touchTurn(s)})},
   again:()=>act(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.scores={};s.round=1;s.tSeq=0;s.tAt=0;s.players.forEach(p=>{p.hand=[];p.w=0;p.elim=false;p.elimOrd=0;delete p.ec})})
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){const ep=$('#emopop');if(ep&&!ep.hidden)ep.hidden=true;else if(PN().firstChild)A.close();else if(pick!==null||swapPick!==null)A.cancel()}});
@@ -2936,8 +2917,8 @@ function renderNow(){
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.pend&&!S.needCol&&!S.roul,n=me.hand.length,np=S.players.length;
   const stk=S.stk||0,ext=allwild?(S.extra||0):0;
-  const last=n-1,can=i=>mine&&ok(S,me.hand[i],me.hand)&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew&&(!mercy||stk>0||!any);
-  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?'Mainkan kartu yang baru diambil, atau lewati':allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut`:'Giliranmu! Semua kartu bebas dimainkan'):any?(mercy?'Giliranmu! Mainkan kartu yang cocok':'Giliranmu! Mainkan kartu atau ketuk tumpukan'):mercy?'Tidak ada kartu cocok, ketuk tumpukan untuk tarik sampai dapat':'Tidak ada kartu cocok, ketuk tumpukan'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
+  const last=n-1,can=i=>mine&&ok(S,me.hand[i],me.hand)&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
+  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?(any?'Mainkan kartu yang baru diambil, atau tekan Lewati':'Kartu baru tidak cocok — tekan Lewati untuk mengakhiri giliran'):allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut · mainkan kartu atau ambil 1`:'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1'):any?'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1':'Tidak ada kartu cocok, ketuk tumpukan untuk ambil 1 kartu'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
   const mg=8;
   const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>allwild?((AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99)):(a[2]<b[2]?-1:1));
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
