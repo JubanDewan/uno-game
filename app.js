@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='53';
+const APP_VER='54';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -1170,7 +1170,7 @@ function enter(code){
     S=sn.data();
     preloadDeck(S.mode||'classic');
     if(!S.players.some(p=>p.id===pid)){const l=leaving;detach();if(!l)toast('Kamu tidak lagi berada di room');return}
-    if(S.status!=='playing'||S.pend||S.needCol||S.roul||(prev&&((prev.tSeq||0)!==(S.tSeq||0)||prev.turn!==S.turn))){pick=null;swapPick=null}
+    if(S.status!=='playing'||S.pend||S.needCol||S.roul||(prev&&((prev.tSeq||0)!==(S.tSeq||0)||prev.turn!==S.turn))){pick=null;swapPick=null;cancelCardDrag()}
     if(!rcUn)listenRoomChat(code);
     turnAnim=prev&&S&&prev.status==='playing'&&S.status==='playing'
       ?(prev.turn!==S.turn?{mode:'change',fromId:prev.players[prev.turn]&&prev.players[prev.turn].id,toId:S.players[S.turn]&&S.players[S.turn].id}
@@ -1183,7 +1183,7 @@ function enter(code){
     turnAnim=null
   },e=>{detach();toast('Firestore error: '+e.code)})
 }
-function detach(){stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;pick=null;swapPick=null;turnAnim=null;st.set('room',null);render()}
+function detach(){cancelCardDrag();syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;pick=null;swapPick=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
 function openModePicker(forLobby=false){
@@ -1387,8 +1387,9 @@ const A=window.A={
     detach()
   },
   tap(i,ev){
+    if(ev&&ev.type==='click'&&performance.now()<suppressTapUntil)return;
     if(!S||S.pend||S.needCol||S.roul)return;
-    lastRect=ev&&ev.currentTarget.getBoundingClientRect();
+    lastRect=ev?(ev.dragRect||(ev.currentTarget&&ev.currentTarget.getBoundingClientRect())):null;
     const p=S.players[S.turn],raw=p.hand[i],fc=face(raw,S.side||'L');
     if(!ok(S,raw,p.hand)){sfx('err');return}
     if(isAllWild(S)){
@@ -1453,9 +1454,59 @@ const BGM_TRACKS=[
   ['bgm_poker_lounge','Lounge Jazz Santai (Smooth Jazz)'],
   ['bgm_final_tension','Final Card / Hurry Up! (UNO Alert)']
 ];
+let climaxPrev={on:false,heavyStk:false};
+function climaxState(s){
+  if(!room||!s||s.status!=='playing')return{on:false,oneCard:false,heavyStk:false,stk:0};
+  const oneCard=s.players.some(p=>isAlive(p)&&p.hand.length===1);
+  const stk=isMercy(s)?(s.stk||0):0;
+  const heavyStk=stk>=10;
+  return{on:oneCard||heavyStk,oneCard,heavyStk,stk}
+}
+function playClimaxSting(heavy=false){
+  if(mute)return;
+  try{
+    const ctx=(SM&&SM.ctx)||(BGM&&BGM.ctx);
+    if(!ctx||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    const osc=ctx.createOscillator(),sub=ctx.createOscillator(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+    osc.type='sawtooth';sub.type='sine';
+    osc.frequency.setValueAtTime(heavy?92:110,now);
+    osc.frequency.exponentialRampToValueAtTime(heavy?185:165,now+.38);
+    sub.frequency.setValueAtTime(heavy?58:68,now);
+    sub.frequency.exponentialRampToValueAtTime(42,now+.42);
+    flt.type='lowpass';flt.frequency.setValueAtTime(240,now);
+    flt.frequency.exponentialRampToValueAtTime(heavy?1100:780,now+.34);
+    g.gain.setValueAtTime(0.0001,now);
+    g.gain.linearRampToValueAtTime((SM?SM.masterVolume:.85)*(heavy?.17:.13),now+.06);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+.46);
+    osc.connect(flt);sub.connect(g);flt.connect(g);g.connect(ctx.destination);
+    osc.start(now);sub.start(now);osc.stop(now+.48);sub.stop(now+.48)
+  }catch{}
+}
+function syncClimax(s){
+  const cur=climaxState(s),r=document.documentElement.classList;
+  r.toggle('climax-on',cur.on);
+  r.toggle('climax-mercy',cur.heavyStk);
+  r.toggle('climax-uno',cur.oneCard&&!cur.heavyStk);
+  r.toggle('climax-max',cur.oneCard&&cur.heavyStk);
+  const entered=!climaxPrev.on&&cur.on;
+  const escalated=!climaxPrev.heavyStk&&cur.heavyStk;
+  const exited=climaxPrev.on&&!cur.on;
+  climaxPrev={on:cur.on,heavyStk:cur.heavyStk};
+  const customBgm=!!(bgmPref&&bgmPref!=='auto');
+  const rate=!cur.on?1.0:(cur.oneCard&&cur.heavyStk?1.08:(cur.heavyStk||customBgm?1.06:1.03));
+  try{BGM.setPlaybackRate(rate,cur.on?.45:.9)}catch{}
+  if(entered||escalated){
+    syncBgm(.42);
+    playClimaxSting(cur.heavyStk);
+    try{if(navigator.vibrate)navigator.vibrate(cur.heavyStk?[55,35,80]:[40,30,55])}catch{}
+  }else if(exited){
+    syncBgm(1.1)
+  }
+}
 function bgmModeKey(){
   if(!room||!S||S.status!=='playing')return 'lobby';
-  if(S.players.some(p=>isAlive(p)&&p.hand.length===1))return 'final_card_alert';
+  if(climaxState(S).on)return 'final_card_alert';
   if(isFlip(S))return (S.side||'L')==='D'?'uno_flip_dark':'uno_flip_light';
   if(isMercy(S))return 'uno_no_mercy';
   if(isAllWild(S))return 'uno_all_wild';
@@ -1527,6 +1578,109 @@ document.addEventListener('click',e=>{
   if(!btn||btn.id==='sb'||btn.dataset.sfx==='none'||btn.closest('.cp'))return;
   sfx('click',{jitter:.03})
 },{passive:true});
+
+/* ===== Geser Kartu ke Atas (Drag-to-Play) ===== */
+let dragSt=null,suppressTapUntil=0;
+function clearDragClasses(st){
+  const d=$('#disc');if(d)d.classList.remove('drag-active','drop-ready');
+  const h=$('.hand');if(h)h.classList.remove('dragging-hand');
+  if(st&&st.el&&st.el.isConnected)st.el.classList.remove('dragging')
+}
+function cancelCardDrag(){
+  if(!dragSt)return;
+  const st=dragSt;dragSt=null;
+  if(st.ghost)st.ghost.remove();
+  clearDragClasses(st)
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.button&&e.button!==0)return;
+  if($('#dlg').firstChild||PN().firstChild)return;
+  if(!room||!S||S.status!=='playing'||S.pend||S.needCol||S.roul||pick!==null||swapPick!==null)return;
+  const el=e.target&&e.target.closest&&e.target.closest('.hand .c.on');
+  if(!el)return;
+  const idx=Number(el.dataset.i);
+  if(!Number.isInteger(idx))return;
+  cancelCardDrag();
+  dragSt={el,idx,pid:e.pointerId,x0:e.clientX,y0:e.clientY,lastY:e.clientY,lastT:performance.now(),vy:0,mode:'pending',ghost:null,r:el.getBoundingClientRect(),ready:false}
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+  if(!dragSt||e.pointerId!==dragSt.pid)return;
+  const st=dragSt,dx=e.clientX-st.x0,dy=e.clientY-st.y0,now=performance.now(),dt=Math.max(8,now-st.lastT);
+  st.vy=(e.clientY-st.lastY)/dt;st.lastY=e.clientY;st.lastT=now;
+  if(st.mode==='pending'){
+    if(Math.hypot(dx,dy)<9)return;
+    if(dy<-7&&Math.abs(dy)>=Math.abs(dx)*1.05){
+      st.mode='drag';
+      st.r=st.el.getBoundingClientRect();
+      const g=st.el.cloneNode(true);
+      g.classList.remove('on','off');
+      g.classList.add('drag-card');
+      g.removeAttribute('onclick');g.removeAttribute('onkeydown');g.removeAttribute('role');g.removeAttribute('tabindex');
+      g.style.cssText=`position:fixed;left:${st.r.left}px;top:${st.r.top}px;width:${st.r.width}px;height:${st.r.height}px;margin:0;z-index:65;pointer-events:none;font-size:${getComputedStyle(st.el).fontSize}`;
+      document.body.appendChild(g);
+      st.ghost=g;
+      st.el.classList.add('dragging');
+      const d=$('#disc');if(d)d.classList.add('drag-active');
+      const h=$('.hand');if(h)h.classList.add('dragging-hand');
+      try{st.el.setPointerCapture(e.pointerId)}catch{}
+      sfx('hover',{pitch:1.1,volume:.7})
+    }else{
+      dragSt=null;return
+    }
+  }
+  if(st.mode!=='drag'||!st.ghost)return;
+  const rot=Math.max(-16,Math.min(16,dx*0.085));
+  const prog=Math.max(0,Math.min(1,-dy/130));
+  const sc=1.08+prog*0.14;
+  st.ghost.style.transform=`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+  const d=$('#disc'),dr=d&&d.getBoundingClientRect();
+  let nearDisc=false;
+  if(dr&&dr.width){
+    const cx=dr.left+dr.width/2,cy=dr.top+dr.height/2;
+    const rad=Math.max(dr.width,dr.height)*.95+42;
+    nearDisc=Math.hypot(e.clientX-cx,e.clientY-cy)<=rad
+  }
+  const thresh=-Math.min(92,innerHeight*.135);
+  const isReady=nearDisc||dy<=thresh||(st.vy<-0.55&&dy<-34);
+  if(isReady!==st.ready){
+    st.ready=isReady;
+    st.ghost.classList.toggle('ready',isReady);
+    if(d)d.classList.toggle('drop-ready',isReady);
+    if(isReady){
+      sfx('select',{volume:.35,pitch:1.18});
+      try{if(navigator.vibrate)navigator.vibrate(14)}catch{}
+    }
+  }
+},{passive:true});
+document.addEventListener('touchmove',e=>{if(dragSt&&dragSt.mode==='drag')e.preventDefault()},{passive:false});
+function endCardDrag(e){
+  if(!dragSt||e.pointerId!==dragSt.pid)return;
+  const st=dragSt;dragSt=null;
+  if(st.mode!=='drag')return;
+  suppressTapUntil=performance.now()+360;
+  const dy=e.clientY-st.y0;
+  const willPlay=e.type==='pointerup'&&(st.ready||(st.vy<-0.5&&dy<-30));
+  const d=$('#disc');if(d)d.classList.remove('drag-active','drop-ready');
+  const h=$('.hand');if(h)h.classList.remove('dragging-hand');
+  if(willPlay){
+    const dropRect=st.ghost?st.ghost.getBoundingClientRect():st.r;
+    if(st.ghost)st.ghost.remove();
+    if(st.el&&st.el.isConnected)st.el.classList.remove('dragging');
+    A.tap(st.idx,{dragRect:dropRect});
+    return
+  }
+  const g=st.ghost;
+  if(g&&GFX.anim&&g.animate){
+    const from=g.style.transform||'none';
+    g.animate([{transform:from},{transform:'translate3d(0,0,0) scale(1) rotate(0deg)'}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1.25)',fill:'forwards'}).onfinish=()=>{
+      g.remove();if(st.el&&st.el.isConnected)st.el.classList.remove('dragging')
+    }
+  }else{
+    if(g)g.remove();if(st.el&&st.el.isConnected)st.el.classList.remove('dragging')
+  }
+}
+document.addEventListener('pointerup',endCardDrag,{passive:true});
+document.addEventListener('pointercancel',endCardDrag,{passive:true});
 
 /* ===== Animasi kartu ===== */
 const rect=q=>{const e=document.querySelector(q);return e&&e.getBoundingClientRect()};
@@ -1865,7 +2019,7 @@ function authMsg(e){
    :'Gagal masuk: '+(c||(e&&e.message)||e)
 }
 function resetSession(){
-  stopTurnTimer();
+  cancelCardDrag();syncClimax(null);stopTurnTimer();
   unsubIn&&unsubIn();unsubIn=null;inbox={};NB=0;updBadge();ME=null;pid=null;inviteQueue=[];inviteShowing=false;
   ['me','fr','lb','rg','last'].forEach(k=>C.set(k,null));if(room)detach()
 }
@@ -2717,6 +2871,7 @@ function renderNow(){
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));document.documentElement.classList.toggle('inlobby',stageKey==='lobby');
   if(entering&&!zt)pulseStageIn();
   else if(game)el.classList.remove('stage-in');
+  syncClimax(S);
   syncBgm();
   if(!room||!S){
     ringSeen=false;
@@ -2758,7 +2913,7 @@ function renderNow(){
   const topBadge=S.status!=='lobby'
     ?(flip?`<span class="sideb ${sd}">${ic(sd==='D'?'moon-waning-crescent':'white-balance-sunny')} ${sd==='D'?'Dark':'Light'}</span>`
       :express?`<span class="sideb EX">${ic('flash')} R${S.round||1}</span>`
-      :mercy&&(S.stk||0)>0?`<span class="sideb STK">${ic('fire')} +${S.stk}</span>`
+      :mercy&&(S.stk||0)>0?`<span class="sideb STK ${(S.stk||0)>=10?'clx':''}">${ic('fire')} +${S.stk}</span>`
       :allwild?((S.extra||0)>0?`<span class="sideb AWX">${ic('fast-forward')} +${S.extra} giliran</span>`:`<span class="sideb AW">${ic('cards-playing')} All Wild</span>`):'')
     :'';
   const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib ic-dk" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`)}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;

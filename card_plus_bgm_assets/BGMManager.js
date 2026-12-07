@@ -22,6 +22,7 @@ export class BGMManager {
     this._targetId = null;
     this._pending = null;
     this._reqSeq = 0;
+    this._playbackRate = 1.0;
     this._initPromise = null;
     this._trackPromises = new Map();
   }
@@ -176,6 +177,7 @@ export class BGMManager {
     source.loop = true;
     source.loopStart = 0;
     source.loopEnd = buffer.duration;
+    source.playbackRate.setValueAtTime(this._playbackRate, now);
 
     const gainNode = ctx.createGain();
     gainNode.gain.setValueAtTime(0.0001, now);
@@ -197,6 +199,20 @@ export class BGMManager {
     if (!this.meta.size) await this.init();
     const trackId = this.modeMapping[modeKey] || 'bgm_lobby_chill';
     return this.crossfadeTo(trackId, fadeSeconds);
+  }
+
+  /** Ubah tempo/kecepatan BGM secara halus untuk efek ketegangan dinamis (Climax Mode) */
+  setPlaybackRate(rate = 1.0, rampSeconds = 0.65) {
+    const target = Math.max(0.85, Math.min(1.18, Number(rate) || 1.0));
+    this._playbackRate = target;
+    if (!this.current || !this.current.source || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const pr = this.current.source.playbackRate;
+      pr.cancelScheduledValues(now);
+      pr.setValueAtTime(pr.value, now);
+      pr.linearRampToValueAtTime(target, now + Math.max(0.05, Number(rampSeconds) || 0.5));
+    } catch (_) {}
   }
 
   /** Turunkan volume BGM sementara (ducking) saat SFX penting seperti UNO! atau Victory berbunyi */
