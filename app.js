@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='57';
+const APP_VER='58';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -1378,8 +1378,8 @@ const A=window.A={
     if(ev&&ev.type==='click'&&performance.now()<suppressTapUntil)return;
     if(!S||S.pend||S.needCol||S.roul)return;
     lastRect=ev?(ev.dragRect||(ev.currentTarget&&ev.currentTarget.getBoundingClientRect())):null;
-    const p=S.players[S.turn],raw=p.hand[i],fc=face(raw,S.side||'L');
-    if(!ok(S,raw,p.hand)){sfx('err');return}
+    const p=S.players[S.turn],raw=p&&p.hand[i],fc=raw?face(raw,S.side||'L'):'';
+    if(!p||p.id!==pid||!raw||!ok(S,raw,p.hand)){sfx('err');return}
     if(isAllWild(S)){
       const others=S.players.filter(q=>isAlive(q)&&q.id!==pid);
       if(fc==='WG'){
@@ -1596,8 +1596,8 @@ document.addEventListener('pointermove',e=>{
   const st=dragSt,dx=e.clientX-st.x0,dy=e.clientY-st.y0,now=performance.now(),dt=Math.max(8,now-st.lastT);
   st.vy=(e.clientY-st.lastY)/dt;st.lastY=e.clientY;st.lastT=now;
   if(st.mode==='pending'){
-    if(Math.hypot(dx,dy)<9)return;
-    if(dy<-7&&Math.abs(dy)>=Math.abs(dx)*1.05){
+    if(Math.hypot(dx,dy)<16)return;
+    if(dy<-14&&Math.abs(dy)>=Math.abs(dx)*1.15){
       st.mode='drag';
       st.r=st.el.getBoundingClientRect();
       const g=st.el.cloneNode(true);
@@ -2644,7 +2644,7 @@ const inField=t=>{const e=t&&t.nodeType===3?t.parentElement:t;return !!(e&&e.clo
 let updShown=false;
 async function checkUpdate(){
   try{
-    const t=await (await fetch('./app.js',{cache:'no-store'})).text();
+    const t=await (await fetch('./app.js?t='+Date.now(),{cache:'no-store'})).text();
     const m=t.match(/const APP_VER='([^']+)'/);
     if(!m||m[1]===APP_VER)return;
     if(!room){location.reload();return}

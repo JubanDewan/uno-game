@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v57';
+const V = 'uno-v58';
 
 const PRECACHE_URLS = [
   './',
@@ -38,7 +38,13 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(V)
-      .then(cache => cache.addAll(PRECACHE_URLS).catch(() => {}))
+      .then(cache => Promise.all(
+        PRECACHE_URLS.map(u =>
+          fetch(u, { cache: 'no-store' })
+            .then(r => (r.ok && r.type === 'basic') ? cache.put(u, r) : null)
+            .catch(() => {})
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -153,7 +159,7 @@ self.addEventListener('fetch', event => {
 
       } catch (error) {
         // Use an existing cached response if available.
-        const cached = await caches.match(request);
+        const cached = await caches.match(request, { ignoreSearch: true });
 
         if (cached) {
           return cached;
