@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='54';
+const APP_VER='55';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -711,7 +711,8 @@ function playCore(s,i,col,swapId,actorId=pid){
       const same=p.hand.filter(x=>x[0]===s.color);
       if(same.length){
         p.hand=p.hand.filter(x=>x[0]!==s.color);
-        s.discard.push(...same);
+        s.discard.pop();
+        s.discard.push(...same,c);
         s.log+=` & membuang ${same.length} kartu ${COL[s.color]} lainnya!`
       }
     }
@@ -869,6 +870,7 @@ function removePCore(s,id){
   if(s.pend&&(s.pend.to===id||s.pend.by===id))s.pend=null;
   if(s.roul&&(s.roul.to===id||s.roul.by===id)){s.roul=null;s.color='RYGB'[Math.random()*4|0]}
   if(s.needCol&&was){s.needCol=false;s.color=s.side==='D'?'P':'R'}
+  if(was&&isMercy(s)&&(s.stk||0)>0){s.stk=0;s.stkMin=0}
   if(was||s.players.filter(isAlive).length!==2)s.extra=0;
   const n=s.players.length;
   if(!pl||!n){s.log=p.name+' keluar';return}
@@ -905,6 +907,7 @@ function drawCardCore(s,actorId=pid){
       if(eliminateMercy(s,p,true,got))return;
       adv(s,1);return
     }
+    if(p.hand.some(x=>ok(s,x,p.hand)))throw'Kamu masih punya kartu yang bisa dimainkan';
     const got=[];
     while(true){
       if(!s.draw.length)recycleDeck(s);
@@ -2932,9 +2935,9 @@ function renderNow(){
     return
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.pend&&!S.needCol&&!S.roul,n=me.hand.length,np=S.players.length;
-  const last=n-1,can=i=>mine&&ok(S,me.hand[i],me.hand)&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
   const stk=S.stk||0,ext=allwild?(S.extra||0):0;
-  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?'Mainkan kartu yang baru diambil, atau lewati':allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut`:'Giliranmu! Semua kartu bebas dimainkan'):any?'Giliranmu! Mainkan kartu atau ketuk tumpukan':mercy?'Tidak ada kartu cocok, ketuk tumpukan untuk tarik sampai dapat':'Tidak ada kartu cocok, ketuk tumpukan'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
+  const last=n-1,can=i=>mine&&ok(S,me.hand[i],me.hand)&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew&&(!mercy||stk>0||!any);
+  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?'Mainkan kartu yang baru diambil, atau lewati':allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut`:'Giliranmu! Semua kartu bebas dimainkan'):any?(mercy?'Giliranmu! Mainkan kartu yang cocok':'Giliranmu! Mainkan kartu atau ketuk tumpukan'):mercy?'Tidak ada kartu cocok, ketuk tumpukan untuk tarik sampai dapat':'Tidak ada kartu cocok, ketuk tumpukan'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
   const mg=8;
   const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>allwild?((AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99)):(a[2]<b[2]?-1:1));
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
