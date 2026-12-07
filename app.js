@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='56';
+const APP_VER='57';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -287,6 +287,9 @@ function showTableFx(rel,txt='',sq=false){
 }
 function showSeatEmote(uid,id){
   if(!GFX.act||!EMOTES.some(x=>x[0]===id))return;
+  const now=Date.now();
+  if(uid!==pid&&lastEmoBy[uid]&&now-lastEmoBy[uid]<900)return;
+  lastEmoBy[uid]=now;
   const host=document.querySelector(`.sx[data-u="${uid}"] .sav`)||document.querySelector(`.pcd[data-u="${uid}"]`);
   if(!host)return;
   host.querySelectorAll('.emofly').forEach(x=>x.remove());
@@ -575,7 +578,6 @@ function playCore(s,i,col,swapId,actorId=pid){
   if(s.pend)throw'Selesaikan tantangan Wild terlebih dahulu';
   if(s.roul)throw'Selesaikan Wild Color Roulette terlebih dahulu';
   if(s.needCol)throw'Pilih warna pembuka terlebih dahulu';
-  if(s.drew&&i!==p.hand.length-1)throw'Hanya kartu yang baru diambil yang boleh dimainkan';
   const express=isExpress(s),flip=isFlip(s),mercy=isMercy(s),allwild=isAllWild(s),sd=s.side||'L',prevCol=s.color,fc=face(c,sd);
   if(!ok(s,c,p.hand)){
     if(express&&fc==='WT'&&prevCol!=='W')throw'Wild +2 hanya boleh dimainkan jika tidak punya kartu warna '+COL[prevCol];
@@ -961,9 +963,11 @@ function autoTimeoutMove(s,expectedSeq){
     return true
   }
   if(s.drew){
-    const lastIdx=actor.hand.length-1;
-    if(lastIdx>=0&&ok(s,actor.hand[lastIdx],actor.hand)){
-      autoPlayCardIdx(s,actor,lastIdx,'Waktu habis! ');
+    const drewPlayable=[];
+    for(let i=0;i<actor.hand.length;i++){if(ok(s,actor.hand[i],actor.hand))drewPlayable.push(i)}
+    if(drewPlayable.length){
+      const idx=drewPlayable[Math.random()*drewPlayable.length|0];
+      autoPlayCardIdx(s,actor,idx,'Waktu habis! ');
       return true
     }
     if(isAllWild(s))advAllWild(s);else adv(s);
@@ -2446,7 +2450,20 @@ async function osNotify(t,b,act){
     else{const x=new Notification(t,o);x.onclick=()=>{window.focus();goTo(act)}}
   }catch{}
 }
+const CHAT_CD_MS=1000;
 let rcUn=null,rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
+let roomCdUntil=0,dmCdUntil=0,roomCdT=0,dmCdT=0,lastEmoBy={};
+function syncChatCdUI(){
+  const now=Date.now(),rOn=roomCdUntil>now,dOn=dmCdUntil>now;
+  const rb=$('#rcsend');if(rb){rb.disabled=rOn;rb.textContent=rOn?'1d…':'Kirim'}
+  const eb=$('.emobtn');if(eb)eb.classList.toggle('cd',rOn);
+  document.querySelectorAll('#emopop button,.emobar button').forEach(b=>{b.disabled=rOn;b.classList.toggle('cd',rOn)});
+  const dbBtn=$('#csend');if(dbBtn){dbBtn.disabled=dOn;dbBtn.textContent=dOn?'1d…':'Kirim'}
+}
+function startRoomCd(){roomCdUntil=Date.now()+CHAT_CD_MS;clearTimeout(roomCdT);syncChatCdUI();roomCdT=setTimeout(syncChatCdUI,CHAT_CD_MS+20)}
+function startDmCd(){dmCdUntil=Date.now()+CHAT_CD_MS;clearTimeout(dmCdT);syncChatCdUI();dmCdT=setTimeout(syncChatCdUI,CHAT_CD_MS+20)}
+function checkRoomCd(){if(Date.now()<roomCdUntil){sfx('err');toast('Tunggu 1 detik sebelum mengirim lagi','err');return false}return true}
+function checkDmCd(){if(Date.now()<dmCdUntil){sfx('err');toast('Tunggu 1 detik sebelum mengirim lagi','err');return false}return true}
 const goTo=a=>{
   if(!a)return;
   if(a==='friends')openFriends();
@@ -2483,8 +2500,8 @@ function listenRoomChat(code){
 function openRoomChat(){
   chatUn&&chatUn();chatUn=null;chatWith=null;
   const emoStrip=`<div class="emobar" role="group" aria-label="Reaksi cepat">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`;
-  panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div>${emoStrip}<div class="row" style="margin-top:4px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button class="p" data-sfx="none" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup.</div>`);
-  rcOpen=true;rcUnread=0;updRc();renderRC()
+  panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div>${emoStrip}<div class="row" style="margin-top:4px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button id="rcsend" class="p" data-sfx="none" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup · Cooldown kirim 1 detik.</div>`);
+  rcOpen=true;rcUnread=0;updRc();renderRC();syncChatCdUI()
 }
 function listenInbox(){
   unsubIn&&unsubIn();firstSnap=true;
@@ -2547,7 +2564,8 @@ async function openChat(uid){
   let f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name});
   if(!f){try{const d=await getDoc(doc(db,'players',uid));f=d.exists()?d.data():{name:'Teman'}}catch{f={name:'Teman'}}}
   chatWith=uid;delInbox('c_'+uid);chatUn&&chatUn();
-  panel('Chat · '+esc(f.name),`<div id="cm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="ci" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.send('${uid}')"><button class="p" data-sfx="none" onclick="A.send('${uid}')">Kirim</button></div><div id="ch" class="mut" style="font-size:12px;margin-top:6px"></div>`);
+  panel('Chat · '+esc(f.name),`<div id="cm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="ci" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.send('${uid}')"><button id="csend" class="p" data-sfx="none" onclick="A.send('${uid}')">Kirim</button></div><div id="ch" class="mut" style="font-size:12px;margin-top:6px"></div>`);
+  syncChatCdUI();
   try{const g=await getDoc(doc(db,'players',uid,'friends',pid));if(!g.exists()&&$('#ch'))$('#ch').textContent='Chat aktif setelah '+f.name+' menambahkanmu kembali.'}catch{}
   let cf=true;
   chatUn=onSnapshot(query(collection(db,'chats',[pid,uid].sort().join('_'),'msgs'),orderBy('ts','desc'),limit(50)),sn=>{
@@ -2562,14 +2580,16 @@ Object.assign(A,{
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openSocial():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
-  toggleEmotes(){const p=$('#emopop');if(p)p.hidden=!p.hidden},
+  toggleEmotes(){const p=$('#emopop');if(p){p.hidden=!p.hidden;if(!p.hidden)syncChatCdUI()}},
   async emote(id){
     const hit=EMOTES.find(x=>x[0]===id);if(!hit||!room)return;
+    if(!checkRoomCd())return;
+    startRoomCd();
     const p=$('#emopop');if(p)p.hidden=true;
     showSeatEmote(pid,id);sfx('chat',{pitch:1.16});
     try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,emote:id,text:hit[1],ts:Date.now()})}catch(e){toast(errMsg(e))}
   },
-  async rsend(){const el=$('#rci'),t=el.value.trim();if(!t||!room)return;el.value='';sfx('chat',{pitch:1.06});
+  async rsend(){const el=$('#rci'),t=el?el.value.trim():'';if(!t||!room)return;if(!checkRoomCd())return;startRoomCd();el.value='';sfx('chat',{pitch:1.06});
     try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
   close(){chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
@@ -2596,7 +2616,7 @@ Object.assign(A,{
   },
   chat:openChat,
   async send(uid){
-    const el=$('#ci'),t=el.value.trim();if(!t)return;el.value='';const ts=Date.now();sfx('chat',{pitch:1.06});
+    const el=$('#ci'),t=el?el.value.trim():'';if(!t)return;if(!checkDmCd())return;startDmCd();el.value='';const ts=Date.now();sfx('chat',{pitch:1.06});
     try{await addDoc(collection(db,'chats',[pid,uid].sort().join('_'),'msgs'),{from:pid,text:t,ts});
       await setDoc(doc(db,'players',uid,'inbox','c_'+pid),{type:'chat',from:pid,name:ME.name,username:ME.username||'',text:t.slice(0,80),ts})}
     catch(e){toast(errMsg(e))}
@@ -2917,8 +2937,8 @@ function renderNow(){
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.pend&&!S.needCol&&!S.roul,n=me.hand.length,np=S.players.length;
   const stk=S.stk||0,ext=allwild?(S.extra||0):0;
-  const last=n-1,can=i=>mine&&ok(S,me.hand[i],me.hand)&&(!S.drew||i===last),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
-  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?(any?'Mainkan kartu yang baru diambil, atau tekan Lewati':'Kartu baru tidak cocok — tekan Lewati untuk mengakhiri giliran'):allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut · mainkan kartu atau ambil 1`:'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1'):any?'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1':'Tidak ada kartu cocok, ketuk tumpukan untuk ambil 1 kartu'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
+  const can=i=>mine&&ok(S,me.hand[i],me.hand),any=me.hand.some((_,i)=>can(i)),canDraw=mine&&!S.drew;
+  const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?(any?'Mainkan kartu yang cocok, atau tekan Lewati':'Tidak ada kartu cocok — tekan Lewati untuk mengakhiri giliran'):allwild?(ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut · mainkan kartu atau ambil 1`:'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1'):any?'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1':'Tidak ada kartu cocok, ketuk tumpukan untuk ambil 1 kartu'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
   const mg=8;
   const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>allwild?((AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99)):(a[2]<b[2]?-1:1));
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
@@ -2978,7 +2998,7 @@ function renderNow(){
   {const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}}
   const ta=turnAnim;turnAnim=null;
   if(needAnim)animRing(ta);
-  if(play)updateTurnTimerUI()
+  if(play){updateTurnTimerUI();syncChatCdUI()}
 }
 render();window.__ok=1;
 const HINT={'sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};

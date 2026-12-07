@@ -485,6 +485,7 @@ html.climax-mercy .felt{border-color:rgba(255,149,0,.58)!important;box-shadow:in
 .emobtn img{width:24px;height:24px;display:block;pointer-events:none}
 .emopop{position:absolute;right:4px;bottom:50px;z-index:14;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:var(--pn);border:3px solid var(--ol);box-shadow:0 6px 0 var(--ol),0 14px 28px rgba(0,0,0,.28);animation:dpop .2s var(--spring)}
 .emopop button,.emobar button{width:40px;height:40px;min-height:40px;padding:4px;border-radius:14px;border:2.5px solid var(--ln);box-shadow:0 3px 0 var(--ol);background:var(--pn2)}
+.emobtn.cd,.emopop button.cd,.emobar button.cd{opacity:.48;filter:grayscale(.35)}
 .emopop button img,.emobar button img{width:28px;height:28px;display:block;pointer-events:none}
 .emobar{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;margin-top:8px}
 .emobar button{flex:none}
