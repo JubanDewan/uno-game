@@ -89,7 +89,7 @@ h1.logo span.plus{color:var(--P);font-size:1.12em;margin-left:2px;animation:plus
 @keyframes dfade{from{opacity:0}}
 @keyframes dpop{from{transform:scale(.8) translateY(20px);opacity:0}}
 @keyframes dshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-@keyframes zwob{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-5px)}}
+@keyframes zwob{from{transform:translate3d(0,0,0) rotate(-4deg)}to{transform:translate3d(0,-6px,0) rotate(4deg)}}
 @keyframes cpop{from{transform:translateY(70px) scale(.3);opacity:0}}
 @keyframes flip3d{0%{transform:scaleX(1)}50%{transform:scaleX(.05);filter:brightness(1.3)}100%{transform:scaleX(1)}}
 @keyframes flip3dP{0%{transform:translate(-50%,-50%) scaleX(1)}50%{transform:translate(-50%,-50%) scaleX(.05);filter:brightness(1.3)}100%{transform:translate(-50%,-50%) scaleX(1)}}
@@ -140,9 +140,9 @@ h1.logo span.plus{color:var(--P);font-size:1.12em;margin-left:2px;animation:plus
 @keyframes raySpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes sparkTwinkle{0%,100%{transform:scale(.2) rotate(0deg);opacity:0}45%{transform:scale(1.22) rotate(45deg);opacity:.92}68%{transform:scale(.88) rotate(72deg);opacity:.55}}
 @keyframes ticketGlow{0%{opacity:0;transform:translateX(-150%) skewX(-24deg)}6%{opacity:1}24%{opacity:1;transform:translateX(260%) skewX(-24deg)}26%,100%{opacity:0;transform:translateX(260%) skewX(-24deg)}}
-@keyframes stageIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-#app.stage-in .logo,#app.stage-in .hero,#app.stage-in .card,#app.stage-in .stats,#app.stage-in .hright,#app.stage-in .plg,#app.stage-in .lside>button{animation:stageIn .52s var(--eo) both}
-#app.stage-in .hero{animation-delay:.06s}#app.stage-in .stats,#app.stage-in .plg{animation-delay:.1s}#app.stage-in .hright,#app.stage-in .lside>button{animation-delay:.15s}
+@keyframes stageIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+#app.stage-in .logo,#app.stage-in .hero,#app.stage-in .card,#app.stage-in .stats,#app.stage-in .hright,#app.stage-in .plg,#app.stage-in .lside>button{animation:stageIn .72s cubic-bezier(.22,1,.36,1) both}
+#app.stage-in .hero{animation-delay:.07s}#app.stage-in .stats,#app.stage-in .plg{animation-delay:.13s}#app.stage-in .hright,#app.stage-in .lside>button{animation-delay:.19s}
 #amb{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;overflow:hidden;z-index:0;contain:layout style paint;perspective:900px;opacity:0;transform:scale(1.05);visibility:hidden;transition:opacity 1.15s var(--eo),transform 1.25s var(--eo),visibility 0s linear 1.15s}
 html.amb-on:not(.ing) #amb{opacity:1;transform:scale(1);visibility:visible;transition:opacity 1.15s var(--eo),transform 1.25s var(--eo),visibility 0s linear 0s}
 html.amb-prep #amb{opacity:0!important;transform:scale(1.06)!important;visibility:hidden!important;transition:none!important}
@@ -602,10 +602,10 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
 .hs i{display:block;height:100%;background:var(--Y);border-radius:3px;min-width:14px}
 
 /* ===== Transisi Zoom-to-Reveal ===== */
-#zt{position:fixed;inset:0;z-index:-1;display:none;place-items:center;background:var(--ol);pointer-events:none}
-#zt .zc{display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;font-weight:700;letter-spacing:2px}
-#zt .c{--cw:84px;--ch:126px;width:84px;height:126px;font-size:34px;animation:zwob .9s ease-in-out infinite alternate}
-#zr{position:fixed;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:7px solid var(--Y);box-shadow:0 0 0 4px var(--ol),inset 0 0 0 4px var(--ol);z-index:60;display:none;pointer-events:none;transform:scale(0)}
+#zt{position:fixed;inset:0;z-index:-1;display:none;place-items:center;background-color:var(--ol);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ol) 86%,var(--ta1,#4f9cf9) 14%),var(--ol) 74%);pointer-events:none}
+#zt .zc{display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;font-size:14px;font-weight:700;letter-spacing:1.4px;will-change:transform,opacity}
+#zt .c{--cw:84px;--ch:126px;width:84px;height:126px;font-size:34px;animation:zwob 1.1s ease-in-out infinite alternate;will-change:transform}
+#zr{position:fixed;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;border:7px solid var(--Y);box-shadow:0 0 0 4px var(--ol),inset 0 0 0 4px var(--ol);z-index:60;display:none;pointer-events:none;transform:scale(0);will-change:transform,opacity}
 #app.dealing{pointer-events:none}
 #app.dealing .hand .c,#app.dealing #disc{visibility:hidden}
 #app.dealing .sav .cnt{visibility:hidden}#app.dealrun .sav .cnt{visibility:visible}
