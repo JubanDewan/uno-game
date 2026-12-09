@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 68" width="200" height="68"><defs><linearGradient id="cpb_dark_True" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="100%" stop-color="#EF2D3F"/></linearGradient></defs>
-  <rect x="8" y="14" width="184" height="46" rx="23" fill="#9F1239"/>
-  <rect x="8" y="8"  width="184" height="46" rx="23" fill="url(#cpb_dark_True)" stroke="#FFFFFF" stroke-width="3.8"/>
-  <path d="M 32 16 H 168" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.32"/></svg>

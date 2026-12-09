@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 88" width="280" height="88"><defs><linearGradient id="cb_light_False" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F8FAFC"/></linearGradient></defs>
-  <path d="M 26 10 H 258 A 18 18 0 0 1 276 28 V 56 A 18 18 0 0 1 258 74 H 26 A 18 18 0 0 1 8 56 V 28 A 18 18 0 0 1 26 10 Z" fill="#B6C2DC" opacity="0.45" transform="translate(0, 4)"/>
-  <polygon points="32,66 6,78 18,54" fill="#F8FAFC"/>
-  <path d="M 26 10 H 258 A 18 18 0 0 1 276 28 V 56 A 18 18 0 0 1 258 74 H 26 A 18 18 0 0 1 8 56 V 28 A 18 18 0 0 1 26 10 Z" fill="url(#cb_light_False)" stroke="#C7D2FE" stroke-width="3"/></svg>

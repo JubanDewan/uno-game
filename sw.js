@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v69';
+const V = 'uno-v70';
 
 const PRECACHE_URLS = [
   './',
@@ -11,15 +11,6 @@ const PRECACHE_URLS = [
   './app.js',
   './poster.js',
   './manifest.webmanifest',
-  './card_plus_adaptive_ingame_ui/adaptive_ui.css',
-  './card_plus_adaptive_ingame_ui/spritesheets/ui_buttons_light.webp',
-  './card_plus_adaptive_ingame_ui/spritesheets/ui_buttons_dark.webp',
-  './card_plus_adaptive_ingame_ui/light/webp/hud_top/hud_topbar_pill.webp',
-  './card_plus_adaptive_ingame_ui/dark/webp/hud_top/hud_topbar_pill.webp',
-  './card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_room_code_pill.webp',
-  './card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_room_code_pill.webp',
-  './card_plus_adaptive_ingame_ui/light/webp/controls/hand_dock_tray.webp',
-  './card_plus_adaptive_ingame_ui/dark/webp/controls/hand_dock_tray.webp',
   './card_plus_theme_assets/spritesheet/theme_swatches_clean.webp',
   './card_plus_theme_assets/ui/webp/theme_frame_selected.webp',
   './card_plus_theme_assets/ui/svg/theme_check_badge.svg',
@@ -110,11 +101,6 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('.svg') ||
     url.pathname.endsWith('.json')
   );
-  const isAdaptiveUiAsset = url.pathname.includes('/card_plus_adaptive_ingame_ui/') && (
-    url.pathname.endsWith('.webp') ||
-    url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.json')
-  );
   const isAudioAsset = (
     url.pathname.includes('/card_plus_sfx_assets/') ||
     url.pathname.includes('/card_plus_bgm_assets/')
@@ -123,7 +109,7 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.js')
   );
-  if (isCardSvg || isAppIcon || isThemeAsset || isAdaptiveUiAsset || isAudioAsset) {
+  if (isCardSvg || isAppIcon || isThemeAsset || isAudioAsset) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(V);

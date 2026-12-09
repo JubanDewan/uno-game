@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 104" width="300" height="104"><defs><linearGradient id="sc_dark_False" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#332459"/><stop offset="100%" stop-color="#21163D"/></linearGradient></defs>
-  <rect x="10" y="15" width="280" height="80" rx="40" fill="#0F0921" opacity="0.82"/>
-  <rect x="10" y="9"  width="280" height="80" rx="40" fill="url(#sc_dark_False)" stroke="#6D4FB3" stroke-width="3.5"/>
-  <!-- Avatar socket -->
-  <circle cx="52" cy="49" r="30" fill="#191030" stroke="#6D4FB3" stroke-width="3.2"/>
-  <!-- Card count pill socket -->
-  <rect x="224" y="30" width="52" height="38" rx="19" fill="#191030" stroke="#6D4FB3" stroke-width="2.2"/></svg>

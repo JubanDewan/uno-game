@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" width="440" height="280"><defs><linearGradient id="mcf_light" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EEF2FF"/></linearGradient></defs>
-  <rect x="14" y="22" width="412" height="244" rx="32" fill="#B6C2DC" opacity="0.8"/>
-  <rect x="14" y="14" width="412" height="244" rx="32" fill="url(#mcf_light)" stroke="#C7D2FE" stroke-width="4.5"/>
-  <!-- Top warm alert accent bar -->
-  <path d="M 46 24 H 394" stroke="#EF2D3F" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
-  <!-- Close X socket top-right -->
-  <circle cx="394" cy="48" r="16" fill="#F1F5F9" stroke="#C7D2FE" stroke-width="2.2"/>
-  <line x1="388" y1="42" x2="400" y2="54" stroke="#64748B" stroke-width="3.2" stroke-linecap="round"/>
-  <line x1="400" y1="42" x2="388" y2="54" stroke="#64748B" stroke-width="3.2" stroke-linecap="round"/></svg>

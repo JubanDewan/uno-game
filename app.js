@@ -3,14 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='69';
-const AD_UI='card_plus_adaptive_ingame_ui';
-const adMode=()=>(document.body&&document.body.dataset.themeMode==='dark')?'dark':'light';
-const adUrl=(cat,id,ext='webp')=>`${AD_UI}/${adMode()}/${ext}/${cat}/${id}.${ext}`;
-const adIc=(icon,cls='')=>`<span class="cp-ic${cls?' '+cls:''}" data-icon="${icon}" aria-hidden="true"></span>`;
-const QUICK_CHATS=['Halo semua! 👋','Awas kena +4! 😱','Giliranmu nih! ⏱️','Mantap banget! 🔥','Tunggu sebentar ya','GG, main lagi! 🎉'];
-let handSortMode=(()=>{try{return localStorage.getItem('uno_sort')==='val'?'val':'col'}catch{return'col'}})();
-let unoShoutAt=0;
+const APP_VER='70';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
@@ -347,8 +340,7 @@ function showTableFx(rel,txt='',sq=false){
   const old=t.querySelector('.afx-pop');if(old)old.remove();
   const d=document.createElement('div');
   d.className='afx-pop'+(sq?' sq':'');d.setAttribute('aria-hidden','true');
-  const src=/^(https?:|card_plus_)/.test(rel)?rel:`${IG}/${rel}`;
-  d.innerHTML=`<img src="${src}" alt="" draggable="false">${txt?`<span class="afx-txt">${esc(txt)}</span>`:''}`;
+  d.innerHTML=`<img src="${IG}/${rel}" alt="" draggable="false">${txt?`<span class="afx-txt">${esc(txt)}</span>`:''}`;
   t.appendChild(d);setTimeout(()=>d.remove(),1180)
 }
 function showSeatEmote(uid,id){
@@ -1911,71 +1903,18 @@ const A=window.A={
     if(!code||!stNow)return detach();
     const isHost=stNow.host===pid,inGame=stNow.status==='playing';
     if(isHost){
-      if(!(await askConfirm({title:'Bubarkan & Tutup Room?',text:'Sebagai Host, semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, bubarkan',icon:'alert',danger:true,adaptiveAsset:'room_exit/btn_disband_room'})))return;
+      if(!(await askConfirm({title:'Yakin ingin menutup room?',text:'Semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, tutup',icon:'alert',danger:true})))return;
       if(room!==code)return;
       leaving=true;
       detach();
       bgCloseRoom(code);
       return
     }
-    if(!(await askConfirm({title:'Yakin ingin keluar?',text:inGame?'Permainan sedang berlangsung. Jika keluar sekarang, kamu akan langsung meninggalkan room ini.':'Kamu akan keluar dari room '+code+' dan kembali ke Beranda.',ok:'Ya, keluar',icon:'logout',danger:inGame,adaptiveAsset:'room_exit/btn_leave_room'})))return;
+    if(!(await askConfirm({title:'Yakin ingin keluar?',text:inGame?'Permainan sedang berlangsung. Jika keluar sekarang, kamu akan langsung meninggalkan room ini.':'Kamu akan keluar dari room '+code+' dan kembali ke Beranda.',ok:'Ya, keluar',icon:'logout',danger:inGame})))return;
     if(room!==code)return;
     leaving=true;
     detach();
     bgLeaveRoom(code,pid)
-  },
-  async kickPlayer(uid){
-    if(!room||!S||S.host!==pid||S.status!=='lobby'||!uid||uid===pid)return;
-    const target=S.players.find(p=>p.id===uid);if(!target)return;
-    const code=room;
-    if(!(await askConfirm({title:`Keluarkan ${target.name}?`,text:`${target.name} akan dikeluarkan dari lobi room ${code}. Mereka tetap bisa bergabung kembali jika memiliki kode atau link room.`,ok:'Keluarkan',icon:'account-remove',danger:true,adaptiveAsset:'room_exit/btn_kick_player'})))return;
-    if(room!==code||!S||S.host!==pid||S.status!=='lobby')return;
-    const ok=await actOpt(s=>{if(s.host!==pid||s.status!=='lobby')throw'Hanya host di lobi yang bisa mengeluarkan pemain';removeP(s,uid)});
-    if(ok)toast(`${target.name} dikeluarkan dari room`,'ok')
-  },
-  toggleSort(){
-    handSortMode=handSortMode==='val'?'col':'val';
-    st.set('uno_sort',handSortMode);
-    sfx('tick');
-    toast('Urutan kartu: '+(handSortMode==='val'?'Angka / Aksi (cocok House Rules)':'Warna'),'ok');
-    if(room&&S&&S.status!=='lobby')renderNow()
-  },
-  shoutUno(){
-    if(!room||!S||S.status!=='playing')return;
-    const now=Date.now();
-    if(now-unoShoutAt<2800){sfx('tick');return}
-    unoShoutAt=now;
-    sfx('uno');
-    showTableFx(adUrl('controls','btn_uno_call'),'',true);
-    toast('UNO!! Sisa kartu kritis!','ok');
-    if(checkRoomCd()){
-      startRoomCd();
-      const code=room;
-      waitRoomReady(code).then(ok=>{if(ok&&room===code)addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,text:'UNO! 🃏',ts:Date.now()}).catch(()=>{})})
-    }
-  },
-  rulesInfo(){
-    if(!room||!S)return;
-    const d=$('#dlg');if(d.firstChild)return;
-    const opener=document.activeElement;
-    const m=S.mode||'classic',hr=isHouseRules(S);
-    const modeDesc={
-      classic:['108 kartu klasik: angka 0-9, Skip, Reverse, +2, Wild, dan Wild +4.','Cocokkan warna, angka, atau simbol kartu di tengah meja.','Pemain pertama yang menghabiskan kartu menang!'],
-      express:['56 kartu cepat (maks. 4 pemain, 5 kartu awal).','Aksi +1, Wild +2 (bisa Ditantang!), Skip, dan Reverse.','Kumpulkan poin antar ronde hingga target 250 poin.'],
-      flip:['112 kartu dua sisi: Light Side & Dark Side!','Mainkan kartu Flip untuk membalik semua tangan & meja ke sisi sebaliknya.','Dark Side berisi aksi brutal: +5, Skip Semua, dan Wild Draw Color (bisa Ditantang!).'],
-      mercy:['168 kartu ekstrem dengan aturan Eliminasi 25+ kartu!','Tumpuk kartu penalti (+2/+4/+6/+10), Swap tangan (angka 7), Pass semua tangan (angka 0), Discard All, & Wild Color Roulette.','Bertahan jadi pemain terakhir atau habiskan seluruh kartu untuk menang!'],
-      allwild:['112 kartu Wild semua, tidak perlu mencocokkan warna!','Berisi Wild biasa, Skip, Skip Two, Reverse, +2, Targeted +2, Forced Swap, dan +4.','Permainan super cepat penuh kejutan di setiap giliran.']
-    }[m]||[];
-    const hrDesc=hr
-      ?['Boleh mengeluarkan beberapa kartu sekaligus dalam 1 giliran jika angka atau jenis aksinya sama meski beda warna (bukan Wild).','Kartu paling bawah wajib cocok dengan kartu di meja; warna kartu paling atas menentukan warna berikutnya.','Efek kartu aksi ditumpuk otomatis (mis. 2x +2 menjadi +4, 2x Skip melewati 2 pemain).']
-      :['Aturan Biasa: mainkan 1 kartu per giliran sesuai aturan standar '+modeName(m)+'.'];
-    const kd=e=>{if(e.key==='Escape')close()};
-    const close=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
-    d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="rinfot"><div class="dbox cp-confirm"><div class="dic cp-dic"><img data-adaptive-asset="hud_top/btn_rules_info" src="${adUrl('hud_top','btn_rules_info')}" alt="" draggable="false"></div><h3 id="rinfot">${esc(modeName(m))}</h3><p>${hr?'House Rules aktif':'Aturan Biasa'}</p><div class="rules-card"><div><b>Aturan Mode</b><ul>${modeDesc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Peraturan Ruangan</b><ul>${hrDesc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div><div class="drow"><button id="rinfox" class="p">Mengerti</button></div></div></div>`;
-    d.querySelector('#rinfox').onclick=close;
-    d.querySelector('.dov').onclick=e=>{if(e.target.classList.contains('dov'))close()};
-    document.addEventListener('keydown',kd);
-    d.querySelector('#rinfox').focus()
   },
   tap(i,ev){
     if(ev&&ev.type==='click'&&performance.now()<suppressTapUntil)return;
@@ -2082,13 +2021,7 @@ const A=window.A={
     const need=S&&S.pend&&S.pend.type==='WT'?4:6;
     return S&&S.draw&&S.draw.length>=need?actOpt(fn):act(fn)
   },
-  snd(){
-    mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);
-    const si=$('#sfxi');if(si){si.dataset.icon=mute?'btn_sfx_off':'btn_sfx_on';const lbl=mute?'Nyalakan efek suara (SFX)':'Matikan efek suara (SFX)';si.setAttribute('aria-label',lbl);si.setAttribute('title',lbl)}
-    const sb=$('#sb');if(sb)sb.innerHTML=`${adIc(mute?'btn_sfx_off':'btn_sfx_on')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;
-    const sl=$('#svol');if(sl)sl.disabled=mute;
-    if(!mute)sfx('turn')
-  },
+  snd(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);render();if(!mute)sfx('turn')},
   pass(){sfx('tick');return actOpt(s=>{const p=s.players[s.turn];if(!s.drew||!p||p.id!==pid)throw'Tidak bisa melewati';s.lastMulti=null;const kept=advWithExtra(s);s.log=kept?p.name+' melewati (masih ada giliran ekstra!)':p.name+' melewati giliran';touchTurn(s)})},
   again:()=>actOpt(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.lastMulti=null;s.ms=null;s.scores={};s.round=1;s.tSeq=0;s.tAt=0;s.players.forEach(p=>{p.hand=[];p.w=0;p.elim=false;p.elimOrd=0;delete p.ec})})
 };
@@ -2814,7 +2747,7 @@ const PN=()=>$('#pnl');
 const emptyBox=(i,t)=>`<div class="empty"><span class="eic">${ic(i)}</span><span>${t}</span></div>`;
 const loadBox=(t='Memuat…')=>`<div class="ld">${ic('loading mdi-spin')}<span>${t}</span></div>`;
 const stopSubPnl=()=>{if(stUn){stUn();stUn=null}};
-const panel=(t,b,cls='')=>{rcOpen=false;stopSubPnl();if(!PN().firstChild)pnlOpener=document.activeElement;PN().innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn${cls?' '+cls:''}"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;const x=$('#pnx');if(x)x.focus()};
+const panel=(t,b)=>{rcOpen=false;stopSubPnl();if(!PN().firstChild)pnlOpener=document.activeElement;PN().innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;const x=$('#pnx');if(x)x.focus()};
 const relTime=ts=>{const m=Math.max(0,Math.floor((Date.now()-ts)/60000));if(m<1)return'Baru saja';if(m<60)return m+' mnt lalu';const h=Math.floor(m/60);return h+' jam lalu'};
 const remTime=exp=>{const ms=Math.max(0,exp-Date.now()),m=Math.ceil(ms/60000);if(m<60)return'sisa '+m+' mnt';return'sisa '+Math.ceil(m/60)+' jam'};
 const titleOfLv=lv=>lv>=12?'Legenda':lv>=8?'Master':lv>=5?'Jagoan':lv>=3?'Pemain':'Pemula';
@@ -3113,33 +3046,11 @@ function applyTheme(id){
   }else{
     r.setProperty('--bg',vis.fc);
   }
-  if(document.body){
-    document.body.dataset.theme=vis.s;
-    document.body.dataset.themeSelected=t.s;
-    document.body.dataset.themeMode=vis.d?'dark':'light';
-    document.querySelectorAll('img[data-adaptive-asset]').forEach(im=>{
-      const parts=(im.dataset.adaptiveAsset||'').split('/');
-      if(parts.length===2)im.src=adUrl(parts[0],parts[1],im.dataset.adaptiveExt||'webp')
-    });
-  }
+  if(document.body){document.body.dataset.theme=vis.s;document.body.dataset.themeSelected=t.s}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=vis.d?'#131826':'#faf6ee'
 }
 applyTheme(THEME);
-const warmThemes=()=>{
-  [
-    'card_plus_theme_assets/spritesheet/theme_swatches_clean.webp',
-    'card_plus_theme_assets/ui/webp/theme_frame_selected.webp',
-    'card_plus_theme_assets/ui/svg/theme_check_badge.svg',
-    `${AD_UI}/spritesheets/ui_buttons_light.webp`,
-    `${AD_UI}/spritesheets/ui_buttons_dark.webp`,
-    `${AD_UI}/light/webp/hud_top/hud_topbar_pill.webp`,
-    `${AD_UI}/dark/webp/hud_top/hud_topbar_pill.webp`,
-    `${AD_UI}/light/webp/room_exit/btn_room_code_pill.webp`,
-    `${AD_UI}/dark/webp/room_exit/btn_room_code_pill.webp`,
-    `${AD_UI}/light/webp/controls/hand_dock_tray.webp`,
-    `${AD_UI}/dark/webp/controls/hand_dock_tray.webp`
-  ].forEach(predecodeImg);
-};
+const warmThemes=()=>{predecodeImg('card_plus_theme_assets/spritesheet/theme_swatches_clean.webp');predecodeImg('card_plus_theme_assets/ui/webp/theme_frame_selected.webp');predecodeImg('card_plus_theme_assets/ui/svg/theme_check_badge.svg')};
 if(typeof requestIdleCallback==='function')requestIdleCallback(warmThemes,{timeout:1500});else setTimeout(warmThemes,250);
 if(typeof matchMedia==='function'){const dm=matchMedia('(prefers-color-scheme: dark)');if(dm.addEventListener)dm.addEventListener('change',()=>{if(THEME==='auto')applyTheme('auto')})}
 const inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -3152,7 +3063,7 @@ const setTab=()=>document.querySelectorAll('.ni').forEach(b=>{
   b.classList.toggle('on',on);
   if(b.dataset.t==='main'){const im=b.querySelector('.nic img');if(im)im.src=`${CA}/nav_icons/${on?'nav_beranda_active':'nav_beranda'}.svg`}
 });
-const navHTML=home=>`<nav class="bnav">${[['main',curTab==='main'?'nav_beranda_active':'nav_beranda',home?'Beranda':'Room'],['lb','nav_peringkat','Peringkat'],['fr','nav_teman','Sosial'],['pf','nav_profil','Profil'],...(home?[['st','nav_setelan','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}"><span class="nic">${t==='st'?adIc('btn_settings'):`<img src="${CA}/nav_icons/${i}.svg" alt="" draggable="false">`}</span><span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
+const navHTML=home=>`<nav class="bnav">${[['main',curTab==='main'?'nav_beranda_active':'nav_beranda',home?'Beranda':'Room'],['lb','nav_peringkat','Peringkat'],['fr','nav_teman','Sosial'],['pf','nav_profil','Profil'],...(home?[['st','nav_setelan','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}"><span class="nic"><img src="${CA}/nav_icons/${i}.svg" alt="" draggable="false"></span><span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
 const hero=()=>`<div class="hero">${[['WW',-22,16,0],['GS',-13,6,.25],['RS',-5,0,.5],['R3',4,0,.75],['B2',12,6,1],['Y3',21,16,1.25]].map(([c,r,y,d])=>`<span class="hc" style="--d:${d}s">${card(c,'','hero-c',`style="--r:${r}deg;--y:${y}px"`,'L','classic')}</span>`).join('')}</div>`;
 const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
@@ -3171,10 +3082,10 @@ let rcUn=null,rcMsgs=[],rcUnread=0,rcOpen=false,rcFirst=true,ntT;
 let roomCdUntil=0,dmCdUntil=0,roomCdT=0,dmCdT=0,lastEmoBy={};
 function syncChatCdUI(){
   const now=Date.now(),rOn=roomCdUntil>now,dOn=dmCdUntil>now;
-  const rb=$('#rcsend');if(rb){rb.disabled=rOn;rb.classList.toggle('cd',rOn)}
+  const rb=$('#rcsend');if(rb){rb.disabled=rOn;rb.textContent=rOn?'Kirim':'Kirim'}
   const eb=$('.emobtn');if(eb)eb.classList.toggle('cd',rOn);
-  document.querySelectorAll('#emopop button,.emobar button,#qchatbar button').forEach(b=>{b.disabled=rOn;b.classList.toggle('cd',rOn)});
-  const dbBtn=$('#csend');if(dbBtn){dbBtn.disabled=dOn;dbBtn.classList.toggle('cd',dOn)}
+  document.querySelectorAll('#emopop button,.emobar button').forEach(b=>{b.disabled=rOn;b.classList.toggle('cd',rOn)});
+  const dbBtn=$('#csend');if(dbBtn){dbBtn.disabled=dOn;dbBtn.textContent=dOn?'1d…':'Kirim'}
 }
 function startRoomCd(){roomCdUntil=Date.now()+CHAT_CD_MS;clearTimeout(roomCdT);syncChatCdUI();roomCdT=setTimeout(syncChatCdUI,CHAT_CD_MS+20)}
 function startDmCd(){dmCdUntil=Date.now()+CHAT_CD_MS;clearTimeout(dmCdT);syncChatCdUI();dmCdT=setTimeout(syncChatCdUI,CHAT_CD_MS+20)}
@@ -3192,10 +3103,7 @@ function notify(msg,act,title){
   const isChat=act==='rchat'||String(act||'').startsWith('chat:');
   clearTimeout(ntT);ntT=setTimeout(()=>n.className='',6000);sfx(isChat?'chat':'turn');osNotify(title||'Card+',msg,act)
 }
-const updRc=()=>{
-  document.querySelectorAll('.rc').forEach(e=>{e.textContent=rcUnread>9?'9+':rcUnread;e.hidden=!rcUnread});
-  document.querySelectorAll('[data-rc-btn]').forEach(b=>{b.dataset.icon=rcUnread?'btn_chat_unread':'btn_chat'})
-};
+const updRc=()=>document.querySelectorAll('.rc').forEach(e=>{e.textContent=rcUnread>9?'9+':rcUnread;e.hidden=!rcUnread});
 function renderRC(){
   const el=$('#rcm');if(!el)return;el.className='cm';
   el.innerHTML=rcMsgs.length?rcMsgs.map(m=>{const em=m.emote&&EMOTES.some(x=>x[0]===m.emote)?`<img class="emomsg" src="${IG}/emotes/emote_${m.emote}.svg" alt="${esc(m.text||m.emote)}">`:esc(m.text);return `<div class="msg ${m.from===pid?'out':''}">${m.from===pid?'':`<small class="mut">${esc(m.name)}</small>`}${em}</div>`}).join(''):emptyBox('chat-processing-outline','Belum ada pesan. Sapa pemain lain di room ini!');
@@ -3219,8 +3127,7 @@ function listenRoomChat(code){
 function openRoomChat(){
   chatUn&&chatUn();chatUn=null;chatWith=null;
   const emoStrip=`<div class="emobar" role="group" aria-label="Reaksi cepat">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`;
-  const quickStrip=`<div id="qchatbar" class="qchat-bar" hidden role="group" aria-label="Pesan cepat">${QUICK_CHATS.map((q,i)=>`<button type="button" data-sfx="none" onclick="A.sendQuick(${i})">${esc(q)}</button>`).join('')}</div>`;
-  panel(`${adIc('btn_chat')} Chat room ${esc(room)}`,`<div id="rcm" class="cm mut">Memuat…</div>${emoStrip}${quickStrip}<div class="chat-inrow"><button type="button" class="cp-hud-btn" data-icon="btn_quick_chat" onclick="A.toggleQuickChat()" aria-label="Pesan cepat" title="Pesan cepat"></button><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button type="button" id="rcsend" class="cp-hud-btn" data-icon="btn_chat_send" data-sfx="none" onclick="A.rsend()" aria-label="Kirim pesan" title="Kirim pesan"></button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup · Cooldown kirim 1 detik.</div>`,'chat-pn');
+  panel('Chat room '+esc(room),`<div id="rcm" class="cm mut">Memuat…</div>${emoStrip}<div class="row" style="margin-top:4px"><input id="rci" maxlength="200" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.rsend()"><button id="rcsend" class="p" data-sfx="none" onclick="A.rsend()">Kirim</button></div><div class="mut" style="font-size:12px;margin-top:6px">Riwayat chat dihapus saat room ditutup · Cooldown kirim 1 detik.</div>`);
   rcOpen=true;rcUnread=0;updRc();renderRC();syncChatCdUI()
 }
 function listenInbox(){
@@ -3258,7 +3165,7 @@ function syncGfxUi(){
 }
 function openSettings(){
   const td=(GFX_TIERS[GFX.q]||GFX_TIERS.high).d;
-  panel(`${adIc('btn_settings')} Pengaturan`,`<div class="st-head-bar"><label class="mut" style="margin:6px 0">Tema latar belakang</label><button type="button" class="cp-hud-btn" data-icon="btn_theme_toggle" style="--btn-size:36px" onclick="A.toggleThemeMode()" aria-label="Ganti cepat Mode Terang / Gelap" title="Ganti cepat Mode Terang / Gelap"></button></div><div class="ths">${THEMES.map(t=>`<button type="button" class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" data-th="${t.s}" data-id="${t.id}" aria-pressed="${t.id===THEME}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
+  panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button type="button" class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" data-th="${t.s}" data-id="${t.id}" aria-pressed="${t.id===THEME}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
   <label class="mut">Kualitas grafik &amp; resolusi aset</label>
   <div class="gseg" role="group" aria-label="Preset kualitas grafik">${[['superlow','Super Low'],['low','Low'],['med','Medium'],['high','High']].map(([k,l])=>`<button type="button" class="gbtn ${GFX.q===k?'sel':''}" data-gq="${k}" aria-pressed="${GFX.q===k}" onclick="A.gfx('${k}')">${l}</button>`).join('')}</div>
   <p id="gfxd" class="mut" style="font-size:12px;margin:4px 0 8px">${td}</p>
@@ -3268,9 +3175,9 @@ function openSettings(){
   <label class="mut">Deskripsi di bawah layar saat bermain</label>
   <div class="dseg" role="group" aria-label="Tampilan deskripsi bawah layar">${DESC_ORDER.map(k=>`<button type="button" class="gbtn dbtn ${descMode===k?'sel':''}" data-dm="${k}" aria-pressed="${descMode===k}" onclick="A.descMode('${k}')">${DESC_MODES[k].n}</button>`).join('')}</div>
   <p id="descd" class="mut" style="font-size:12px;margin:4px 0 8px">${DESC_MODES[descMode].d}</p>
-  <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${adIc(mute?'btn_sfx_off':'btn_sfx_on')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
+  <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
-  <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${adIc(BGM.muted?'btn_bgm_off':'btn_bgm_on')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
+  <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
   <label class="mut" for="bgmvol">Volume musik latar (<span id="bgmvolv">${Math.round(BGM.volume*100)}%</span>)</label><input id="bgmvol" type="range" min="0" max="100" step="5" value="${Math.round(BGM.volume*100)}" oninput="A.bgmVol(this.value)" ${BGM.muted?'disabled':''}>
   <label class="mut" for="bgmsel">Pilihan lagu latar</label><select id="bgmsel" onchange="A.bgmTrack(this.value)">${BGM_TRACKS.map(([id,n])=>`<option value="${id}" ${bgmPref===id?'selected':''}>${n}</option>`).join('')}</select>
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
@@ -3287,7 +3194,7 @@ async function openChat(uid){
   let f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name});
   if(!f){try{const d=await getDoc(doc(db,'players',uid));f=d.exists()?d.data():{name:'Teman'}}catch{f={name:'Teman'}}}
   chatWith=uid;delInbox('c_'+uid);chatUn&&chatUn();
-  panel(`${adIc('btn_chat')} Chat · ${esc(f.name)}`,`<div id="cm" class="cm mut">Memuat…</div><div class="chat-inrow"><input id="ci" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.send('${uid}')"><button type="button" id="csend" class="cp-hud-btn" data-icon="btn_chat_send" data-sfx="none" onclick="A.send('${uid}')" aria-label="Kirim pesan" title="Kirim pesan"></button></div><div id="ch" class="mut" style="font-size:12px;margin-top:6px"></div>`,'chat-pn');
+  panel('Chat · '+esc(f.name),`<div id="cm" class="cm mut">Memuat…</div><div class="row" style="margin-top:8px"><input id="ci" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" onkeydown="if(event.key==='Enter')A.send('${uid}')"><button id="csend" class="p" data-sfx="none" onclick="A.send('${uid}')">Kirim</button></div><div id="ch" class="mut" style="font-size:12px;margin-top:6px"></div>`);
   syncChatCdUI();
   try{const g=await getDoc(doc(db,'players',uid,'friends',pid));if(!g.exists()&&$('#ch'))$('#ch').textContent='Chat aktif setelah '+f.name+' menambahkanmu kembali.'}catch{}
   let cf=true;
@@ -3328,36 +3235,14 @@ Object.assign(A,{
   gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   zoom(){A.gfxTog('anim')},
-  toggleQuickChat(){const qb=$('#qchatbar');if(qb){qb.hidden=!qb.hidden;if(!qb.hidden)syncChatCdUI()}},
-  async sendQuick(i){
-    const t=QUICK_CHATS[i];if(!t||!room)return;
-    if(!checkRoomCd())return;
-    startRoomCd();
-    const qb=$('#qchatbar');if(qb)qb.hidden=true;
-    const code=room;sfx('chat',{pitch:1.08});
-    if(!(await waitRoomReady(code)))return;
-    try{await addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}
-  },
-  toggleThemeMode(){
-    if(room&&S&&S.status==='playing')return;
-    const curDark=adMode()==='dark';
-    const nextId=curDark?(C.get('last_light_th')||'sky'):(C.get('last_dark_th')||'night');
-    A.theme(nextId);
-    toast(curDark?'Tema beralih ke Mode Terang':'Tema beralih ke Mode Gelap','ok')
-  },
-  theme(id){
-    const picked=THEMES.find(x=>x.id===id||x.s===id);
-    if(picked&&picked.id!=='auto')C.set(picked.d?'last_dark_th':'last_light_th',picked.id);
-    THEME=id;C.set('theme',id);applyTheme(id);
-    document.querySelectorAll('.ths .th').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})
-  },
-  snd2(){A.snd()},
+  theme(id){THEME=id;C.set('theme',id);applyTheme(id);document.querySelectorAll('.ths .th').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})},
+  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
   vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
   bgmMute(){
     BGM.unlock();BGM.setMuted(!BGM.muted);
-    const b=$('#bgmb');if(b)b.innerHTML=`${adIc(BGM.muted?'btn_bgm_off':'btn_bgm_on')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
+    const b=$('#bgmb');if(b)b.innerHTML=`${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
     const sl=$('#bgmvol');if(sl)sl.disabled=BGM.muted;
-    const ib=$('#bgmi');if(ib){ib.dataset.icon=BGM.muted?'btn_bgm_off':'btn_bgm_on';const lbl=BGM.muted?'Nyalakan musik latar':'Matikan musik latar';ib.setAttribute('aria-label',lbl);ib.setAttribute('title',lbl)}
+    const ib=$('#bgmi');if(ib){ib.innerHTML=caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`);const lbl=BGM.muted?'Nyalakan musik latar':'Matikan musik latar';ib.setAttribute('aria-label',lbl);ib.setAttribute('title',lbl)}
     if(!BGM.muted)syncBgm(.6)
   },
   bgmVol(v){const p=Math.max(0,Math.min(100,Number(v)||0));BGM.setVolume(p/100);const l=$('#bgmvolv');if(l)l.textContent=p+'%'},
@@ -3419,9 +3304,9 @@ async function loadLK(){
   }
   throw new Error('Library voice gagal dimuat ('+bad.join(', ')+')')
 }
-const voiceBtns=()=>vBusy?`<button type="button" class="ib" disabled aria-label="Menghubungkan voice">${ic('loading mdi-spin')}</button>`
-  :!vOn?`<button type="button" class="cp-hud-btn" data-icon="btn_mic_on" onclick="A.voice()" aria-label="Gabung voice" title="Gabung voice"></button>`
-  :`<button type="button" class="cp-hud-btn ${vMuted?'vm':'von'}" data-icon="${vMuted?'btn_mic_off':'btn_mic_on'}" onclick="A.voice()" aria-label="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}" title="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}"></button><button type="button" class="ib" onclick="A.vleave()" aria-label="Keluar voice" title="Keluar voice">${ic('phone-hangup')}</button>`;
+const voiceBtns=()=>vBusy?`<button class="ib" disabled aria-label="Menghubungkan voice">${ic('loading mdi-spin')}</button>`
+  :!vOn?`<button class="ib ic-dk" onclick="A.voice()" aria-label="Gabung voice" title="Gabung voice">${caIc('nav_icons/ui_mic_on')}</button>`
+  :`<button class="ib ${vMuted?'vm':'von'}" onclick="A.voice()" aria-label="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}">${caIc(`nav_icons/ui_mic_${vMuted?'off':'on'}`)}</button><button class="ib" onclick="A.vleave()" aria-label="Keluar voice">${ic('phone-hangup')}</button>`;
 const updVoice=()=>{const g=$('#vgrp');if(g)g.innerHTML=voiceBtns()};
 const updSpeak=()=>document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('spk',speakers.has(e.dataset.u)));
 function updPeers(){vPeers=new Set(vRoom?[...vRoom.remoteParticipants.values()].map(p=>p.identity):[]);if(vOn)vPeers.add(pid);if(room&&S)render()}
@@ -3463,17 +3348,13 @@ async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
 }
-function askConfirm({title,text,ok='Ya',cancel='Batal',icon='alert-circle',danger=false,adaptiveAsset=''}){
+function askConfirm({title,text,ok='Ya',cancel='Batal',icon='alert-circle',danger=false}){
   return new Promise(res=>{
     const d=$('#dlg');if(d.firstChild){res(false);return}
     const opener=document.activeElement;
     const kd=e=>{if(e.key==='Escape')done(false)};
     const done=v=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus();res(v)};
-    const adParts=adaptiveAsset?adaptiveAsset.split('/'):[];
-    const dicHtml=adParts.length===2
-      ?`<div class="dic cp-dic"><img data-adaptive-asset="${esc(adaptiveAsset)}" src="${adUrl(adParts[0],adParts[1])}" alt="" draggable="false"></div>`
-      :`<div class="dic">${ic(icon)}</div>`;
-    d.innerHTML=`<div class="dov" role="alertdialog" aria-modal="true" aria-labelledby="dlt"><div class="dbox cp-confirm ${danger?'dg':''}">${dicHtml}<h3 id="dlt">${esc(title)}</h3><p>${esc(text)}</p><div class="drow"><button id="dno" class="cp-btn-cancel">${esc(cancel)}</button><button id="dyes" class="${danger?'cp-btn-danger':'p'}">${esc(ok)}</button></div></div></div>`;
+    d.innerHTML=`<div class="dov" role="alertdialog" aria-modal="true" aria-labelledby="dlt"><div class="dbox ${danger?'dg':''}"><div class="dic">${ic(icon)}</div><h3 id="dlt">${esc(title)}</h3><p>${esc(text)}</p><div class="drow"><button id="dno">${esc(cancel)}</button><button id="dyes" class="${danger?'r':'p'}">${esc(ok)}</button></div></div></div>`;
     d.querySelector('#dno').onclick=()=>done(false);d.querySelector('#dyes').onclick=()=>done(true);
     d.querySelector('.dov').onclick=e=>{if(e.target.classList.contains('dov'))done(false)};
     document.addEventListener('keydown',kd);d.querySelector('#dno').focus()
@@ -3534,7 +3415,7 @@ function openPosterModal(kind='victory'){
   d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="pstt"><div class="dbox poster-box">
     <div class="poster-top"><h3 id="pstt">${isVic?'Poster Kemenangan':'Kartu Profil Card+'}</h3><button type="button" class="ib poster-x" id="pclose" aria-label="Tutup">${ic('close')}</button></div>
     <div class="poster-stage story" id="pstage"><div class="poster-ld" id="pld">${ic('loading mdi-spin')}<span>Menyiapkan poster…</span></div><img id="pimg" class="poster-img" alt="${isVic?'Pratinjau poster hasil pertandingan':'Pratinjau kartu profil Card+'}" hidden></div>
-    <div class="poster-acts"><button type="button" class="p" id="pshare" disabled>${adIc('btn_share_room')} Bagikan</button><button type="button" class="g" id="pdl" disabled>${ic('download')} Unduh PNG</button>${canCopy?`<button type="button" id="pcopy" disabled>${ic('content-copy')} Salin</button>`:''}</div>
+    <div class="poster-acts"><button type="button" class="p" id="pshare" disabled>${ic('share-variant')} Bagikan</button><button type="button" class="g" id="pdl" disabled>${ic('download')} Unduh PNG</button>${canCopy?`<button type="button" id="pcopy" disabled>${ic('content-copy')} Salin</button>`:''}</div>
     <p class="mut poster-hint">Ukuran 9:16 mengikuti tema aktif · siap dibagikan atau disimpan sebagai PNG.</p>
   </div></div>`;
   const imgEl=d.querySelector('#pimg'),ldEl=d.querySelector('#pld');
@@ -3775,8 +3656,7 @@ function renderNow(){
     }
     const lv=Math.floor(ME.points/100)+1,xp=ME.points%100,ttl=lv>=12?'Legenda':lv>=8?'Master':lv>=5?'Jagoan':lv>=3?'Pemain':'Pemula',wr=ME.games?Math.round(ME.wins*100/ME.games):0;
     const guest=isGuest();
-    const homeTop=`<div class="home-top"><button type="button" class="cp-hud-btn" data-icon="btn_theme_toggle" onclick="A.toggleThemeMode()" aria-label="Ganti cepat Mode Terang / Gelap" title="Ganti cepat Mode Terang / Gelap"></button></div>`;
-    el.innerHTML=homeTop+h+`<div class="hgrid"><div class="hleft"><section class="card prof"><div class="avb">${avatar(ME,64)}<span class="lv">${caIc('stats_badges/badge_level_shield','lv-ic')}Lv ${lv}</span></div>
+    el.innerHTML=h+`<div class="hgrid"><div class="hleft"><section class="card prof"><div class="avb">${avatar(ME,64)}<span class="lv">${caIc('stats_badges/badge_level_shield','lv-ic')}Lv ${lv}</span></div>
       <div style="flex:1;min-width:0"><div class="nmx">${esc(ME.name)}</div><div class="mut" style="font-size:13px">${guest?'Mode Guest':(ME.username?`${caIc('stats_badges/badge_verified_at','vbadge')}${esc(ME.username)}`:'belum ada username')} · ${ttl}</div>
       <div class="xp"><i style="width:${xp}%"></i></div><div class="mut" style="font-size:11px">${xp}/100 XP menuju Lv ${lv+1}</div></div></section>
     <section class="stats">${[['stat_main',ME.games,'Main'],['stat_menang',ME.wins,'Menang'],['stat_rasio',wr+'%','Rasio'],['stat_poin',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip"><img class="stic" src="${CA}/stats_badges/${i}.svg" alt="" draggable="false"><b>${v}</b><small>${l}</small></div>`).join('')}</section>
@@ -3791,22 +3671,15 @@ function renderNow(){
   const modePill=S.status!=='lobby'
     ?(mercy&&(S.stk||0)>0?`<span class="sideb STK ${(S.stk||0)>=10?'clx':''}">${ic('fire')} +${S.stk}</span>`
       :(S.extra||0)>0?`<span class="sideb AWX">${ic('fast-forward')} +${S.extra} giliran</span>`
-      :flip?`<span class="sideb ${sd}">${adIc(sd==='D'?'btn_flip_indicator_dark':'btn_flip_indicator_light')} ${sd==='D'?'Dark':'Light'}</span>`
+      :flip?`<span class="sideb ${sd}">${ic(sd==='D'?'moon-waning-crescent':'white-balance-sunny')} ${sd==='D'?'Dark':'Light'}</span>`
       :express?`<span class="sideb EX">${ic('flash')} R${S.round||1}</span>`
       :allwild?`<span class="sideb AW">${ic('cards-playing')} All Wild</span>`:'')
     :'';
   const hrPill=S.status!=='lobby'&&hrOn?`<span class="sideb HR" title="House Rules aktif: tumpuk kartu angka atau aksi yang sama">${ic('layers-triple')}<span class="hr-full"> House Rules</span><span class="hr-short" aria-hidden="true"> HR</span></span>`:'';
   const topBadge=modePill+hrPill;
-  const isHostNow=S.host===pid;
-  const chatBtnHtml=`<button type="button" class="cp-hud-btn" data-rc-btn data-icon="${rcUnread?'btn_chat_unread':'btn_chat'}" onclick="A.rchat()" aria-label="Chat room" title="Chat room"><span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button>`;
-  const sfxBtnHtml=`<button type="button" class="cp-hud-btn" id="sfxi" data-icon="${mute?'btn_sfx_off':'btn_sfx_on'}" onclick="A.snd()" aria-label="${mute?'Nyalakan efek suara (SFX)':'Matikan efek suara (SFX)'}" title="${mute?'Nyalakan efek suara (SFX)':'Matikan efek suara (SFX)'}"></button>`;
-  const bgmBtnHtml=`<button type="button" class="cp-hud-btn" id="bgmi" data-icon="${BGM.muted?'btn_bgm_off':'btn_bgm_on'}" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}"></button>`;
-  const exitBtnHtml=`<button type="button" class="cp-hud-btn" data-icon="${isHostNow?'btn_disband_room':'btn_leave_room'}" onclick="A.leave()" aria-label="${isHostNow?'Bubarkan & tutup room (Host)':'Keluar dari room'}" title="${isHostNow?'Bubarkan & tutup room (Host)':'Keluar dari room'}"></button>`;
-  const themeBtnHtml=`<button type="button" class="cp-hud-btn" data-icon="btn_theme_toggle" onclick="A.toggleThemeMode()" aria-label="Ganti cepat Mode Terang / Gelap" title="Ganti cepat Mode Terang / Gelap"></button>`;
-  const codePillHtml=`<button type="button" class="chipr cp-codepill" onclick="A.copy()" aria-label="Salin kode room ${room}" title="Salin kode room">${room}</button>`;
-  const bar=`<div class="bar cp-topbar"><span class="row">${chatBtnHtml}<span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${codePillHtml}</span><span class="row">${themeBtnHtml}${sfxBtnHtml}${bgmBtnHtml}${exitBtnHtml}</span></div>`;
+  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib ic-dk" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`)}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
   if(S.status==='lobby'){
-    ringSeen=false;const host=isHostNow,guest=isGuest(),waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
+    ringSeen=false;const host=S.host===pid,guest=isGuest(),waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
     const modeLabel=modeName(S.mode);
     const modeCls=express?'ex':flip?'fl':mercy?'nm':allwild?'aw':'';
     const modeIcon=express?'flash':flip?'sync':mercy?'fire':allwild?'cards-playing':'cards';
@@ -3814,12 +3687,12 @@ function renderNow(){
     const ruleBadge=host&&!allwild
       ?`<button type="button" class="mbadge mbtn ${hrOn?'hr':'std'}" onclick="A.pickRules()" title="Ubah peraturan permainan" aria-label="Aturan: ${ruleLabel}. Ketuk untuk mengganti peraturan">${ic(hrOn?'layers-triple':'cards-outline')} Aturan: ${ruleLabel} ${ic('pencil-outline')}</button>`
       :`<span class="mbadge ${hrOn?'hr':'std'}">${ic(hrOn?'layers-triple':'cards-outline')} Aturan: ${ruleLabel}</span>`;
-    el.innerHTML=`${bar}<div class="lgrid"><div class="card codec"><div class="codec-status">${adIc('signal_bars_good')}<span>Room Realtime Aktif</span></div><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
+    el.innerHTML=`${bar}<div class="lgrid"><div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
     <div class="badges"><span class="mbadge ${modeCls}">${ic(modeIcon)} Mode: ${modeLabel}</span>${ruleBadge}${S.locked?`<span class="mbadge lk">${ic('lock')} Terkunci</span>`:''}</div>
     <div class="mut" style="font-size:13px;margin-top:6px">Bagikan link atau kode ke temanmu · ${S.players.length}/${maxP} pemain</div>
     ${S.locked?`<div class="mut" style="font-size:12px;margin-top:3px">${ic('shield-key-outline')} Masuk lewat link undangan tidak perlu password</div>`:''}
-    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button><button class="g" onclick="A.shareLink(this)">${adIc('btn_share_room')} Bagikan</button><button onclick="A.copy(this)">${caIc('nav_icons/ui_copy_code','caic chip-ic sm')} Salin kode</button><button type="button" onclick="A.rulesInfo()">${adIc('btn_rules_info')} Panduan</button>${!guest&&S.players.length<maxP?`<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>`:''}${host?`<button onclick="A.roomPassModal()">${ic(S.locked?'lock-reset':'lock-plus-outline')} ${S.locked?'Password':'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>`:''}</div></div>
-    <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd cp-seat ${p.id===pid?'me-seat':''} ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')" title="Lihat profil ${esc(p.name)}">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span><span class="pcd-acts">${p.bot?adIc('badge_bot_ai'):''}${p.id===S.host?adIc('badge_host_crown'):adIc('badge_ready_check')}${vPeers.has(p.id)?adIc('btn_mic_on'):''}${host&&p.id!==pid?`<button type="button" class="cp-hud-btn pcd-kick" data-icon="btn_kick_player" onclick="event.stopPropagation();A.kickPlayer('${p.id}')" aria-label="Keluarkan ${esc(p.name)}" title="Keluarkan ${esc(p.name)}"></button>`:''}</span></div>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button><button class="g" onclick="A.shareLink(this)">${ic('share-variant')} Bagikan</button><button onclick="A.copy(this)">${caIc('nav_icons/ui_copy_code','caic chip-ic sm')} Salin kode</button>${!guest&&S.players.length<maxP?`<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>`:''}${host?`<button onclick="A.roomPassModal()">${ic(S.locked?'lock-reset':'lock-plus-outline')} ${S.locked?'Password':'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>`:''}</div></div>
+    <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')" title="Lihat profil ${esc(p.name)}">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
     ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+modeLabel}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}</div></div>${navHTML()}`;
     return
   }
@@ -3836,25 +3709,17 @@ function renderNow(){
   const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):selActive?(selCards.length===1?`1 kartu (${esc(selBaseLabel)}) dipilih. Ketuk kartu ${esc(selBaseLabel)} lain untuk menumpuk, atau tekan Keluarkan.`:`${selCards.length}x ${esc(selBaseLabel)} siap ditumpuk! ${stkSum.eff?stkSum.eff:(stkSum.nextCol?'Warna berikut: '+stkSum.nextCol:'')}`):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?(any?'Mainkan kartu yang cocok, atau tekan Lewati':'Tidak ada kartu cocok, tekan Lewati untuk mengakhiri giliran'):ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut · mainkan kartu atau ambil 1`:any?(hrOn?'Giliranmu! Mainkan 1 kartu, atau tumpuk kartu angka/aksi yang sama':'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1'):'Tidak ada kartu cocok, ketuk tumpukan untuk ambil 1 kartu'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
   const dm=descMode;
   const msgShort=!play?'':S.pend?(S.pend.to===pid?'Terima / Tantang?':'Menunggu '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih warna Roulette':esc(S.roul.toName)+' · Roulette'):S.needCol?(cur.id===pid?'Pilih warna':esc(cur.name)+' pilih warna'):selActive?(selCards.length===1?`1 kartu (${esc(selBaseLabel)}) · tumpuk / keluarkan`:`${selCards.length}x ${esc(selBaseLabel)}${stkSum.nextCol?' · '+stkSum.nextCol:''}`):mine?(stk>0?(any?`Tumpuk +${S.stkMin}+ / ambil +${stk}`:`Ambil +${stk}`):S.drew?(any?'Mainkan / Lewati':'Tekan Lewati'):ext>0?`Giliranmu (+${ext} ekstra)`:any?'Giliranmu':'Ambil 1 kartu'):esc(cur.name)+(ext>0?` (+${ext})`:'');
-  const bubHtml=dm==='off'?'':`<div class="bub cp-turnpill ${dm==='short'?'short':''}">${play?'<div id="twarn" class="twarn-bar" hidden></div>':''}${(dm==='short'?msgShort:msg)?`<b>${dm==='short'?msgShort:msg}</b>`:''}${dm==='normal'?`<small>${esc(S.log)}</small>`:''}${play?'<div class="tbar" aria-hidden="true"><i id="tbarf"></i></div>':''}</div>`;
+  const bubHtml=dm==='off'?'':`<div class="bub ${dm==='short'?'short':''}">${play?'<div id="twarn" class="twarn-bar" hidden></div>':''}${(dm==='short'?msgShort:msg)?`<b>${dm==='short'?msgShort:msg}</b>`:''}${dm==='normal'?`<small>${esc(S.log)}</small>`:''}${play?'<div class="tbar" aria-hidden="true"><i id="tbarf"></i></div>':''}</div>`;
   const hasMeHead=!!(bubHtml||play||(mine&&S.drew));
   const stkBarHtml=selActive?`<div class="stkbar" role="region" aria-label="Tumpukan kartu House Rules">
     <div class="stkinfo">
       <div class="stkchips">${selCards.map((idx,pos)=>{const f=face(me.hand[idx],sd),col=f[0],isBot=pos===0&&selCards.length>1,isTop=pos===selCards.length-1&&selCards.length>1;return `<span class="stkchip ${col}"><span class="stkn">${pos+1}</span><span>${esc(COL[col]||'')} ${esc(lab(f))}</span>${isBot?'<em>Bawah</em>':isTop?'<em>Atas</em>':''}</span>`}).join('<span class="stksep" aria-hidden="true">&#8250;</span>')}</div>
       <div class="stkmeta">${stkSum.eff?`<span>${esc(stkSum.eff)}</span>`:''}${stkSum.nextCol?`<span class="stknxt">Warna berikut: <b class="stkc ${face(me.hand[selCards[selCards.length-1]],sd)[0]}">${esc(stkSum.nextCol)}</b></span>`:''}</div>
     </div>
-    <div class="stkacts"><button type="button" class="stk-cancel" onclick="A.clearStack()">Batal</button><button type="button" class="p stk-go" onclick="A.playStack()">${adIc('btn_play_card')} Keluarkan ${selCards.length}</button></div>
+    <div class="stkacts"><button type="button" class="stk-cancel" onclick="A.clearStack()">Batal</button><button type="button" class="p stk-go" onclick="A.playStack()">${ic('layers-triple')} Keluarkan ${selCards.length}</button></div>
   </div>`:'';
   const mg=8;
-  const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>{
-    if(allwild)return (AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99);
-    if(handSortMode==='val'){
-      const va=a[2][0]==='W'?'~'+a[2]:a[2].slice(1)+a[2][0];
-      const vb=b[2][0]==='W'?'~'+b[2]:b[2].slice(1)+b[2][0];
-      return va<vb?-1:va>vb?1:0
-    }
-    return a[2]<b[2]?-1:1
-  });
+  const order=me.hand.map((c,i)=>[c,i,face(c,sd)]).sort((a,b)=>allwild?((AW_ORD[a[2]]??99)-(AW_ORD[b[2]]??99)):(a[2]<b[2]?-1:1));
   const tgt=ringTarget();let needAnim=false;if(!ringSeen){ringRot=tgt;ringSeen=true}else needAnim=true;
   const flw=follow();
   const seat=i=>{const p=S.players[i],r=flw?(meI-i+np)%np:(i-meI+np)%np,c=p.hand.length,isTurn=play&&i===S.turn;
@@ -3865,17 +3730,13 @@ function renderNow(){
     const aid=avatarIdOf(p);
     const avR=aid?resAttr(`${CA}/avatars/${aid}.svg`,'av'):null;
     const avBody=avR?`<img class="sav-av" src="${avR.src}"${avR.rk?` data-rk="${avR.rk}"`:''} alt="" draggable="false">`:esc((p.name||'?')[0].toUpperCase());
-    const hostCrown=p.id===S.host&&!(c===1&&!p.elim)?adIc('badge_host_crown','hi-crown'):'';
-    return `<div class="sx ${isTurn?'t':''} ${play&&!c&&!p.w&&!p.elim?'done':''} ${p.elim?'elim':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}"><div class="sav" style="--c:${colOf(p)}">${ptr}${hostCrown}${avBody}${badge}${danger}${seatCd}${c===1&&!p.elim?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${adIc('btn_mic_on')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
+    return `<div class="sx ${isTurn?'t':''} ${play&&!c&&!p.w&&!p.elim?'done':''} ${p.elim?'elim':''} ${speakers.has(p.id)?'spk':''} ${p.id===pid?'self':''}" data-p="${i}" data-r="${r}" data-u="${p.id}"><div class="sav" style="--c:${colOf(p)}">${ptr}${avBody}${badge}${danger}${seatCd}${c===1&&!p.elim?'<em class="uno">1!</em>':''}${vPeers.has(p.id)?`<span class="vi">${ic('microphone')}</span>`:''}</div><div class="nm">${esc(p.name)}${p.id===pid?' (kamu)':''}</div></div>`};
   const dl=S.discard.length,stack=S.discard.slice(-4).map((c,j,arr)=>{const ai=dl-arr.length+j,tp=j===arr.length-1,x=tp?0:(ai*31)%13-6,y=tp?0:(ai*17)%11-5,rz=tp?(ai*7)%9-4:(ai*53)%17-8,tl=tp?esc(nm(face(c,sd),S.color==='W'?'':S.color)):'';
     return card(c,tp?(S.color==='W'?'':S.color):'','',`style="--x:${x}px;--y:${y}px;--r:${rz}deg"${tp?` title="${tl}" data-rest="translate3d(${x}px,${y}px,0) rotateZ(${rz}deg) rotateX(14deg)"`:''}`,sd,S.mode)}).join('');
   const slotDraw=GFX.act?`<img class="slotbg" src="${IG}/table_zones/slot_draw_pile.svg" alt="" draggable="false">`:'';
   const slotDisc=GFX.act?`<img class="slotbg" src="${IG}/table_zones/slot_discard_pile.svg" alt="" draggable="false">`:'';
   const tblCls=`${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}`;
-  const emoUi=play&&GFX.act?`<button type="button" class="emobtn cp-hud-btn" data-icon="btn_emote_picker" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
-  const showUno=play&&!me.w&&!me.elim&&(n===1||(n===2&&mine));
-  const unoUi=showUno?`<button type="button" class="cp-uno-btn" onclick="A.shoutUno()" aria-label="Teriak UNO!" title="Teriak UNO!"></button>`:'';
-  const toolsUi=play?`<div class="cp-tools"><button type="button" class="cp-hud-btn" data-icon="btn_rules_info" onclick="A.rulesInfo()" aria-label="Panduan aturan mode aktif" title="Panduan aturan mode aktif"></button><button type="button" class="cp-hud-btn ${handSortMode==='val'?'sort-on':''}" data-icon="btn_sort_hand" onclick="A.toggleSort()" aria-label="Urutkan kartu (${handSortMode==='val'?'Angka':'Warna'})" title="Urutkan kartu (${handSortMode==='val'?'Angka':'Warna'})"></button>${canDraw?`<button type="button" class="cp-hud-btn ${!any?'draw-pulse':''}" data-icon="btn_draw_card" onclick="A.draw()" aria-label="${stk>0?'Ambil +'+stk+' kartu':'Ambil 1 kartu'}" title="${stk>0?'Ambil +'+stk+' kartu':'Ambil 1 kartu'}"></button>`:''}</div>`:'';
+  const emoUi=play&&GFX.act?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
   const isRoulPick=play&&S.roul&&S.roul.to===pid;
@@ -3894,22 +3755,22 @@ function renderNow(){
   const specText=me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.'
     :me.elim?'Kamu tereliminasi karena memegang 25+ kartu (Aturan Mercy)!'
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
-  const barInner=`<span class="row">${chatBtnHtml}<span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}${codePillHtml}</span><span class="row">${sfxBtnHtml}${bgmBtnHtml}${exitBtnHtml}</span>`;
+  const barInner=`<span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib ic-dk" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`)}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span>`;
   const drawHtml=`${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small>`;
   const discHtml=`${slotDisc}${stack}`;
   const seatsHtml=S.players.map((_,i)=>seat(i)).join('');
-  const meCls=`me cp-dock ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}`;
-  const meHtml=`<div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${adIc('btn_pass_turn')} Lewati</button>`:''}</div>${stkBarHtml}${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs"><i></i></div>`;
-  const ovHtml=`${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd></div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<div class="ov-tcd" data-tcd></div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({id:q.id,name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}${showChallenge?`<div class="ov"><div><div class="ov-tcd" data-tcd></div><div class="catch-wrap"><button type="button" class="cp-catch-btn" onclick="A.challengePend()" aria-label="Tangkap &amp; tantang lawan!" title="Tangkap &amp; tantang lawan!"></button></div><h3 style="margin:6px 0">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3><p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p><p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p><div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>${finBadgesHtml}<ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li>${rankBadge(x.rank)}<span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol><div class="fin-acts">${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?'Ke lobi':'Main lagi'}</button><button type="button" class="g" onclick="A.shareResult()">${adIc('btn_share_room')} Bagikan Hasil</button><button onclick="A.leave()">${adIc('btn_disband_room')} Tutup room</button></div>`:`<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="g" onclick="A.shareResult()">${adIc('btn_share_room')} Bagikan Hasil</button><button onclick="A.leave()">${adIc('btn_leave_room')} Keluar</button></div>`}</div></div></div>`:''}`;
+  const meCls=`me ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}`;
+  const meHtml=`<div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>${stkBarHtml}${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs"><i></i></div>`;
+  const ovHtml=`${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd></div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<div class="ov-tcd" data-tcd></div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({id:q.id,name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}${showChallenge?`<div class="ov"><div><div class="ov-tcd" data-tcd></div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3><p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p><p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p><div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>${finBadgesHtml}<ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li>${rankBadge(x.rank)}<span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol><div class="fin-acts">${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?'Ke lobi':'Main lagi'}</button><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Tutup room</button></div>`:`<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Keluar</button></div>`}</div></div></div>`:''}`;
 
   let gmEl=el.querySelector('.gm');
-  if(!gmEl||!$('#gseats')||!$('#gme')||!$('#gtools')||!$('#guno')){
+  if(!gmEl||!$('#gseats')||!$('#gme')){
     gameDomCache={};
-    el.innerHTML=`<div class="gm"><div class="tbg" id="gtbg" aria-hidden="true"></div><div class="bar cp-topbar" id="gbar"></div><div class="tbl" id="tbl"><div class="felt"></div><div id="gtrk" class="glayer"></div><div class="piles"><div class="ringw" id="gring"></div><div class="pile" id="gdpw"></div><div id="disc" class="d3"></div></div><div id="gseats" class="glayer"></div><div id="gtools" class="glayer"></div><div id="guno" class="glayer"></div><div id="gemo" class="glayer"></div></div><div class="me cp-dock" id="gme"></div></div><div id="gmov"></div>`;
+    el.innerHTML=`<div class="gm"><div class="tbg" id="gtbg" aria-hidden="true"></div><div class="bar" id="gbar"></div><div class="tbl" id="tbl"><div class="felt"></div><div id="gtrk" class="glayer"></div><div class="piles"><div class="ringw" id="gring"></div><div class="pile" id="gdpw"></div><div id="disc" class="d3"></div></div><div id="gseats" class="glayer"></div><div id="gemo" class="glayer"></div></div><div class="me" id="gme"></div></div><div id="gmov"></div>`;
     gmEl=el.querySelector('.gm')
   }
   const gc=gameDomCache;
-  const gtbg=$('#gtbg'),gbar=$('#gbar'),tblEl=$('#tbl'),gtrk=$('#gtrk'),gring=$('#gring'),gdpw=$('#gdpw'),discEl=$('#disc'),gseats=$('#gseats'),gtools=$('#gtools'),guno=$('#guno'),gemo=$('#gemo'),gme=$('#gme'),gmov=$('#gmov');
+  const gtbg=$('#gtbg'),gbar=$('#gbar'),tblEl=$('#tbl'),gtrk=$('#gtrk'),gring=$('#gring'),gdpw=$('#gdpw'),discEl=$('#disc'),gseats=$('#gseats'),gemo=$('#gemo'),gme=$('#gme'),gmov=$('#gmov');
   const tbgKey=`${S.mode}|${sd}|${GFX.q}`;
   gtbg.className='tbg '+tblCls;
   if(gc.tbgKey!==tbgKey){gtbg.innerHTML=tableBgHTML(S.mode,sd);gc.tbgKey=tbgKey}
@@ -3933,8 +3794,6 @@ function renderNow(){
   if(gc.discHtml!==discHtml){discEl.innerHTML=discHtml;gc.discHtml=discHtml}
   const seatsChanged=gc.seatsHtml!==seatsHtml;
   if(seatsChanged){gseats.innerHTML=seatsHtml;gc.seatsHtml=seatsHtml}
-  if(gc.toolsUi!==toolsUi){gtools.innerHTML=toolsUi;gc.toolsUi=toolsUi}
-  if(gc.unoUi!==unoUi){guno.innerHTML=unoUi;gc.unoUi=unoUi}
   const emoKey=play&&GFX.act?'1':'0';
   if(gc.emoKey!==emoKey){gemo.innerHTML=emoUi;gc.emoKey=emoKey}
   if(gc.meCls!==meCls){gme.className=meCls;gc.meCls=meCls}
