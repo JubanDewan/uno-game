@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='63';
+const APP_VER='64';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -1376,7 +1376,11 @@ function tickTurnTimer(){
 }
 
 /* ===== Firebase ===== */
-let lastServerS=null,optChain=Promise.resolve(),optInFlight=0,optPending=false,optExpectedSeq=0,optExpectedStatus='',optEpoch=0;
+let lastServerS=null,optChain=Promise.resolve(),optInFlight=0,optPending=false,optExpectedSeq=0,optExpectedStatus='',optEpoch=0,roomCreateP=null,roomCreateCode=null;
+async function waitRoomReady(code=room){
+  if(roomCreateP&&code&&roomCreateCode===code)return await roomCreateP;
+  return true
+}
 const cloneState=s=>s?JSON.parse(JSON.stringify(s)):null;
 function sameGameView(a,b){
   if(!a||!b)return false;
@@ -1407,6 +1411,7 @@ function applyRoomState(prev,next,{optimistic=false,skipFx=false}={}){
   turnAnim=null
 }
 async function act(fn,code=room){
+  if(!(await waitRoomReady(code)))return false;
   try{
     await runTransaction(db,async t=>{
       const ref=doc(db,'rooms',code),sn=await t.get(ref);
@@ -1458,9 +1463,8 @@ const delRoom=async c=>{
   try{const q=await getDocs(collection(db,'rooms',c,'chat'));await Promise.all(q.docs.map(d=>deleteDoc(doc(db,'rooms',c,'chat',d.id))))}catch(e){}
   try{await deleteDoc(doc(db,'rooms',c));return true}catch(e){return false}
 };
-function enter(code){
-  room=code;st.set('room',code);unsub&&unsub();
-  lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;
+function attachRoomSub(code){
+  unsub&&unsub();
   unsub=onSnapshot(doc(db,'rooms',code),sn=>{
     const prev=S;
     if(!sn.exists()){const l=leaving;detach();if(!l)toast('Room ditutup oleh host');return}
@@ -1485,6 +1489,17 @@ function enter(code){
     }
     applyRoomState(prev,srv,{optimistic:false,skipFx:sameSeqReconcile})
   },e=>{detach();toast('Firestore error: '+e.code)})
+}
+function enter(code,initialState=null,{deferSub=false}={}){
+  room=code;if(!deferSub)st.set('room',code);
+  unsub&&unsub();unsub=null;
+  lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();
+  if(initialState){
+    const init=cloneState(initialState);
+    optPending=true;optExpectedSeq=init.tSeq||0;optExpectedStatus=init.status||'';
+    applyRoomState(null,init,{optimistic:true,skipFx:true})
+  }
+  if(!deferSub)attachRoomSub(code)
 }
 function detach(){cancelCardDrag();syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
@@ -1652,16 +1667,18 @@ async function joinCode(code,opts={}){
     if(!pwVerified)return false
   }
   if(room){leaving=true;await act(s=>removeP(s,pid));detach()}
+  let joinedState=null;
   const done=await act(s=>{
-    if(s.pids.includes(pid))return false;
+    if(s.pids.includes(pid)){joinedState=cloneState(s);return false}
     if(s.locked&&!(invToken&&s.inv&&invToken===s.inv)&&!pwVerified)throw'Room memerlukan password';
     const mp=maxPlayersOf(s.mode);
     if(s.players.length>=mp)throw`Room penuh (maks. ${mp} pemain)`;
-    s.players.push({id:pid,name,hand:[],c:ME.color,w:s.status==='lobby'?0:1});s.pids.push(pid)
+    s.players.push({id:pid,name,hand:[],c:ME.color,w:s.status==='lobby'?0:1});s.pids.push(pid);
+    joinedState=cloneState(s)
   },code);
   if(done){
     pastedInv=null;
-    enter(code);
+    enter(code,joinedState);
     if(opts&&opts.fromLink&&rData.locked&&linkBypass)toast('Berhasil gabung lewat link (tanpa password)','ok');
     return true
   }
@@ -1672,19 +1689,34 @@ const A=window.A={
   create(){openModePicker(false)},
   pickMode(){openModePicker(true)},
   pickRules(){if(S&&S.host===pid&&S.status==='lobby')openRulesPicker(S.mode||'classic',{forLobby:true,fromBadge:true})},
-  async createMode(mode='classic',pw='',rules='standard'){
-    const name=myName();if(!name)return;
+  createMode(mode='classic',pw='',rules='standard'){
+    const name=myName();if(!name)return Promise.resolve(false);
     const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
     const cleanPw=String(pw||'').trim().slice(0,20),locked=cleanPw.length>0,inv=mkInvToken();
     const safeRules=mode==='allwild'?'standard':(rules==='house'?'house':'standard');
     const base={host:pid,status:'lobby',mode,rules:safeRules,side:'L',pids:[pid],players:[{id:pid,name,hand:[],c:ME.color}],draw:[],discard:[],turn:0,dir:1,color:'R',drew:false,pend:null,needCol:false,stk:0,stkMin:0,roul:null,elimSeq:0,extra:0,lastMulti:null,scores:{},round:1,roundPts:0,log:'',winner:null,locked,pwHash:locked?hashRoomPw(code,cleanPw):'',inv,tSeq:0,tAt:0};
-    try{
-      await setDoc(doc(db,'rooms',code),base);
-      enter(code);
-      if(locked)toast('Room berpassword dibuat · bagikan link agar teman langsung masuk','ok');
-      else if(safeRules==='house')toast('Room dibuat dengan aturan House Rules','ok')
-    }
-    catch(e){toast('Gagal membuat room: '+(e.code||e.message))}
+    enter(code,base,{deferSub:true});
+    const myEpoch=optEpoch;
+    if(locked)toast('Room berpassword dibuat · bagikan link agar teman langsung masuk','ok');
+    else if(safeRules==='house')toast('Room dibuat dengan aturan House Rules','ok');
+    roomCreateCode=code;
+    const p=setDoc(doc(db,'rooms',code),base).then(()=>{
+      if(roomCreateP===p){roomCreateP=null;roomCreateCode=null}
+      if(room!==code||myEpoch!==optEpoch||leaving)return true;
+      st.set('room',code);
+      attachRoomSub(code);
+      return true
+    }).catch(e=>{
+      if(roomCreateP===p){roomCreateP=null;roomCreateCode=null}
+      if(room===code&&myEpoch===optEpoch){
+        detach();
+        toast('Gagal membuat room: '+(e.code||e.message));
+        sfx('err')
+      }
+      return false
+    });
+    roomCreateP=p;
+    return p
   },
   roomPassModal(){
     if(!room||!S||S.host!==pid||S.status!=='lobby')return;
@@ -1728,12 +1760,20 @@ const A=window.A={
     });
     if(ok)toast('Diubah ke '+modeRuleLabel(mode,safeRules),'ok')
   },
-  join(){
+  async join(b){
+    const btn=b||$('#jbtn');
+    if(btn&&btn.disabled)return false;
     const el=$('#code'),raw=el?el.value:'';
     const parsed=parseRoomInput(raw);
-    if(!parsed)return joinCode(raw);
-    const inv=parsed.inv||(pastedInv&&pastedInv.code===parsed.code?pastedInv.inv:'');
-    return joinCode(parsed.code,{inv,fromLink:!!inv})
+    const old=btn?btn.innerHTML:'';
+    if(btn){btn.disabled=true;btn.innerHTML=ic('loading mdi-spin')+' Masuk…'}
+    try{
+      if(!parsed)return await joinCode(raw);
+      const inv=parsed.inv||(pastedInv&&pastedInv.code===parsed.code?pastedInv.inv:'');
+      return await joinCode(parsed.code,{inv,fromLink:!!inv})
+    }finally{
+      if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=old}
+    }
   },
   codeInput(el){
     if(!el)return;
@@ -1769,7 +1809,9 @@ const A=window.A={
     const code=room;
     if(S&&S.host===pid){
       if(!(await askConfirm({title:'Tutup room?',text:'Semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, tutup',icon:'alert',danger:true})))return;
-      leaving=true;if(!(await delRoom(code))){leaving=false;return toast('Gagal menutup room — periksa rules Firestore')}
+      leaving=true;
+      const created=await waitRoomReady(code);
+      if(created&&!(await delRoom(code))){leaving=false;return toast('Gagal menutup room, periksa rules Firestore')}
     }else if(S){leaving=true;await act(s=>removeP(s,pid))}
     detach()
   },
@@ -2811,8 +2853,10 @@ Object.assign(A,{
   },
   async sendInvite(uid){
     if(!room||!S)return;
-    const btn=$(`#ib_${uid}`);if(btn)btn.disabled=true;
+    const code=room,btn=$(`#ib_${uid}`);if(btn)btn.disabled=true;
     try{
+      if(!(await waitRoomReady(code)))throw'Gagal menyiapkan room';
+      if(room!==code||!S)return;
       const g=await getDoc(doc(db,'players',uid,'friends',pid));
       if(!g.exists())throw'Temanmu belum menambahkanmu balik sebagai teman';
       const ml=modeRuleLabel(S.mode,S.rules);
@@ -2821,12 +2865,12 @@ Object.assign(A,{
         from:pid,
         name:ME.name,
         username:ME.username||'',
-        room:room,
+        room:code,
         inv:(S&&S.inv)||'',
         mode:S.mode||'classic',
         rules:isHouseRules(S)?'house':'standard',
         modeLabel:ml,
-        text:`mengundangmu bermain ${ml} (${room})`,
+        text:`mengundangmu bermain ${ml} (${code})`,
         ts:Date.now()
       });
       toast('Undangan terkirim!');
@@ -2967,7 +3011,7 @@ function listenRoomChat(code){
   rcUn&&rcUn();rcMsgs=[];rcUnread=0;rcFirst=true;
   rcUn=onSnapshot(query(collection(db,'rooms',code,'chat'),orderBy('ts','desc'),limit(50)),sn=>{
     rcMsgs=sn.docs.map(d=>d.data()).reverse();
-    if(rcFirst){rcFirst=false;updRc();return}
+    if(rcFirst){rcFirst=false;updRc();if(rcOpen)renderRC();return}
     const fresh=sn.docChanges().filter(c=>c.type==='added'&&c.doc.data().from!==pid).map(c=>c.doc.data());
     fresh.forEach(x=>{if(x.emote)showSeatEmote(x.from,x.emote)});
     if(rcOpen){renderRC();if(fresh.length)sfx('chat')}
@@ -3069,12 +3113,14 @@ Object.assign(A,{
     const hit=EMOTES.find(x=>x[0]===id);if(!hit||!room)return;
     if(!checkRoomCd())return;
     startRoomCd();
-    const p=$('#emopop');if(p)p.hidden=true;
+    const code=room,p=$('#emopop');if(p)p.hidden=true;
     showSeatEmote(pid,id);sfx('chat',{pitch:1.16});
-    try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,emote:id,text:hit[1],ts:Date.now()})}catch(e){toast(errMsg(e))}
+    if(!(await waitRoomReady(code)))return;
+    try{await addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,emote:id,text:hit[1],ts:Date.now()})}catch(e){toast(errMsg(e))}
   },
-  async rsend(){const el=$('#rci'),t=el?el.value.trim():'';if(!t||!room)return;if(!checkRoomCd())return;startRoomCd();el.value='';sfx('chat',{pitch:1.06});
-    try{await addDoc(collection(db,'rooms',room,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
+  async rsend(){const el=$('#rci'),t=el?el.value.trim():'';if(!t||!room)return;if(!checkRoomCd())return;startRoomCd();el.value='';const code=room;sfx('chat',{pitch:1.06});
+    if(!(await waitRoomReady(code)))return;
+    try{await addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
   close(){chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
@@ -3304,19 +3350,19 @@ function zoomTo(){
     const d=zt&&zt.dirty;zt=null;if(d){renderNow();lastKind=screenKind()}maybeDeal();resumeTurnTimerIfReady()};
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4000);
   const eOut='cubic-bezier(.55,0,.85,.4)',eIn='cubic-bezier(.15,.75,.2,1)',sc=r=>`scale(${2*r/100})`;
-  f.animate([{transform:'scale(.55)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'forwards'});
-  rg.animate([{transform:sc(R)},{transform:'scale(0)'}],{duration:360,easing:eOut,fill:'forwards'});
-  el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:360,easing:eOut,fill:'forwards'}).finished.then(()=>{
+  f.animate([{transform:'scale(.55)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:140,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'forwards'});
+  rg.animate([{transform:sc(R)},{transform:'scale(0)'}],{duration:260,easing:eOut,fill:'forwards'});
+  el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:260,easing:eOut,fill:'forwards'}).finished.then(()=>{
     prepAmb();
     renderNow();lastKind=screenKind();zt.dirty=false;
     setTimeout(()=>{
       if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
       [el,f,rg].forEach(n=>n.getAnimations().forEach(a=>a.cancel()));
-      f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(14)',opacity:0}],{duration:280,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
-      rg.animate([{transform:'scale(0)'},{transform:sc(R)}],{duration:440,easing:eIn});
-      if(!document.documentElement.classList.contains('ing')){bloomAmb(120);bt=setTimeout(pulseStageIn,90)}
-      el.animate([{clipPath:circ(0)},{clipPath:circ(R)}],{duration:440,easing:eIn}).finished.then(fin).catch(fin)
-    },70)
+      f.animate([{transform:'scale(1)',opacity:1},{transform:'scale(14)',opacity:0}],{duration:220,easing:'cubic-bezier(.55,0,.9,.45)',fill:'forwards'});
+      rg.animate([{transform:'scale(0)'},{transform:sc(R)}],{duration:340,easing:eIn});
+      if(!document.documentElement.classList.contains('ing')){bloomAmb(90);bt=setTimeout(pulseStageIn,60)}
+      el.animate([{clipPath:circ(0)},{clipPath:circ(R)}],{duration:340,easing:eIn}).finished.then(fin).catch(fin)
+    },40)
   }).catch(fin)
 }
 function maybeDeal(){
@@ -3400,7 +3446,7 @@ function renderNow(){
     <section class="stats">${[['stat_main',ME.games,'Main'],['stat_menang',ME.wins,'Menang'],['stat_rasio',wr+'%','Rasio'],['stat_poin',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip"><img class="stic" src="${CA}/stats_badges/${i}.svg" alt="" draggable="false"><b>${v}</b><small>${l}</small></div>`).join('')}</section>
     ${guest?`<section class="card"><b>Akun Guest</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Hubungkan Google untuk membuka leaderboard, membuat username <code>@</code>, dan mengamankan progresmu.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></section>`:''}</div>
     <div class="hright col"><button class="p big sheen need" onclick="A.create()">${caIc('nav_icons/ui_room_create','caic chip-ic')} Buat room baru</button>
-    <div class="row"><input id="code" placeholder="KODE / LINK" maxlength="240" autocapitalize="characters" autocomplete="off" oninput="A.codeInput(this)" onkeydown="if(event.key==='Enter')A.join()" style="text-align:center;letter-spacing:3px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode atau link room" title="Tempel kode atau link room">${ic('content-paste')}</button><button class="g need" onclick="A.join()">${caIc('nav_icons/ui_room_join','caic chip-ic sm')} Gabung</button></div>
+    <div class="row"><input id="code" placeholder="KODE / LINK" maxlength="240" autocapitalize="characters" autocomplete="off" oninput="A.codeInput(this)" onkeydown="if(event.key==='Enter')A.join()" style="text-align:center;letter-spacing:3px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode atau link room" title="Tempel kode atau link room">${ic('content-paste')}</button><button id="jbtn" class="g need" onclick="A.join(this)">${caIc('nav_icons/ui_room_join','caic chip-ic sm')} Gabung</button></div>
     <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
     <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">Card+ v${APP_VER}</div></div></div>${navHTML(1)}`;
     stat();return
