@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='60';
+const APP_VER='61';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -206,6 +206,13 @@ function loadGfx(){
   return{q,amb:g&&g.amb!=null?!!g.amb:!!base.amb,anim:animDef,act:g&&g.act!=null?!!g.act:!!base.act,shad:g&&g.shad!=null?!!g.shad:!!base.shad,av:g&&g.av!=null?!!g.av:!!base.avOn}
 }
 let GFX=loadGfx();
+const DESC_MODES={
+  normal:{n:'Normal',ic:'text-box-outline',d:'Tampilkan info giliran dan riwayat aksi lengkap seperti saat ini.'},
+  short:{n:'Ringkas',ic:'text-short',d:'Persingkat status bawah menjadi 1 baris tanpa riwayat panjang.'},
+  off:{n:'Nonaktif',ic:'eye-off-outline',d:'Sembunyikan kotak deskripsi bawah agar meja dan kartu lebih lega.'}
+};
+const DESC_ORDER=['normal','short','off'];
+let descMode=(()=>{const v=st.get('uno_desc');return DESC_MODES[v]?v:'normal'})();
 function applyGfx(){
   const cl=document.documentElement.classList;
   ['gfx-superlow','gfx-low','gfx-med','gfx-high'].forEach(c=>cl.remove(c));
@@ -1319,7 +1326,7 @@ function updateTurnTimerUI(){
   if(warnEl){
     if(isMe&&warn&&sec>0){
       warnEl.hidden=false;
-      warnEl.textContent=`Peringatan! Sisa ${sec} detik — segera keluarkan kartu!`
+      warnEl.textContent=descMode==='short'?`Sisa ${sec} detik!`:`Peringatan! Sisa ${sec} detik, segera keluarkan kartu!`
     }else{
       warnEl.hidden=true;
       warnEl.textContent=''
@@ -2911,6 +2918,9 @@ function openSettings(){
   <label class="mut">Animasi &amp; elemen visual (hemat performa)</label>
   <div class="gtogs">${[['amb','Latar animasi &amp; kartu terbang'],['anim','Animasi transisi &amp; kartu'],['act','Efek komik, panah &amp; emote'],['shad','Bayangan, blur &amp; kilau UI'],['av','Avatar karakter bergambar']].map(([k,l])=>`<button type="button" class="gtog ${GFX[k]?'on':''}" data-gt="${k}" aria-pressed="${!!GFX[k]}" onclick="A.gfxTog('${k}')"><span>${l}</span><em>${GFX[k]?'Nyala':'Mati'}</em></button>`).join('')}</div>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
+  <label class="mut">Deskripsi di bawah layar saat bermain</label>
+  <div class="dseg" role="group" aria-label="Tampilan deskripsi bawah layar">${DESC_ORDER.map(k=>`<button type="button" class="gbtn dbtn ${descMode===k?'sel':''}" data-dm="${k}" aria-pressed="${descMode===k}" onclick="A.descMode('${k}')">${DESC_MODES[k].n}</button>`).join('')}</div>
+  <p id="descd" class="mut" style="font-size:12px;margin:4px 0 8px">${DESC_MODES[descMode].d}</p>
   <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
   <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
@@ -2960,6 +2970,18 @@ Object.assign(A,{
   close(){chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
+  descMode(m){
+    if(!DESC_MODES[m])return;
+    descMode=m;st.set('uno_desc',m);
+    document.querySelectorAll('.dbtn').forEach(b=>{const on=b.dataset.dm===m;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
+    const d=$('#descd');if(d)d.textContent=DESC_MODES[m].d;
+    if(room&&S&&S.status!=='lobby')renderNow()
+  },
+  cycleDesc(){
+    const next=DESC_ORDER[(DESC_ORDER.indexOf(descMode)+1)%DESC_ORDER.length];
+    A.descMode(next);
+    toast('Deskripsi bawah: '+DESC_MODES[next].n)
+  },
   gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   zoom(){A.gfxTog('anim')},
@@ -3319,6 +3341,10 @@ function renderNow(){
   const stkSum=selActive?stackedEffectSummary(S,selCards,me.hand):null;
   const selBaseLabel=selActive?valLabel(face(me.hand[selCards[0]],sd)):'';
   const msg=!play?'':S.pend?(S.pend.to===pid?'Pilih Terima atau Tantang!':'Menunggu keputusan '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih satu warna Roulette!':esc(S.roul.toName)+' memilih warna Roulette'):S.needCol?(cur.id===pid?'Pilih warna pembuka!':esc(cur.name)+' memilih warna'):selActive?(selCards.length===1?`1 kartu (${esc(selBaseLabel)}) dipilih. Ketuk kartu ${esc(selBaseLabel)} lain untuk menumpuk, atau tekan Keluarkan.`:`${selCards.length}x ${esc(selBaseLabel)} siap ditumpuk! ${stkSum.eff?stkSum.eff:(stkSum.nextCol?'Warna berikut: '+stkSum.nextCol:'')}`):mine?(stk>0?(any?`Tumpuk kartu +${S.stkMin} atau lebih, atau ambil +${stk}!`:`Ambil +${stk} kartu dari tumpukan`):S.drew?(any?'Mainkan kartu yang cocok, atau tekan Lewati':'Tidak ada kartu cocok, tekan Lewati untuk mengakhiri giliran'):ext>0?`Giliranmu! Masih ada ${ext+1} giliran berturut-turut · mainkan kartu atau ambil 1`:any?(hrOn?'Giliranmu! Mainkan 1 kartu, atau tumpuk kartu angka/aksi yang sama':'Giliranmu! Mainkan kartu atau ketuk tumpukan untuk ambil 1'):'Tidak ada kartu cocok, ketuk tumpukan untuk ambil 1 kartu'):'Giliran '+esc(cur.name)+(ext>0?` (+${ext} giliran ekstra)`:'');
+  const dm=descMode;
+  const msgShort=!play?'':S.pend?(S.pend.to===pid?'Terima / Tantang?':'Menunggu '+esc(S.pend.toName)):S.roul?(S.roul.to===pid?'Pilih warna Roulette':esc(S.roul.toName)+' · Roulette'):S.needCol?(cur.id===pid?'Pilih warna':esc(cur.name)+' pilih warna'):selActive?(selCards.length===1?`1 kartu (${esc(selBaseLabel)}) · tumpuk / keluarkan`:`${selCards.length}x ${esc(selBaseLabel)}${stkSum.nextCol?' · '+stkSum.nextCol:''}`):mine?(stk>0?(any?`Tumpuk +${S.stkMin}+ / ambil +${stk}`:`Ambil +${stk}`):S.drew?(any?'Mainkan / Lewati':'Tekan Lewati'):ext>0?`Giliranmu (+${ext} ekstra)`:any?'Giliranmu':'Ambil 1 kartu'):esc(cur.name)+(ext>0?` (+${ext})`:'');
+  const bubHtml=dm==='off'?'':`<div class="bub ${dm==='short'?'short':''}">${play?'<div id="twarn" class="twarn-bar" hidden></div>':''}${(dm==='short'?msgShort:msg)?`<b>${dm==='short'?msgShort:msg}</b>`:''}${dm==='normal'?`<small>${esc(S.log)}</small>`:''}${play?'<div class="tbar" aria-hidden="true"><i id="tbarf"></i></div>':''}</div>`;
+  const hasMeHead=!!(bubHtml||play||(mine&&S.drew));
   const stkBarHtml=selActive?`<div class="stkbar" role="region" aria-label="Tumpukan kartu House Rules">
     <div class="stkinfo">
       <div class="stkchips">${selCards.map((idx,pos)=>{const f=face(me.hand[idx],sd),col=f[0],isBot=pos===0&&selCards.length>1,isTop=pos===selCards.length-1&&selCards.length>1;return `<span class="stkchip ${col}"><span class="stkn">${pos+1}</span><span>${esc(COL[col]||'')} ${esc(lab(f))}</span>${isBot?'<em>Bawah</em>':isTop?'<em>Atas</em>':''}</span>`}).join('<span class="stksep" aria-hidden="true">&#8250;</span>')}</div>
@@ -3348,6 +3374,7 @@ function renderNow(){
   const tblCls=`${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}`;
   const tblBg=`<div class="tbg ${tblCls}" aria-hidden="true">${tableBgHTML(S.mode,sd)}</div>`;
   const emoUi=play&&GFX.act?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
+  const descBtnUi=play?`<button type="button" class="descbtn ${dm==='off'?'muted':''}" onclick="A.cycleDesc()" aria-label="Deskripsi bawah: ${DESC_MODES[dm].n}. Ketuk untuk mengubah" title="Deskripsi bawah: ${DESC_MODES[dm].n} (ketuk untuk ganti)">${ic(DESC_MODES[dm].ic)}</button>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
   const isRoulPick=play&&S.roul&&S.roul.to===pid;
@@ -3367,8 +3394,8 @@ function renderNow(){
   <div class="tbl ${tblCls}" id="tbl" data-n="${np}"><div class="felt"></div>
    ${trkSvg}
    <div class="piles">${ring}<div class="pile">${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${slotDisc}${stack}</div></div>
-   ${S.players.map((_,i)=>seat(i)).join('')}${emoUi}</div>
-  <div class="me ${mine?'t':''} ${selActive?'stacking':''}"><div class="mehead"><div class="bub">${play?'<div id="twarn" class="twarn-bar" hidden></div>':''}${msg?`<b>${msg}</b>`:''}<small>${esc(S.log)}</small>${play?'<div class="tbar" aria-hidden="true"><i id="tbarf"></i></div>':''}</div>${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span>${Math.ceil(turnRemainingMs()/1000)}d</span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
+   ${S.players.map((_,i)=>seat(i)).join('')}${descBtnUi}${emoUi}</div>
+  <div class="me ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}"><div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span>${Math.ceil(turnRemainingMs()/1000)}d</span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${stkBarHtml}
   ${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs"><i></i></div></div></div>
   ${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd>${Math.ceil(turnRemainingMs()/1000)}d</div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}

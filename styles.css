@@ -156,7 +156,7 @@ html.gfx-med #amb .amb-halo,html.gfx-med #amb .amb-sp,html.gfx-med #amb i:nth-of
 html.no-afx .sx.t .sav:after{display:none!important}
 html.no-afx .sx.t .sav{outline:3px solid var(--Y);outline-offset:2px}
 html.no-shad .ov,html.no-shad .dov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
+html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .descbtn,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
 html.no-shad .tbg::after,html.no-shad .codec::after,html.no-shad button.sheen::after{display:none!important}
 html.no-shad img,html.no-shad .d3 .c:last-child,html.no-shad .dtop{filter:none!important}
 html.no-shad .c,html.no-shad .c.img{box-shadow:0 0 0 2px var(--ol)!important}
@@ -191,7 +191,7 @@ button.sheen:not(:disabled)::after{content:'';position:absolute;top:0;bottom:0;l
 html.nomotion h1.logo span,html.nomotion .hero .hc,html.nomotion .avb .av,html.nomotion .codec::after,html.nomotion button.sheen::after,html.nomotion .codec .code,html.nomotion .pcd,html.nomotion .pcd .av,html.nomotion .pcd .mdi-crown,html.nomotion .waitcards span{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   .dbox.dg,.dbox.rpick,.dov{animation:none!important}
-  .ropt,.stkbar,.hand .c,button.mbadge.mbtn{transition:none!important}
+  .ropt,.stkbar,.hand .c,button.mbadge.mbtn,.descbtn{transition:none!important}
 }
 
 /* ===== Kartu ===== */
@@ -309,6 +309,7 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 10px);margin:0;min-wid
 .th[data-th=malam]{background-position:0% 75%}.th[data-th=hutan]{background-position:33.3333% 75%}.th[data-th=anggur]{background-position:66.6667% 75%}.th[data-th=aurora]{background-position:100% 75%}
 .th[data-th=galaksi]{background-position:0% 100%}.th[data-th=fajar]{background-position:33.3333% 100%}.th[data-th=neon]{background-position:66.6667% 100%}.th[data-th=lava]{background-position:100% 100%}
 .gseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.dseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
 .gbtn{min-width:0;padding:8px 4px;min-height:44px;font-size:12px;border-radius:14px;background:var(--pn2);color:var(--fg)}
 .gbtn.sel{background:linear-gradient(180deg,#ffd447 0%,var(--Y) 100%);color:#241700;border-color:var(--ol)}
 .gtogs{display:flex;flex-direction:column;gap:7px;margin:6px 0 8px}
@@ -510,6 +511,10 @@ html.climax-mercy .felt{border-color:rgba(255,149,0,.58)!important;box-shadow:in
 .afx-txt{position:absolute;font:700 clamp(24px,7vw,42px)/1 var(--fd);font-style:italic;color:#fff;letter-spacing:.5px;-webkit-text-stroke:5px var(--ol);paint-order:stroke fill;text-shadow:0 4px 0 var(--ol)}
 .emobtn{position:absolute;right:4px;bottom:4px;z-index:6;width:40px;height:40px;min-height:40px;padding:4px;border-radius:50%;background:var(--pn);border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
 .emobtn img{width:24px;height:24px;display:block;pointer-events:none}
+.descbtn{position:absolute;left:4px;bottom:4px;z-index:6;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--pn);color:var(--fg);border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
+.descbtn::after{content:'';position:absolute;inset:-3px}
+.descbtn .mdi{font-size:20px}
+.descbtn.muted{background:var(--pn2);color:var(--mut)}
 .emopop{position:absolute;right:4px;bottom:50px;z-index:14;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:var(--pn);border:3px solid var(--ol);box-shadow:0 6px 0 var(--ol),0 14px 28px rgba(0,0,0,.28);animation:dpop .2s var(--spring)}
 .emopop button,.emobar button{width:40px;height:40px;min-height:40px;padding:4px;border-radius:14px;border:2.5px solid var(--ln);box-shadow:0 3px 0 var(--ol);background:var(--pn2)}
 .emobtn.cd,.emopop button.cd,.emobar button.cd{opacity:.48;filter:grayscale(.35)}
@@ -526,6 +531,17 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
 .mehead{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 4px;min-width:0}
 .bub{flex:1;text-align:center;background:var(--pn);border:3px solid var(--ol);border-radius:20px;box-shadow:0 4px 0 var(--ol),var(--bevel);padding:6px 12px;font-size:14px;line-height:1.3;min-width:0}
 .bub b{display:block;font-family:var(--fd);overflow-wrap:anywhere}.bub small{display:block;color:var(--mut);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bub.short{padding:4px 10px;border-radius:15px;font-size:13px;line-height:1.25}
+.bub.short b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub.short .tbar{height:4px;margin-top:3px}
+.bub.short .twarn-bar{font-size:10.5px;padding:1px 8px;margin-bottom:2px}
+.me.desc-short .hand{padding-top:22px}
+.me.desc-short .stkmeta,.me.desc-off .stkmeta{display:none}
+.me.desc-short .stkbar,.me.desc-off .stkbar{padding:6px 8px;gap:6px}
+.me.desc-off .mehead{justify-content:flex-end;gap:6px;padding:0 6px}
+.me.desc-off.no-head .mehead{display:none}
+.me.desc-off .ttimer{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:12px}
+.me.desc-off .hand{padding-top:18px}
 .me.t .bub{background:linear-gradient(180deg,#ffd447 0%,var(--Y) 100%);color:#241700}.me.t .bub small{color:#3c2700}
 .me.twarn .bub{background:linear-gradient(180deg,#ff5e62 0%,var(--R) 100%);color:#fff;box-shadow:0 0 0 3px rgba(255,77,79,.45),0 4px 0 var(--ol)}
 .me.twarn .bub small{color:rgba(255,255,255,.92)}
@@ -616,7 +632,7 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .stats{gap:6px}.chip{padding:8px 3px 6px}.chip .mdi{width:32px;height:32px;font-size:18px}.chip .stic{width:32px;height:32px}.chip b{font-size:15px}
   .plg{gap:8px}.pcd{padding:8px 10px}
   .ths{gap:6px}.th{aspect-ratio:auto;height:44px;min-height:44px;font-size:11px;padding:0 3px 7px}.th.sel::before{width:14px;height:14px;top:3px;right:3px}
-  .gseg{gap:4px}.gbtn{font-size:11px;padding:6px 2px}.gtog{font-size:12.5px;padding:8px 10px}
+  .gseg,.dseg{gap:4px}.gbtn{font-size:11px;padding:6px 2px}.gtog{font-size:12.5px;padding:8px 10px}
   #code{letter-spacing:2px!important;padding:10px 8px}
 }
 @media(orientation:landscape) and (max-height:520px){
@@ -640,12 +656,18 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .tptr{display:none}
   .mdng{width:19px;height:19px;bottom:-5px;left:-8px}
   .emobtn{width:34px;height:34px;min-height:34px;right:2px;bottom:2px}.emobtn img{width:20px;height:20px}
+  .descbtn{width:34px;height:34px;min-height:34px;left:2px;bottom:2px}.descbtn .mdi{font-size:17px}
   .emopop{bottom:40px;padding:6px;gap:4px}.emopop button{width:34px;height:34px;min-height:34px}.emopop button img{width:22px;height:22px}
   .mwic{width:40px;height:40px;margin-bottom:4px}
   .finban{max-height:50px}
   .sav .cnt{min-width:21px;height:21px;font-size:11px;top:-7px;right:-8px;border-width:2.5px}
   .sx{width:58px}.sx .nm{display:none}.pile small{display:none}
   .me{display:grid;grid-template-columns:minmax(148px,28%) minmax(0,1fr);grid-template-areas:"b h" "b s";column-gap:10px;align-items:end;padding-bottom:2px}
+  .me.desc-short{grid-template-columns:minmax(114px,22%) minmax(0,1fr)}
+  .me.desc-off{grid-template-columns:auto minmax(0,1fr)}
+  .me.desc-off.no-head{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "s"}
+  .me.desc-off .mehead{justify-content:flex-end;align-items:flex-start;padding:0 0 2px}
+  .me.desc-off .hand{padding-top:12px}
   .me.stacking{grid-template-areas:"b k" "b h" "b s"}
   .stkbar{grid-area:k;margin:0 0 2px;padding:4px 8px;border-radius:14px;gap:6px;flex-wrap:nowrap}
   .stkinfo{flex:1 1 auto}
