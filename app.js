@@ -1,10 +1,11 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
-import { computeMatchBadges, renderVictoryPoster, renderProfilePoster, canvasToBlob, sharePosterBlob, downloadPosterBlob, copyPosterBlob } from './poster.js?v=66';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='66';
+const APP_VER='67';
+let posterModP=null;
+const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -388,13 +389,22 @@ function preloadDeck(mode){
     EMOTES.forEach(([id])=>extraUrls.add(`${IG}/emotes/emote_${id}.svg`))
   }
   const cList=[...cardUrls],eList=[...extraUrls];
-  const load=()=>{
-    if(tier.cw>0){cList.forEach(u=>rasterizeUrl(u,tier.cw,tier.ch,tier.q,`${GFX.q}:card:${u}`))}
-    else{for(const u of cList){const im=new Image();im.decoding='async';im.src=u}}
-    for(const u of eList){const im=new Image();im.decoding='async';im.src=u}
+  let ci=0,ei=0;
+  const sched=fn=>typeof requestIdleCallback==='function'?requestIdleCallback(fn,{timeout:900}):setTimeout(fn,48);
+  const step=()=>{
+    let budget=8;
+    while(budget>0&&ci<cList.length){
+      const u=cList[ci++];
+      if(tier.cw>0)rasterizeUrl(u,tier.cw,tier.ch,tier.q,`${GFX.q}:card:${u}`);
+      else{const im=new Image();im.decoding='async';im.src=u}
+      budget--
+    }
+    while(budget>0&&ei<eList.length){
+      const im=new Image();im.decoding='async';im.src=eList[ei++];budget--
+    }
+    if(ci<cList.length||ei<eList.length)sched(step)
   };
-  if(typeof requestIdleCallback==='function')requestIdleCallback(load,{timeout:2000});
-  else setTimeout(load,120)
+  sched(step)
 }
 const lab=c=>({WR:'⇄+4',W6:'+6',W0:'+10',WQ:'RL',WF:'+4',WT:'+2',WG:'◎+2',WC:'+C',WS:'⊘',W2:'⊘2',WV:'⇄',WX:'⇄S',WW:'W'}[c]||{S:'⊘',K:'⊘⊘',R:'⇄',D:'+2',A:'+1',E:'+5',X:'⟲',F:'+4',M:'×A'}[c.slice(1)]||c.slice(1));
 const nm=(fc,col)=>{
@@ -1336,10 +1346,19 @@ async function runAutoTimeout(code,expectedSeq){
     if(turnState.seq===expectedSeq)turnState.busy=false
   }
 }
-function updateTurnTimerUI(){
-  if(!room||!S||S.status!=='playing')return;
+let timerUiSig='';
+function updateTurnTimerUI(force=false){
+  if(!room||!S||S.status!=='playing'){timerUiSig='';return}
   const remMs=turnRemainingMs(),sec=Math.ceil(remMs/1000),pct=Math.max(0,Math.min(100,remMs/TURN_LIMIT_MS*100));
   const actor=activeActor(S),isMe=!!(actor&&actor.id===pid),warn=sec<=TURN_WARN_SEC;
+  const bar=$('#tbarf');
+  if(bar){
+    bar.style.width=pct.toFixed(1)+'%';
+    bar.classList.toggle('warn',warn)
+  }
+  const sig=`${sec}|${warn?1:0}|${isMe?1:0}|${descMode}`;
+  if(!force&&sig===timerUiSig)return;
+  timerUiSig=sig;
   const pill=$('#ttimer');
   if(pill){
     const txt=sec+'d';
@@ -1347,11 +1366,6 @@ function updateTurnTimerUI(){
     if(sp)sp.textContent=txt;else pill.textContent=txt;
     pill.classList.toggle('warn',warn);
     pill.classList.toggle('mine',isMe)
-  }
-  const bar=$('#tbarf');
-  if(bar){
-    bar.style.width=pct.toFixed(1)+'%';
-    bar.classList.toggle('warn',warn)
   }
   const seatCd=$('#tseat');
   if(seatCd){
@@ -1455,7 +1469,7 @@ function bgLeaveRoom(code,uid=pid){
     }catch(e){return false}
   })())
 }
-const cloneState=s=>s?JSON.parse(JSON.stringify(s)):null;
+const cloneState=s=>!s?null:(typeof structuredClone==='function'?structuredClone(s):JSON.parse(JSON.stringify(s)));
 function sameGameView(a,b){
   if(!a||!b)return false;
   if(a.status!==b.status||(a.tSeq||0)!==(b.tSeq||0)||a.turn!==b.turn||a.dir!==b.dir||a.color!==b.color||(a.side||'L')!==(b.side||'L')||!!a.drew!==!!b.drew||(a.stk||0)!==(b.stk||0)||(a.extra||0)!==(b.extra||0)||!!a.pend!==!!b.pend||!!a.roul!==!!b.roul||!!a.needCol!==!!b.needCol||a.mode!==b.mode||(a.rules||'standard')!==(b.rules||'standard')||!!a.locked!==!!b.locked)return false;
@@ -1482,7 +1496,7 @@ function applyRoomState(prev,next,{optimistic=false,skipFx=false}={}){
   if(!optimistic){try{recordGame(S)}catch(e){console.error(e)}}
   try{render();if(!skipFx)fx(prev,S)}catch(e){console.error(e)}
   syncTurnTimer(prev,S);
-  updateTurnTimerUI();
+  updateTurnTimerUI(true);
   turnAnim=null
 }
 async function act(fn,code=room){
@@ -3346,117 +3360,103 @@ function askConfirm({title,text,ok='Ya',cancel='Batal',icon='alert-circle',dange
     document.addEventListener('keydown',kd);d.querySelector('#dno').focus()
   })
 }
+const FIN_ACT_LBL={WW:'Wild',WF:'Wild +4',WT:'Wild +2',WC:'Wild +Color',WR:'Wild Balik +4',W6:'Wild +6',W0:'Wild +10',WQ:'Roulette',WS:'Wild Skip',W2:'Skip Two',WV:'Wild Reverse',WG:'Target +2',WX:'Swap',D:'+2',A:'+1',E:'+5',F:'+4',S:'Skip',K:'Skip Semua',R:'Reverse',X:'Flip',M:'Discard All'};
+function fmtDurShort(ms){if(!Number.isFinite(ms)||ms<=0)return '';const s=Math.max(1,Math.round(ms/1000)),m=Math.floor(s/60),r=s%60;return m>0?`${m}m ${r}d`:`${r} dtk`}
+function computeMatchBadges(s,viewerId=''){
+  if(!s||!Array.isArray(s.players))return{badges:[],highlight:'',stats:[]};
+  const ranked=s.players.filter(q=>!q.w&&q.rank).sort((a,b)=>a.rank-b.rank);
+  const winner=ranked[0]||s.players[0],ms=s.ms&&typeof s.ms==='object'?s.ms:null,ws=ms&&ms.p&&winner&&ms.p[winner.id]||null;
+  const m=s.mode||'classic',mercy=m==='mercy',flip=m==='flip',exp=m==='express',aw=m==='allwild',hr=s.rules==='house'&&!aw;
+  const initC=exp?5:7,nAct=s.players.filter(q=>!q.w).length||s.players.length,badges=[];let hi='';
+  if(ws){
+    if((ws.mx||0)>=(mercy?14:10)){badges.push({id:'comeback',label:mercy&&ws.mx>=20?'Comeback Brutal!':'Comeback!',tone:'flame',icon:'flame'});hi=`Sempat pegang ${ws.mx} kartu, tetap menang #1!`}
+    if((ws.dr||0)===0&&(ws.pen||0)===0&&(ws.pl||0)>=3){badges.push({id:'nodraw',label:'Menang Tanpa Ambil Kartu',tone:'emerald',icon:'shield'});if(!hi)hi='Sapu bersih tanpa pernah mengambil 1 kartu pun!'}
+    else if((ws.dr||0)===0&&(ws.pl||0)>=3){badges.push({id:'nodeck',label:'Anti Tarik Dek',tone:'teal',icon:'shield'});if(!hi)hi='Tidak pernah menarik kartu dari dek sekali pun.'}
+    if(hr&&((ws.stk||0)>=3||(ws.ms||0)>=2)){badges.push({id:'stack',label:ws.stk>=3?`Raja Tumpuk ${ws.stk}x`:'Raja Tumpuk',tone:'violet',icon:'layers'});if(!hi)hi=`Menumpuk hingga ${ws.stk} kartu sekaligus di House Rules!`}
+    if(mercy&&s.players.some(q=>q.elim)){badges.push({id:'mercy',label:'Survivor No Mercy',tone:'crimson',icon:'bolt'});if(!hi)hi=`Bertahan saat ${s.players.filter(q=>q.elim).length} lawan tereliminasi 25+ kartu.`}
+    if((ms.turns||0)>0&&ms.turns<=Math.max(8,nAct*4)&&(ws.pl||0)<=initC+1){badges.push({id:'blitz',label:'Juara Kilat',tone:'sky',icon:'bolt'});if(!hi)hi=`Menang cepat hanya dalam ${ms.turns} giliran!`}
+    const fa=ws.fin?(ws.fin[0]==='W'?FIN_ACT_LBL[ws.fin]:FIN_ACT_LBL[ws.fin.slice(1)]):'';
+    if(fa&&badges.length<3){badges.push({id:'finisher',label:`Tutup ${fa}`,tone:'gold',icon:'star'});if(!hi)hi=`Mengunci kemenangan dengan kartu ${fa}.`}
+    if(flip&&((s.side||'L')==='D'||(ms.flips||0)>=2)&&badges.length<3)badges.push({id:'darkside',label:'Penguasa Dark Side',tone:'pink',icon:'moon'});
+    if(!aw&&(ws.wld||0)===0&&(ws.pl||0)>=4&&badges.length<3)badges.push({id:'nowild',label:'Murni Tanpa Wild',tone:'teal',icon:'star'})
+  }
+  if(!badges.length){
+    const sc=exp||flip,goal=exp?250:500,ch=sc&&s.scores&&Object.values(s.scores).some(v=>v>=goal);
+    badges.push({id:'champ',label:ch?(exp?'Juara Express!':'Juara Flip!'):hr?'Juara House Rules':'Juara #1',tone:'gold',icon:'crown'})
+  }
+  const stats=[],dur=ms&&ms.at?fmtDurShort((ms.end||Date.now())-ms.at):'';
+  if(dur)stats.push({label:'Durasi',value:dur});
+  if(ms&&ms.turns>0)stats.push({label:'Giliran',value:`${ms.turns}`});
+  if(ws&&ws.stk>=2)stats.push({label:'Tumpuk Maks',value:`${ws.stk}x`});
+  else if(ws&&ws.mx>0)stats.push({label:'Puncak Kartu',value:`${ws.mx}`});
+  else stats.push({label:'Pemain',value:`${nAct}`});
+  while(stats.length<3){if(!stats.some(x=>x.label==='Pemain'))stats.push({label:'Pemain',value:`${nAct}`});else if(!stats.some(x=>x.label==='Ronde'))stats.push({label:'Ronde',value:`#${s.round||1}`});else break}
+  return{badges:badges.slice(0,3),highlight:hi,stats:stats.slice(0,3),winner,ranked,viewerWon:!!(winner&&viewerId&&winner.id===viewerId),finCard:(ws&&ws.finRaw)||(s.discard&&s.discard[s.discard.length-1])||''}
+}
 function openPosterModal(kind='victory'){
   if(kind==='victory'&&(!S||S.status!=='finished'))return;
   if(kind==='profile'&&!ME)return;
   const d=$('#dlg');if(d.firstChild)return;
-  const opener=document.activeElement;
-  const isVic=kind==='victory';
-  const snapState=isVic?cloneState(S):null;
+  const opener=document.activeElement,isVic=kind==='victory';
+  const snapState=isVic?cloneState(S):null,snapInfo=isVic?computeMatchBadges(snapState,pid):null;
   const snapProf=!isVic?{...ME,uid:pid}:null;
-  const roomCode=room||'CARD';
-  const canCopy=typeof navigator!=='undefined'&&!!navigator.clipboard&&typeof ClipboardItem!=='undefined';
+  const roomCode=room||'CARD',canCopy=typeof navigator!=='undefined'&&!!navigator.clipboard&&typeof ClipboardItem!=='undefined';
   const hostLbl=PUBLIC_URL.replace(/^https?:\/\//,'').replace(/\/$/,'');
-  let fmt='feed',curBlob=null,curUrl='',gen=0,closed=false;
-  const clearUrl=()=>{if(curUrl){URL.revokeObjectURL(curUrl);curUrl=''}};
-  const close=()=>{closed=true;clearUrl();document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
+  const blobCache={},urlCache={};
+  let fmt='feed',curBlob=null,modRef=null,gen=0,closed=false;
+  const close=()=>{closed=true;Object.values(urlCache).forEach(u=>URL.revokeObjectURL(u));document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
   const kd=e=>{if(e.key==='Escape')close()};
   d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="pstt"><div class="dbox poster-box">
-    <div class="poster-top">
-      <h3 id="pstt">${isVic?'Poster Kemenangan':'Kartu Profil Card+'}</h3>
-      <button type="button" class="ib poster-x" id="pclose" aria-label="Tutup">${ic('close')}</button>
-    </div>
+    <div class="poster-top"><h3 id="pstt">${isVic?'Poster Kemenangan':'Kartu Profil Card+'}</h3><button type="button" class="ib poster-x" id="pclose" aria-label="Tutup">${ic('close')}</button></div>
     <div class="poster-fmt" role="group" aria-label="Pilih rasio poster">
       <button type="button" class="gbtn sel" data-pf="feed" aria-pressed="true">${ic('crop-portrait')} WhatsApp / Feed (4:5)</button>
       <button type="button" class="gbtn" data-pf="story" aria-pressed="false">${ic('cellphone')} IG Story (9:16)</button>
     </div>
-    <div class="poster-stage" id="pstage">
-      <div class="poster-ld" id="pld">${ic('loading mdi-spin')}<span>Menyiapkan poster…</span></div>
-      <img id="pimg" class="poster-img" alt="${isVic?'Pratinjau poster hasil pertandingan':'Pratinjau kartu profil Card+'}" hidden>
-    </div>
-    <div class="poster-acts">
-      <button type="button" class="p" id="pshare" disabled>${ic('share-variant')} Bagikan</button>
-      <button type="button" class="g" id="pdl" disabled>${ic('download')} Unduh PNG</button>
-      ${canCopy?`<button type="button" id="pcopy" disabled>${ic('content-copy')} Salin</button>`:''}
-    </div>
+    <div class="poster-stage" id="pstage"><div class="poster-ld" id="pld">${ic('loading mdi-spin')}<span>Menyiapkan poster…</span></div><img id="pimg" class="poster-img" alt="${isVic?'Pratinjau poster hasil pertandingan':'Pratinjau kartu profil Card+'}" hidden></div>
+    <div class="poster-acts"><button type="button" class="p" id="pshare" disabled>${ic('share-variant')} Bagikan</button><button type="button" class="g" id="pdl" disabled>${ic('download')} Unduh PNG</button>${canCopy?`<button type="button" id="pcopy" disabled>${ic('content-copy')} Salin</button>`:''}</div>
     <p class="mut poster-hint">Siap dikirim langsung ke grup WhatsApp, Instagram Story, atau disimpan sebagai PNG.</p>
   </div></div>`;
   const imgEl=d.querySelector('#pimg'),ldEl=d.querySelector('#pld'),stageEl=d.querySelector('#pstage');
   const shBtn=d.querySelector('#pshare'),dlBtn=d.querySelector('#pdl'),cpBtn=d.querySelector('#pcopy');
-  const setBusy=on=>{
-    if(ldEl)ldEl.hidden=!on;
-    if(imgEl)imgEl.hidden=on;
-    [shBtn,dlBtn,cpBtn].forEach(b=>{if(b)b.disabled=on})
-  };
+  const setBusy=on=>{if(ldEl)ldEl.hidden=!on;if(imgEl)imgEl.hidden=on;[shBtn,dlBtn,cpBtn].forEach(b=>{if(b)b.disabled=on})};
   const fname=()=>isVic?`cardplus-hasil-${roomCode.toLowerCase()}-${fmt}.png`:`cardplus-profil-${fmt}.png`;
-  const shareCaption=()=>{
+  const caption=()=>{
     if(!isVic)return `Kartu Profil ${snapProf.name} (Lv ${Math.floor((snapProf.points||0)/100)+1}) di Card+ Online! Main bareng yuk: ${PUBLIC_URL}`;
-    const info=computeMatchBadges(snapState,pid);
-    const wName=(info.winner&&info.winner.name)||'Juara';
-    const bTxt=info.badges.map(b=>b.label).join(' · ');
+    const wName=(snapInfo&&snapInfo.winner&&snapInfo.winner.name)||'Juara',bTxt=snapInfo?snapInfo.badges.map(b=>b.label).join(' · '):'';
     return `${wName} juara ${modeRuleLabel(snapState.mode,snapState.rules)} di Card+ Online!${bTxt?' ['+bTxt+']':''} Main bareng: ${PUBLIC_URL}`
   };
   const build=async()=>{
     const myGen=++gen;
-    setBusy(true);
     if(stageEl)stageEl.classList.toggle('story',fmt==='story');
+    if(blobCache[fmt]&&urlCache[fmt]){curBlob=blobCache[fmt];imgEl.src=urlCache[fmt];setBusy(false);return}
+    setBusy(true);
     try{
+      const P=modRef||(modRef=await loadPoster());
       const avUrlOf=p=>{const aid=avatarIdOf(p);return aid?`${CA}/avatars/${aid}.svg`:''};
       const res=isVic
-        ?await renderVictoryPoster({
-          state:snapState,
-          viewerId:pid,
-          modeLabel:modeRuleLabel(snapState.mode,snapState.rules),
-          format:fmt,
-          avatarUrlOf:avUrlOf,
-          cardUrlOf:(raw,side,mode)=>cardSrc(raw,side,mode),
-          colOf,
-          hostLabel:hostLbl
-        })
-        :await renderProfilePoster({
-          profile:snapProf,
-          format:fmt,
-          avatarUrl:avUrlOf(snapProf),
-          titleOfLv,
-          hostLabel:hostLbl
-        });
-      const blob=await canvasToBlob(res.canvas);
+        ?await P.renderVictoryPoster({state:snapState,viewerId:pid,modeLabel:modeRuleLabel(snapState.mode,snapState.rules),format:fmt,info:snapInfo,avatarUrlOf:avUrlOf,cardUrlOf:(raw,side,mode)=>cardSrc(raw,side,mode),colOf,hostLabel:hostLbl})
+        :await P.renderProfilePoster({profile:snapProf,format:fmt,avatarUrl:avUrlOf(snapProf),titleOfLv,hostLabel:hostLbl});
+      const blob=await P.canvasToBlob(res.canvas);
       if(closed||myGen!==gen)return;
-      clearUrl();
-      curBlob=blob;
-      curUrl=URL.createObjectURL(blob);
-      imgEl.src=curUrl;
-      setBusy(false)
+      blobCache[fmt]=blob;urlCache[fmt]=URL.createObjectURL(blob);
+      curBlob=blob;imgEl.src=urlCache[fmt];setBusy(false)
     }catch(e){
       if(closed||myGen!==gen)return;
-      toast('Gagal membuat poster: '+(e&&e.message||e),'err');
-      close()
+      toast('Gagal membuat poster: '+(e&&e.message||e),'err');close()
     }
   };
-  d.querySelectorAll('[data-pf]').forEach(btn=>{
-    btn.onclick=()=>{
-      const next=btn.dataset.pf;
-      if(next===fmt)return;
-      fmt=next;
-      d.querySelectorAll('[data-pf]').forEach(b=>{const on=b.dataset.pf===fmt;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
-      build()
-    }
-  });
+  d.querySelectorAll('[data-pf]').forEach(btn=>{btn.onclick=()=>{const nx=btn.dataset.pf;if(nx===fmt)return;fmt=nx;d.querySelectorAll('[data-pf]').forEach(b=>{const on=b.dataset.pf===fmt;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});build()}});
   shBtn.onclick=async()=>{
-    if(!curBlob)return;
+    if(!curBlob||!modRef)return;
     const old=shBtn.innerHTML;shBtn.disabled=true;
     try{
-      const r=await sharePosterBlob(curBlob,{filename:fname(),title:isVic?'Hasil Pertandingan Card+':'Kartu Profil Card+',text:shareCaption()});
+      const r=await modRef.sharePosterBlob(curBlob,{filename:fname(),title:isVic?'Hasil Pertandingan Card+':'Kartu Profil Card+',text:caption()});
       if(r==='shared')toast('Poster siap dibagikan!','ok');
       else if(r==='downloaded')toast('Poster PNG diunduh, siap dikirim ke WhatsApp atau Instagram!','ok')
     }finally{if(!closed&&shBtn.isConnected){shBtn.disabled=false;shBtn.innerHTML=old}}
   };
-  dlBtn.onclick=()=>{if(!curBlob)return;downloadPosterBlob(curBlob,fname());toast('Poster PNG disimpan!','ok')};
-  if(cpBtn)cpBtn.onclick=async()=>{
-    if(!curBlob)return;
-    const ok=await copyPosterBlob(curBlob);
-    toast(ok?'Gambar poster disalin, siap tempel di WhatsApp!':'Browser tidak mendukung salin gambar, gunakan Unduh PNG',ok?'ok':'err')
-  };
+  dlBtn.onclick=()=>{if(!curBlob||!modRef)return;modRef.downloadPosterBlob(curBlob,fname());toast('Poster PNG disimpan!','ok')};
+  if(cpBtn)cpBtn.onclick=async()=>{if(!curBlob||!modRef)return;const ok=await modRef.copyPosterBlob(curBlob);toast(ok?'Gambar poster disalin, siap tempel di WhatsApp!':'Browser tidak mendukung salin gambar, gunakan Unduh PNG',ok?'ok':'err')};
   d.querySelector('#pclose').onclick=close;
   d.querySelector('.dov').onclick=e=>{if(e.target.classList.contains('dov'))close()};
   document.addEventListener('keydown',kd);
@@ -3810,7 +3810,7 @@ function renderNow(){
   if(meChanged){const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}}
   const ta=turnAnim;turnAnim=null;
   if(needAnim&&(ta||seatsChanged||nChanged))animRing(ta);
-  if(play){updateTurnTimerUI();syncChatCdUI()}
+  if(play){updateTurnTimerUI(true);syncChatCdUI()}
 }
 render();window.__ok=1;
 const HINT={'sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};

@@ -1,1063 +1,321 @@
-// Card+ Online: Victory Poster & Player Profile Card Generator (Canvas 2D)
-// Renders crisp 1080x1350 (4:5 WhatsApp/Feed) and 1080x1920 (9:16 IG Story) PNG posters.
+// Card+ Online: Compact Canvas 2D Poster & Profile Card Renderer (lazy-loaded)
 
-const MODE_THEMES = {
-  classic: {
-    name: 'Card+ Klasik',
-    bgTop: '#11694c',
-    bgMid: '#0b4533',
-    bgBot: '#06241b',
-    accent: '#ffd447',
-    accent2: '#34d399',
-    accentInk: '#241700',
-    pillBg: '#0b3a2b',
-    cardBg: '#fffaf0',
-    cardSub: '#f3ead8',
-    cardInk: '#161c30',
-    cardMut: '#4c566c',
-    ray: 'rgba(255, 212, 71, 0.11)',
-    darkCard: false
-  },
-  express: {
-    name: 'Card+ Express',
-    bgTop: '#1a56b8',
-    bgMid: '#103476',
-    bgBot: '#091a3f',
-    accent: '#ffd447',
-    accent2: '#38bdf8',
-    accentInk: '#241700',
-    pillBg: '#0d2b63',
-    cardBg: '#f7fbff',
-    cardSub: '#e6f0fb',
-    cardInk: '#131d36',
-    cardMut: '#4a5a78',
-    ray: 'rgba(56, 189, 248, 0.13)',
-    darkCard: false
-  },
-  flip: {
-    name: 'Card+ Flip!',
-    bgTop: '#0e6678',
-    bgMid: '#0d3f54',
-    bgBot: '#081f2e',
-    accent: '#ffd447',
-    accent2: '#2dd4bf',
-    accentInk: '#241700',
-    pillBg: '#0a3345',
-    cardBg: '#fffbf2',
-    cardSub: '#efe8d8',
-    cardInk: '#152036',
-    cardMut: '#4a576e',
-    ray: 'rgba(45, 212, 191, 0.13)',
-    darkCard: false
-  },
-  flip_dark: {
-    name: 'Card+ Flip! Dark',
-    bgTop: '#3e1463',
-    bgMid: '#210b3a',
-    bgBot: '#0f051d',
-    accent: '#ff52b8',
-    accent2: '#22d3ee',
-    accentInk: '#ffffff',
-    pillBg: '#2e0d4d',
-    cardBg: '#1c1130',
-    cardSub: '#291a45',
-    cardInk: '#f8fafc',
-    cardMut: '#b7b2d1',
-    ray: 'rgba(255, 82, 184, 0.14)',
-    darkCard: true
-  },
-  mercy: {
-    name: 'Card+ No Mercy',
-    bgTop: '#8f1d24',
-    bgMid: '#4c0d16',
-    bgBot: '#1f0509',
-    accent: '#ff9e00',
-    accent2: '#ff4d4f',
-    accentInk: '#260b00',
-    pillBg: '#3d0a12',
-    cardBg: '#fff8f2',
-    cardSub: '#f7e6da',
-    cardInk: '#1e1318',
-    cardMut: '#654a52',
-    ray: 'rgba(255, 158, 0, 0.13)',
-    darkCard: false
-  },
-  allwild: {
-    name: 'Card+ All Wild',
-    bgTop: '#342278',
-    bgMid: '#1e134b',
-    bgBot: '#0e0826',
-    accent: '#ffd447',
-    accent2: '#a855f7',
-    accentInk: '#241700',
-    pillBg: '#241759',
-    cardBg: '#fcfaff',
-    cardSub: '#efeafc',
-    cardInk: '#1a1536',
-    cardMut: '#564f78',
-    ray: 'rgba(255, 212, 71, 0.12)',
-    darkCard: false
-  }
+const INK = '#161c30';
+const FONT = '"Fredoka",system-ui,-apple-system,sans-serif';
+const TH = {
+  classic:   ['Card+ Klasik','#11694c','#0b4533','#06241b','#ffd447','#241700','#0b3a2b','#fffaf0','#f3ead8','#161c30','#4c566c','rgba(255,212,71,.11)',0],
+  express:   ['Card+ Express','#1a56b8','#103476','#091a3f','#ffd447','#241700','#0d2b63','#f7fbff','#e6f0fb','#131d36','#4a5a78','rgba(56,189,248,.13)',0],
+  flip:      ['Card+ Flip!','#0e6678','#0d3f54','#081f2e','#ffd447','#241700','#0a3345','#fffbf2','#efe8d8','#152036','#4a576e','rgba(45,212,191,.13)',0],
+  flip_dark: ['Card+ Flip! Dark','#3e1463','#210b3a','#0f051d','#ff52b8','#ffffff','#2e0d4d','#1c1130','#291a45','#f8fafc','#b7b2d1','rgba(255,82,184,.14)',1],
+  mercy:     ['Card+ No Mercy','#8f1d24','#4c0d16','#1f0509','#ff9e00','#260b00','#3d0a12','#fff8f2','#f7e6da','#1e1318','#654a52','rgba(255,158,0,.13)',0],
+  allwild:   ['Card+ All Wild','#342278','#1e134b','#0e0826','#ffd447','#241700','#241759','#fcfaff','#efeafc','#1a1536','#564f78','rgba(255,212,71,.12)',0]
 };
-
-const BADGE_PALETTE = {
-  gold:    { bg: '#ffd447', fg: '#261800', bd: '#161c30' },
-  emerald: { bg: '#22c58b', fg: '#052b1c', bd: '#161c30' },
-  flame:   { bg: '#d9480f', fg: '#ffffff', bd: '#161c30' },
-  violet:  { bg: '#7c3aed', fg: '#ffffff', bd: '#161c30' },
-  crimson: { bg: '#dc2626', fg: '#ffffff', bd: '#161c30' },
-  sky:     { bg: '#38bdf8', fg: '#072438', bd: '#161c30' },
-  pink:    { bg: '#db2777', fg: '#ffffff', bd: '#161c30' },
-  teal:    { bg: '#14b8a6', fg: '#042622', bd: '#161c30' }
+const BP = {
+  gold:['#ffd447','#261800'], emerald:['#22c58b','#052b1c'], flame:['#d9480f','#ffffff'],
+  violet:['#7c3aed','#ffffff'], crimson:['#dc2626','#ffffff'], sky:['#38bdf8','#072438'],
+  pink:['#db2777','#ffffff'], teal:['#14b8a6','#042622']
 };
-
-function fmtDur(ms) {
-  if (!Number.isFinite(ms) || ms <= 0) return '';
-  const sec = Math.max(1, Math.round(ms / 1000));
-  const m = Math.floor(sec / 60), s = sec % 60;
-  return m > 0 ? `${m}m ${s}d` : `${s} dtk`;
-}
-
-function fmtDateId(ts = Date.now()) {
-  const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  const d = new Date(ts);
-  return `${d.getDate()} ${mo[d.getMonth()]} ${d.getFullYear()}`;
-}
-
-function themeForState(s) {
-  const m = (s && s.mode) || 'classic';
-  if (m === 'flip' && (s.side || 'L') === 'D') return MODE_THEMES.flip_dark;
-  return MODE_THEMES[m] || MODE_THEMES.classic;
-}
-
-function finCardLabel(fc) {
-  if (!fc) return '';
-  if (fc[0] === 'W') {
-    return {
-      WW: 'Wild', WF: 'Wild +4', WT: 'Wild +2', WC: 'Wild +Color',
-      WR: 'Wild Balik +4', W6: 'Wild +6', W0: 'Wild +10', WQ: 'Roulette',
-      WS: 'Wild Skip', W2: 'Skip Two', WV: 'Wild Reverse', WG: 'Target +2', WX: 'Swap'
-    }[fc] || 'Wild';
-  }
-  const v = fc.slice(1);
-  return { D: '+2', A: '+1', E: '+5', F: '+4', S: 'Skip', K: 'Skip Semua', R: 'Reverse', X: 'Flip', M: 'Discard All' }[v] || '';
-}
-
-export function computeMatchBadges(s, viewerId = '') {
-  if (!s || !Array.isArray(s.players)) return { badges: [], highlight: '', stats: [] };
-  const ranked = s.players.filter(q => !q.w && q.rank).sort((a, b) => a.rank - b.rank);
-  const winner = ranked[0] || s.players[0];
-  const ms = (s.ms && typeof s.ms === 'object') ? s.ms : null;
-  const wStat = (ms && ms.p && winner && ms.p[winner.id]) || null;
-  const mode = s.mode || 'classic';
-  const isMercy = mode === 'mercy';
-  const isFlip = mode === 'flip';
-  const isExpress = mode === 'express';
-  const isAllWild = mode === 'allwild';
-  const isHR = s.rules === 'house' && !isAllWild;
-  const initCards = isExpress ? 5 : 7;
-  const activeCount = s.players.filter(q => !q.w).length || s.players.length;
-  const badges = [];
-  let highlight = '';
-
-  if (wStat) {
-    // 1. Comeback! (peaked high then still took #1)
-    const comebackThresh = isMercy ? 14 : 10;
-    if ((wStat.mx || 0) >= comebackThresh) {
-      const brutal = isMercy && wStat.mx >= 20;
-      badges.push({
-        id: 'comeback',
-        label: brutal ? 'Comeback Brutal!' : 'Comeback!',
-        tone: 'flame',
-        icon: 'flame'
-      });
-      highlight = `Sempat pegang ${wStat.mx} kartu, tetap menang #1!`;
-    }
-
-    // 2. Menang Tanpa Ambil Kartu (0 voluntary draws and 0 penalty cards)
-    if ((wStat.dr || 0) === 0 && (wStat.pen || 0) === 0 && (wStat.pl || 0) >= 3) {
-      badges.push({
-        id: 'nodraw',
-        label: 'Menang Tanpa Ambil Kartu',
-        tone: 'emerald',
-        icon: 'shield'
-      });
-      if (!highlight) highlight = 'Sapu bersih tanpa pernah mengambil 1 kartu pun!';
-    } else if ((wStat.dr || 0) === 0 && (wStat.pl || 0) >= 3) {
-      badges.push({
-        id: 'nodeck',
-        label: 'Anti Tarik Dek',
-        tone: 'teal',
-        icon: 'shield'
-      });
-      if (!highlight) highlight = 'Tidak pernah menarik kartu dari dek sekali pun.';
-    }
-
-    // 3. Raja Tumpuk (House Rules multi-card stack)
-    if (isHR && ((wStat.stk || 0) >= 3 || (wStat.ms || 0) >= 2)) {
-      badges.push({
-        id: 'stack',
-        label: wStat.stk >= 3 ? `Raja Tumpuk ${wStat.stk}x` : 'Raja Tumpuk',
-        tone: 'violet',
-        icon: 'layers'
-      });
-      if (!highlight) highlight = `Menumpuk hingga ${wStat.stk} kartu sekaligus di House Rules!`;
-    }
-
-    // 4. Survivor No Mercy (opponents eliminated)
-    if (isMercy && s.players.some(q => q.elim)) {
-      const elimCount = s.players.filter(q => q.elim).length;
-      badges.push({
-        id: 'mercy',
-        label: 'Survivor No Mercy',
-        tone: 'crimson',
-        icon: 'bolt'
-      });
-      if (!highlight) highlight = `Bertahan saat ${elimCount} lawan tereliminasi 25+ kartu.`;
-    }
-
-    // 5. Juara Kilat
-    if ((ms.turns || 0) > 0 && (ms.turns || 0) <= Math.max(8, activeCount * 4) && (wStat.pl || 0) <= initCards + 1) {
-      badges.push({
-        id: 'blitz',
-        label: 'Juara Kilat',
-        tone: 'sky',
-        icon: 'bolt'
-      });
-      if (!highlight) highlight = `Menang cepat hanya dalam ${ms.turns} giliran!`;
-    }
-
-    // 6. Penutup Aksi / Wild
-    const finAct = finCardLabel(wStat.fin || '');
-    if (finAct && badges.length < 3) {
-      badges.push({
-        id: 'finisher',
-        label: `Tutup ${finAct}`,
-        tone: 'gold',
-        icon: 'star'
-      });
-      if (!highlight) highlight = `Mengunci kemenangan dengan kartu ${finAct}.`;
-    }
-
-    // 7. Penguasa Dark Side (Flip!)
-    if (isFlip && ((s.side || 'L') === 'D' || (ms.flips || 0) >= 2) && badges.length < 3) {
-      badges.push({
-        id: 'darkside',
-        label: 'Penguasa Dark Side',
-        tone: 'pink',
-        icon: 'moon'
-      });
-    }
-
-    // 8. Murni Tanpa Wild
-    if (!isAllWild && (wStat.wld || 0) === 0 && (wStat.pl || 0) >= 4 && badges.length < 3) {
-      badges.push({
-        id: 'nowild',
-        label: 'Murni Tanpa Wild',
-        tone: 'teal',
-        icon: 'star'
-      });
-    }
-  }
-
-  // Fallback prestigious badge so poster always shines
-  if (!badges.length) {
-    const scored = isExpress || isFlip;
-    const goal = isExpress ? 250 : 500;
-    const champ = scored && s.scores && Object.values(s.scores).some(v => v >= goal);
-    badges.push({
-      id: 'champ',
-      label: champ ? (isExpress ? 'Juara Express!' : 'Juara Flip!') : isHR ? 'Juara House Rules' : 'Juara #1',
-      tone: 'gold',
-      icon: 'crown'
-    });
-  }
-
-  // Build 3 compact match summary stats
-  const stats = [];
-  const durStr = ms && ms.at ? fmtDur((ms.end || Date.now()) - ms.at) : '';
-  if (durStr) stats.push({ label: 'Durasi', value: durStr });
-  if (ms && ms.turns > 0) stats.push({ label: 'Giliran', value: `${ms.turns}` });
-  if (wStat && wStat.stk >= 2) stats.push({ label: 'Tumpuk Maks', value: `${wStat.stk}x` });
-  else if (wStat && wStat.mx > 0) stats.push({ label: 'Puncak Kartu', value: `${wStat.mx}` });
-  else stats.push({ label: 'Pemain', value: `${activeCount}` });
-  while (stats.length < 3) {
-    if (!stats.some(x => x.label === 'Pemain')) stats.push({ label: 'Pemain', value: `${activeCount}` });
-    else if (!stats.some(x => x.label === 'Ronde')) stats.push({ label: 'Ronde', value: `#${s.round || 1}` });
-    else break;
-  }
-
-  return {
-    badges: badges.slice(0, 3),
-    highlight,
-    stats: stats.slice(0, 3),
-    winner,
-    ranked,
-    viewerWon: !!(winner && viewerId && winner.id === viewerId),
-    finCard: (wStat && wStat.finRaw) || (s.discard && s.discard[s.discard.length - 1]) || ''
-  };
-}
+const MO = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fnt = (c, s, w = 700) => { c.font = `${w} ${s}px ${FONT}`; };
+const dateId = () => { const d = new Date(); return `${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`; };
 
 export function computeProfileBadges(me) {
   if (!me) return [];
-  const g = me.games || 0, w = me.wins || 0, pts = me.points || 0;
-  const wr = g ? Math.round(w * 100 / g) : 0;
-  const lv = Math.floor(pts / 100) + 1;
-  const out = [];
+  const g = me.games || 0, w = me.wins || 0, p = me.points || 0, wr = g ? Math.round(w * 100 / g) : 0, lv = Math.floor(p / 100) + 1, out = [];
   if (lv >= 12) out.push({ label: 'Legenda Card+', tone: 'gold', icon: 'crown' });
   else if (lv >= 8) out.push({ label: 'Master Kartu', tone: 'violet', icon: 'crown' });
   else if (lv >= 5) out.push({ label: 'Jagoan Meja', tone: 'sky', icon: 'star' });
   if (g >= 5 && wr >= 60) out.push({ label: `Win Rate ${wr}%`, tone: 'emerald', icon: 'flame' });
   else if (w >= 10) out.push({ label: `${w}x Juara`, tone: 'flame', icon: 'crown' });
   if (g >= 25) out.push({ label: 'Veteran Mabar', tone: 'teal', icon: 'shield' });
-  if (!out.length) out.push({ label: 'Pemain Card+ Online', tone: 'gold', icon: 'star' });
-  return out.slice(0, 3);
+  return (out.length ? out : [{ label: 'Pemain Card+ Online', tone: 'gold', icon: 'star' }]).slice(0, 3);
 }
 
-// ===== Canvas 2D Drawing Primitives =====
+const loadImg = url => (!url || typeof Image === 'undefined') ? Promise.resolve(null) : new Promise(res => {
+  let ok = 0; const done = v => { if (!ok) { ok = 1; clearTimeout(t); res(v); } };
+  const t = setTimeout(() => done(null), 2400), im = new Image();
+  im.crossOrigin = 'anonymous'; im.onload = () => done(im); im.onerror = () => done(null); im.src = url;
+});
 
-function loadImg(url, timeoutMs = 2600) {
-  if (!url || typeof Image === 'undefined') return Promise.resolve(null);
-  return new Promise(resolve => {
-    let done = false;
-    const finish = v => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
-    const t = setTimeout(() => finish(null), timeoutMs);
-    const im = new Image();
-    im.crossOrigin = 'anonymous';
-    im.onload = () => finish(im);
-    im.onerror = () => finish(null);
-    im.src = url;
-  });
+function rr(c, x, y, w, h, r) {
+  const k = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + k, y); c.arcTo(x + w, y, x + w, y + h, k);
+  c.arcTo(x + w, y + h, x, y + h, k); c.arcTo(x, y + h, x, y, k); c.arcTo(x, y, x + w, y, k); c.closePath();
 }
-
-function rrect(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
+function box(c, x, y, w, h, r, fill, st = INK, sw = 6, sy = 10) {
+  if (sy > 0) { rr(c, x, y + sy, w, h, r); c.fillStyle = st; c.fill(); }
+  rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill();
+  if (sw > 0) { c.lineWidth = sw; c.strokeStyle = st; c.stroke(); }
 }
-
-function drawOutlinedCard(ctx, x, y, w, h, r, fill, stroke = '#161c30', strokeW = 6, shadowY = 12) {
-  ctx.save();
-  if (shadowY > 0) {
-    rrect(ctx, x, y + shadowY, w, h, r);
-    ctx.fillStyle = stroke;
-    ctx.fill();
+function circ(c, x, y, r, fill, st, sw) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (st && sw) { c.lineWidth = sw; c.strokeStyle = st; c.stroke(); }
+}
+function txt(c, s, x, y, sz, col, al = 'center', w = 700, maxW = 0, minSz = 18) {
+  let px = sz, out = String(s || '');
+  fnt(c, px, w);
+  if (maxW > 0) {
+    while (px > minSz && c.measureText(out).width > maxW) fnt(c, px -= 2, w);
+    while (out.length > 1 && c.measureText(out).width > maxW) out = out.slice(0, -2) + '…';
   }
-  rrect(ctx, x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (strokeW > 0) {
-    ctx.lineWidth = strokeW;
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
-  }
-  ctx.restore();
+  c.fillStyle = col; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(out, x, y);
 }
-
-function drawBadgeIcon(ctx, icon, cx, cy, sz, color) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(2, sz * 0.14);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const r = sz * 0.5;
-  if (icon === 'crown') {
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.9, r * 0.65);
-    ctx.lineTo(-r * 0.95, -r * 0.45);
-    ctx.lineTo(-r * 0.35, r * 0.08);
-    ctx.lineTo(0, -r * 0.72);
-    ctx.lineTo(r * 0.35, r * 0.08);
-    ctx.lineTo(r * 0.95, -r * 0.45);
-    ctx.lineTo(r * 0.9, r * 0.65);
-    ctx.closePath();
-    ctx.fill();
-  } else if (icon === 'flame') {
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.95);
-    ctx.bezierCurveTo(r * 0.85, -r * 0.2, r * 0.9, r * 0.85, 0, r * 0.92);
-    ctx.bezierCurveTo(-r * 0.9, r * 0.85, -r * 0.85, -r * 0.15, -r * 0.25, -r * 0.55);
-    ctx.bezierCurveTo(-r * 0.2, -r * 0.2, 0, -r * 0.35, 0, -r * 0.95);
-    ctx.closePath();
-    ctx.fill();
-  } else if (icon === 'bolt') {
-    ctx.beginPath();
-    ctx.moveTo(r * 0.15, -r * 0.95);
-    ctx.lineTo(-r * 0.7, r * 0.1);
-    ctx.lineTo(-r * 0.05, r * 0.1);
-    ctx.lineTo(-r * 0.2, r * 0.95);
-    ctx.lineTo(r * 0.7, -r * 0.1);
-    ctx.lineTo(r * 0.05, -r * 0.1);
-    ctx.closePath();
-    ctx.fill();
-  } else if (icon === 'shield') {
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.92);
-    ctx.lineTo(r * 0.82, -r * 0.52);
-    ctx.lineTo(r * 0.72, r * 0.2);
-    ctx.quadraticCurveTo(0, r * 0.95, 0, r * 0.95);
-    ctx.quadraticCurveTo(0, r * 0.95, -r * 0.72, r * 0.2);
-    ctx.lineTo(-r * 0.82, -r * 0.52);
-    ctx.closePath();
-    ctx.fill();
-  } else if (icon === 'layers') {
-    const drawDia = oy => {
-      ctx.beginPath();
-      ctx.moveTo(0, oy - r * 0.42);
-      ctx.lineTo(r * 0.88, oy);
-      ctx.lineTo(0, oy + r * 0.42);
-      ctx.lineTo(-r * 0.88, oy);
-      ctx.closePath();
-    };
-    drawDia(-r * 0.36); ctx.fill();
-    drawDia(r * 0.12); ctx.stroke();
-    drawDia(r * 0.52); ctx.stroke();
-  } else if (icon === 'moon') {
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.82, 0.35, Math.PI * 1.65);
-    ctx.quadraticCurveTo(-r * 0.1, 0, r * 0.77, r * 0.28);
-    ctx.closePath();
-    ctx.fill();
+function drawIcon(c, ic, cx, cy, sz, col) {
+  const r = sz * .5; c.save(); c.translate(cx, cy);
+  c.fillStyle = c.strokeStyle = col; c.lineWidth = Math.max(2, sz * .14); c.lineCap = c.lineJoin = 'round';
+  c.beginPath();
+  if (ic === 'crown') {
+    c.moveTo(-r*.9, r*.65); c.lineTo(-r*.95, -r*.45); c.lineTo(-r*.35, r*.08); c.lineTo(0, -r*.72);
+    c.lineTo(r*.35, r*.08); c.lineTo(r*.95, -r*.45); c.lineTo(r*.9, r*.65); c.closePath(); c.fill();
+  } else if (ic === 'flame') {
+    c.moveTo(0, -r*.95); c.bezierCurveTo(r*.85, -r*.2, r*.9, r*.85, 0, r*.92);
+    c.bezierCurveTo(-r*.9, r*.85, -r*.85, -r*.15, -r*.25, -r*.55); c.bezierCurveTo(-r*.2, -r*.2, 0, -r*.35, 0, -r*.95); c.fill();
+  } else if (ic === 'bolt') {
+    c.moveTo(r*.15, -r*.95); c.lineTo(-r*.7, r*.1); c.lineTo(-r*.05, r*.1); c.lineTo(-r*.2, r*.95);
+    c.lineTo(r*.7, -r*.1); c.lineTo(r*.05, -r*.1); c.closePath(); c.fill();
+  } else if (ic === 'shield') {
+    c.moveTo(0, -r*.92); c.lineTo(r*.82, -r*.52); c.lineTo(r*.72, r*.2);
+    c.quadraticCurveTo(0, r*.95, 0, r*.95); c.quadraticCurveTo(0, r*.95, -r*.72, r*.2); c.lineTo(-r*.82, -r*.52); c.closePath(); c.fill();
+  } else if (ic === 'layers') {
+    const d = oy => { c.beginPath(); c.moveTo(0, oy - r*.4); c.lineTo(r*.86, oy); c.lineTo(0, oy + r*.4); c.lineTo(-r*.86, oy); c.closePath(); };
+    d(-r*.35); c.fill(); d(r*.12); c.stroke(); d(r*.52); c.stroke();
+  } else if (ic === 'moon') {
+    c.arc(0, 0, r*.82, .35, Math.PI * 1.65); c.quadraticCurveTo(-r*.1, 0, r*.77, r*.28); c.closePath(); c.fill();
   } else {
-    // 5-point star
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + i * Math.PI / 5;
-      const rr = i % 2 === 0 ? r * 0.92 : r * 0.42;
-      const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, k = i%2 ? r*.42 : r*.92; i ? c.lineTo(Math.cos(a)*k, Math.sin(a)*k) : c.moveTo(Math.cos(a)*k, Math.sin(a)*k); }
+    c.closePath(); c.fill();
   }
-  ctx.restore();
+  c.restore();
 }
 
-function fitText(ctx, text, maxW, startPx, weight = 700, minPx = 22) {
-  let px = startPx;
-  while (px > minPx) {
-    ctx.font = `${weight} ${px}px "Fredoka", system-ui, -apple-system, sans-serif`;
-    if (ctx.measureText(text).width <= maxW) break;
-    px -= 2;
+function backdrop(c, W, H, t) {
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, t[1]); g.addColorStop(.55, t[2]); g.addColorStop(1, t[3]);
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(W / 2, H * .31); c.fillStyle = t[11];
+  for (let i = 0, mr = Math.hypot(W, H); i < 16; i++) {
+    const a = i * Math.PI / 8; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, mr, a, a + .17); c.closePath(); c.fill();
   }
-  let out = String(text || '');
-  while (out.length > 1 && ctx.measureText(out).width > maxW) {
-    out = out.slice(0, -2) + '…';
-  }
-  return { px, text: out };
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,.05)';
+  for (let y = 40; y < H; y += 64) for (let x = 40; x < W; x += 64) { c.beginPath(); c.arc(x + ((y / 64) & 1) * 32, y, 3, 0, Math.PI * 2); c.fill(); }
+  rr(c, 28, 28, W - 56, H - 56, 44); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.18)'; c.stroke();
+  ['#e5383b','#ffd447','#27a05b','#2f6fdb'].forEach((k, i) => circ(c, 70 + i * 24, H - 56, 7, k));
 }
 
-function drawBackdrop(ctx, W, H, th) {
-  // Base vertical gradient
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, th.bgTop);
-  grad.addColorStop(0.55, th.bgMid);
-  grad.addColorStop(1, th.bgBot);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle geometric sunburst rays centered behind hero
-  const rcx = W / 2, rcy = H * 0.31, maxR = Math.hypot(W, H);
-  ctx.save();
-  ctx.translate(rcx, rcy);
-  ctx.fillStyle = th.ray;
-  const rays = 16;
-  for (let i = 0; i < rays; i++) {
-    const a0 = (i / rays) * Math.PI * 2;
-    const a1 = a0 + (Math.PI / rays) * 0.85;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, maxR, a0, a1);
-    ctx.closePath();
-    ctx.fill();
+function brandBar(c, W, y, label, tag, t) {
+  let lx = 64; fnt(c, 54); c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
+  for (const [ch, col] of [['C','#ff6b6b'],['a','#ffd447'],['r','#34d399'],['d','#60a5fa']]) {
+    c.lineWidth = 9; c.strokeStyle = INK; c.strokeText(ch, lx, y); c.fillStyle = col; c.fillText(ch, lx, y); lx += c.measureText(ch).width + 1;
   }
-  ctx.restore();
-
-  // Subtle tactile dot pattern
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,0.05)';
-  for (let y = 36; y < H; y += 56) {
-    for (let x = 36; x < W; x += 56) {
-      ctx.beginPath();
-      ctx.arc(x + ((y / 56) % 2) * 28, y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-
-  // Outer vignette border frame
-  ctx.save();
-  rrect(ctx, 28, 28, W - 56, H - 56, 44);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.stroke();
-
-  // 4 signature UNO color dots in top corners
-  const unoCols = ['#e5383b', '#ffd447', '#27a05b', '#2f6fdb'];
-  unoCols.forEach((c, idx) => {
-    ctx.beginPath();
-    ctx.arc(70 + idx * 24, H - 56, 7, 0, Math.PI * 2);
-    ctx.fillStyle = c;
-    ctx.fill();
-  });
-  ctx.restore();
+  box(c, lx + 6, y - 24, 44, 44, 14, '#ffd447', INK, 5, 0);
+  txt(c, '+', lx + 28, y - 1, 38, INK);
+  fnt(c, 24); const pt = tag ? `${label} · ${tag}` : label, pw = Math.min(W - lx - 140, c.measureText(pt).width + 46), px = W - 64 - pw;
+  box(c, px, y - 26, pw, 52, 26, t[6], INK, 4, 5);
+  txt(c, pt, px + pw / 2, y + 1, 24, '#ffffff', 'center', 700, pw - 34, 17);
 }
 
-function drawBrandBar(ctx, W, y, modeLabel, rightTag, th) {
-  ctx.save();
-  // Card+ logo wordmark on left
-  const letters = [['C', '#ff6b6b'], ['a', '#ffd447'], ['r', '#34d399'], ['d', '#60a5fa']];
-  let lx = 64;
-  ctx.font = '700 54px "Fredoka", system-ui, sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  for (const [ch, col] of letters) {
-    ctx.lineWidth = 9;
-    ctx.strokeStyle = '#161c30';
-    ctx.strokeText(ch, lx, y);
-    ctx.fillStyle = col;
-    ctx.fillText(ch, lx, y);
-    lx += ctx.measureText(ch).width + 1;
-  }
-  // Golden + pill
-  rrect(ctx, lx + 6, y - 24, 44, 44, 14);
-  ctx.fillStyle = '#ffd447';
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#161c30';
-  ctx.stroke();
-  ctx.font = '700 38px "Fredoka", system-ui, sans-serif';
-  ctx.fillStyle = '#161c30';
-  ctx.textAlign = 'center';
-  ctx.fillText('+', lx + 28, y - 1);
-
-  // Mode pill on right
-  ctx.textAlign = 'left';
-  ctx.font = '700 24px "Fredoka", system-ui, sans-serif';
-  const pillText = rightTag ? `${modeLabel} · ${rightTag}` : modeLabel;
-  const tw = ctx.measureText(pillText).width;
-  const pw = Math.min(W - lx - 140, tw + 46);
-  const px = W - 64 - pw;
-  drawOutlinedCard(ctx, px, y - 26, pw, 52, 26, th.pillBg, '#161c30', 4, 5);
-  const fitted = fitText(ctx, pillText, pw - 34, 24, 700, 17);
-  ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
-  ctx.fillText(fitted.text, px + pw / 2, y + 1);
-  ctx.restore();
+function avatarCircle(c, cx, cy, r, col, name, im, crown) {
+  circ(c, cx, cy + 8, r + 4, INK); circ(c, cx, cy, r, col || '#2f6fdb');
+  c.save(); c.beginPath(); c.arc(cx, cy, r - 3, 0, Math.PI * 2); c.clip();
+  if (im) c.drawImage(im, cx - r, cy - r, r * 2, r * 2);
+  else txt(c, ((name || '?')[0] || '?').toUpperCase(), cx, cy + 4, Math.round(r * .95), '#ffffff');
+  c.restore();
+  circ(c, cx, cy, r + 2, 0, INK, 7);
+  if (crown) { circ(c, cx, cy - r - 6, 34, '#ffd447', INK, 5); drawIcon(c, 'crown', cx, cy - r - 5, 36, '#261800'); }
 }
 
-function drawAvatarCircle(ctx, cx, cy, r, color, name, img, showCrown = false) {
-  ctx.save();
-  // Hard dark shadow circle
-  ctx.beginPath();
-  ctx.arc(cx, cy + 8, r + 4, 0, Math.PI * 2);
-  ctx.fillStyle = '#161c30';
-  ctx.fill();
-
-  // Avatar background circle
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = color || '#2f6fdb';
-  ctx.fill();
-
-  // Clipped avatar image or bold initial
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 3, 0, Math.PI * 2);
-  ctx.clip();
-  if (img) {
-    ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-  } else {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `700 ${Math.round(r * 0.95)}px "Fredoka", system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(((name || '?')[0] || '?').toUpperCase(), cx, cy + 4);
-  }
-  ctx.restore();
-
-  // Crisp ink ring + golden halo
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = '#161c30';
-  ctx.stroke();
-
-  if (showCrown) {
-    // Floating crown badge above avatar
-    const cr = 34;
-    ctx.beginPath();
-    ctx.arc(cx, cy - r - 6, cr, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffd447';
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#161c30';
-    ctx.stroke();
-    drawBadgeIcon(ctx, 'crown', cx, cy - r - 5, 36, '#261800');
-  }
-  ctx.restore();
-}
-
-function drawBadgePills(ctx, badges, centerX, startY, maxW) {
-  if (!badges.length) return startY;
-  ctx.save();
-  const h = 54, gap = 14, padX = 24, iconW = 28;
-  ctx.font = '700 25px "Fredoka", system-ui, sans-serif';
-  const items = badges.map(b => {
-    const pal = BADGE_PALETTE[b.tone] || BADGE_PALETTE.gold;
-    const tw = ctx.measureText(b.label).width;
-    return { ...b, pal, w: Math.min(maxW, Math.ceil(tw + padX * 2 + iconW + 8)) };
-  });
-
-  // Wrap into centered rows if needed
-  const rows = [];
-  let row = [], rowW = 0;
+function badgePills(c, list, cx, y0, maxW) {
+  if (!list || !list.length) return y0;
+  fnt(c, 25);
+  const items = list.map(b => ({ ...b, p: BP[b.tone] || BP.gold, w: Math.min(maxW, Math.ceil(c.measureText(b.label).width + 82)) }));
+  const rows = []; let row = [], rw = 0;
   for (const it of items) {
-    const nextW = row.length ? rowW + gap + it.w : it.w;
-    if (row.length && nextW > maxW) {
-      rows.push({ items: row, w: rowW });
-      row = [it];
-      rowW = it.w;
-    } else {
-      row.push(it);
-      rowW = nextW;
-    }
+    const nw = row.length ? rw + 14 + it.w : it.w;
+    if (row.length && nw > maxW) { rows.push([row, rw]); row = [it]; rw = it.w; } else { row.push(it); rw = nw; }
   }
-  if (row.length) rows.push({ items: row, w: rowW });
-
-  let y = startY;
-  for (const r of rows) {
-    let x = centerX - r.w / 2;
-    for (const it of r.items) {
-      drawOutlinedCard(ctx, x, y, it.w, h, 27, it.pal.bg, it.pal.bd, 4, 5);
-      drawBadgeIcon(ctx, it.icon, x + 28, y + h / 2, 24, it.pal.fg);
-      const fit = fitText(ctx, it.label, it.w - 64, 25, 700, 17);
-      ctx.fillStyle = it.pal.fg;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(fit.text, x + 48, y + h / 2 + 1);
-      x += it.w + gap;
+  if (row.length) rows.push([row, rw]);
+  let y = y0;
+  for (const [its, w] of rows) {
+    let x = cx - w / 2;
+    for (const it of its) {
+      box(c, x, y, it.w, 54, 27, it.p[0], INK, 4, 5);
+      drawIcon(c, it.icon, x + 28, y + 27, 24, it.p[1]);
+      txt(c, it.label, x + 48, y + 28, 25, it.p[1], 'left', 700, it.w - 64, 17);
+      x += it.w + 14;
     }
-    y += h + 16;
+    y += 70;
   }
-  ctx.restore();
   return y;
 }
 
-function drawFooter(ctx, W, H, hostText) {
-  ctx.save();
-  const y = H - 56;
-  ctx.font = '600 24px "Fredoka", system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(hostText || 'Main bareng di Card+ Online', W / 2, y);
+async function prepCanvas(format) {
+  const story = format === 'story', W = 1080, H = story ? 1920 : 1350, sc = 900 / 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = 900; canvas.height = story ? 1600 : 1125;
+  const ctx = canvas.getContext('2d');
+  if (ctx.scale) ctx.scale(sc, sc);
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+    await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 350))]);
+  }
+  return { canvas, ctx, W, H, story };
+}
 
-  ctx.font = '600 22px "Fredoka", system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.68)';
-  ctx.textAlign = 'right';
-  ctx.fillText(fmtDateId(), W - 64, y);
-  ctx.restore();
+function footer(c, W, H, host) {
+  txt(c, host || 'Main bareng di Card+ Online', W / 2, H - 56, 24, 'rgba(255,255,255,.88)', 'center', 600);
+  txt(c, dateId(), W - 64, H - 56, 22, 'rgba(255,255,255,.68)', 'right', 600);
 }
 
 export async function renderVictoryPoster({
-  state,
-  viewerId = '',
-  modeLabel = '',
-  format = 'feed',
-  avatarUrlOf = () => '',
-  cardUrlOf = () => '',
-  colOf = () => '#2f6fdb',
-  hostLabel = 'Main bareng di Card+ Online'
+  state, viewerId = '', modeLabel = '', format = 'feed', info = null,
+  avatarUrlOf = () => '', cardUrlOf = () => '', colOf = () => '#2f6fdb', hostLabel = 'Main bareng di Card+ Online'
 }) {
-  const story = format === 'story';
-  const W = 1080, H = story ? 1920 : 1350;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx, W, H, story } = await prepCanvas(format);
+  const m = (state && state.mode) || 'classic';
+  const t = TH[m === 'flip' && (state.side || 'L') === 'D' ? 'flip_dark' : m] || TH.classic;
+  const ranked = (info && info.ranked) || (state.players || []).filter(q => !q.w && q.rank).sort((a, b) => a.rank - b.rank);
+  const winner = (info && info.winner) || ranked[0] || { id: '', name: 'Juara', rank: 1 };
+  const badges = (info && info.badges) || [{ label: 'Juara #1', tone: 'gold', icon: 'crown' }];
+  const stats = (info && info.stats) || [];
+  const finCard = (info && info.finCard) || (state.discard && state.discard[state.discard.length - 1]) || '';
+  const scored = m === 'express' || m === 'flip', goal = m === 'express' ? 250 : 500;
+  const champ = scored && state.scores && Object.values(state.scores).some(v => v >= goal);
+  const [avImg, cImg] = await Promise.all([loadImg(avatarUrlOf(winner)), loadImg(finCard ? cardUrlOf(finCard, state.side || 'L', m) : '')]);
 
-  // Wait briefly for Fredoka font so typography is crisp
-  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-    await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]);
+  backdrop(ctx, W, H, t);
+  brandBar(ctx, W, story ? 120 : 88, modeLabel || t[0], scored ? `Ronde ${state.round || 1}` : `${ranked.length || state.players.length} Pemain`, t);
+
+  const px = 64, cw = W - 128, hy = story ? 210 : 156, hh = story ? 760 : 566;
+  box(ctx, px, hy, cw, hh, 40, t[7], INK, 6, 12);
+  const kick = (info && info.viewerWon)
+    ? (champ ? 'JUARA TURNAMEN!' : scored ? `MENANG RONDE ${state.round || 1}!` : 'JUARA 1 PERTANDINGAN!')
+    : (champ ? 'JUARA TURNAMEN' : scored ? `HASIL RONDE ${state.round || 1}` : 'PEMENANG PERTANDINGAN');
+  box(ctx, W / 2 - 235, hy - 26, 470, 54, 27, t[4], INK, 5, 5);
+  txt(ctx, kick, W / 2, hy + 2, 26, t[5]);
+
+  const ar = story ? 104 : 84, ay = hy + (story ? 190 : 152), ax = cImg ? W / 2 - 58 : W / 2;
+  if (cImg) {
+    const w = story ? 136 : 114, h = Math.round(w * 1.5);
+    ctx.save(); ctx.translate(W / 2 + (story ? 116 : 98), ay + 6); ctx.rotate(.18);
+    rr(ctx, -w/2 + 5, -h/2 + 8, w, h, 16); ctx.fillStyle = 'rgba(22,28,48,.34)'; ctx.fill();
+    rr(ctx, -w/2, -h/2, w, h, 16); ctx.save(); ctx.clip(); ctx.drawImage(cImg, -w/2, -h/2, w, h); ctx.restore();
+    rr(ctx, -w/2, -h/2, w, h, 16); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
   }
+  avatarCircle(ctx, ax, ay, ar, colOf(winner), winner.name, avImg, 1);
 
-  const th = themeForState(state);
-  const info = computeMatchBadges(state, viewerId);
-  const winner = info.winner || { id: '', name: 'Juara', rank: 1 };
-  const isScored = state.mode === 'express' || state.mode === 'flip';
-  const goal = state.mode === 'express' ? 250 : 500;
-  const champ = isScored && state.scores && Object.values(state.scores).some(v => v >= goal);
+  const ny = ay + ar + (story ? 64 : 50), sy = ny + (story ? 58 : 48);
+  txt(ctx, winner.name || 'Juara', W / 2, ny, story ? 72 : 62, t[9], 'center', 700, cw - 90, 34);
+  const sub = scored ? `Total ${(state.scores && state.scores[winner.id]) || 0}/${goal} poin${state.roundPts ? ` (+${state.roundPts} ronde ini)` : ''}`
+    : ((info && info.highlight) || `Menang di ${modeLabel || t[0]}`);
+  txt(ctx, sub, W / 2, sy, story ? 29 : 25, t[10], 'center', 600, cw - 100, 18);
 
-  // Load champion avatar and winning card SVG in parallel
-  const [avImg, cardImg] = await Promise.all([
-    loadImg(avatarUrlOf(winner)),
-    loadImg(info.finCard ? cardUrlOf(info.finCard, state.side || 'L', state.mode) : '')
-  ]);
-
-  drawBackdrop(ctx, W, H, th);
-  const topY = story ? 120 : 88;
-  const rightTag = isScored ? `Ronde ${state.round || 1}` : `${info.ranked.length || state.players.length} Pemain`;
-  drawBrandBar(ctx, W, topY, modeLabel || th.name, rightTag, th);
-
-  // ===== HERO CHAMPION CARD =====
-  const padX = 64;
-  const cardW = W - padX * 2;
-  const heroY = story ? 210 : 156;
-  const heroH = story ? 760 : 566;
-  drawOutlinedCard(ctx, padX, heroY, cardW, heroH, 40, th.cardBg, '#161c30', 6, 12);
-
-  // Top kicker ribbon
-  const kickerText = info.viewerWon
-    ? (champ ? 'JUARA TURNAMEN!' : isScored ? `MENANG RONDE ${state.round || 1}!` : 'JUARA 1 PERTANDINGAN!')
-    : (champ ? 'JUARA TURNAMEN' : isScored ? `HASIL RONDE ${state.round || 1}` : 'PEMENANG PERTANDINGAN');
-  const kW = 470, kH = 54, kX = W / 2 - kW / 2, kY = heroY - 26;
-  drawOutlinedCard(ctx, kX, kY, kW, kH, 27, th.accent, '#161c30', 5, 5);
-  ctx.fillStyle = th.accentInk;
-  ctx.font = '700 26px "Fredoka", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(kickerText, W / 2, kY + kH / 2 + 1);
-
-  // Champion avatar (+ tilted winning card beside it!)
-  const avR = story ? 104 : 84;
-  const avY = heroY + (story ? 190 : 152);
-  const avX = cardImg ? W / 2 - 58 : W / 2;
-  if (cardImg) {
-    ctx.save();
-    const cw = story ? 136 : 114, ch = Math.round(cw * 1.5);
-    ctx.translate(W / 2 + (story ? 116 : 98), avY + 6);
-    ctx.rotate(0.18);
-    // Card dark outline shadow
-    rrect(ctx, -cw / 2 + 5, -ch / 2 + 8, cw, ch, 16);
-    ctx.fillStyle = 'rgba(22,28,48,0.34)';
-    ctx.fill();
-    rrect(ctx, -cw / 2, -ch / 2, cw, ch, 16);
-    ctx.save();
-    ctx.clip();
-    ctx.drawImage(cardImg, -cw / 2, -ch / 2, cw, ch);
-    ctx.restore();
-    rrect(ctx, -cw / 2, -ch / 2, cw, ch, 16);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#161c30';
-    ctx.stroke();
-    ctx.restore();
-  }
-  drawAvatarCircle(ctx, avX, avY, avR, colOf(winner), winner.name, avImg, true);
-
-  // Champion Name
-  const nameY = avY + avR + (story ? 64 : 50);
-  const nameFit = fitText(ctx, winner.name || 'Juara', cardW - 90, story ? 72 : 62, 700, 34);
-  ctx.fillStyle = th.cardInk;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(nameFit.text, W / 2, nameY);
-
-  // Subtitle line
-  const subText = isScored
-    ? `Total ${(state.scores && state.scores[winner.id]) || 0}/${goal} poin${state.roundPts ? ` (+${state.roundPts} ronde ini)` : ''}`
-    : (info.highlight || `Menang di ${modeLabel || th.name}`);
-  const subY = nameY + (story ? 58 : 48);
-  const subFit = fitText(ctx, subText, cardW - 100, story ? 29 : 25, 600, 18);
-  ctx.fillStyle = th.cardMut;
-  ctx.fillText(subFit.text, W / 2, subY);
-
-  // Earned Special Badges
-  const badgesY = subY + (story ? 48 : 34);
-  const afterBadgesY = drawBadgePills(ctx, info.badges, W / 2, badgesY, cardW - 84);
-
-  // Compact 3-stat strip inside hero bottom
-  if (info.stats.length) {
-    const stripH = story ? 104 : 88;
-    const stripY = Math.min(heroY + heroH - stripH - 26, Math.max(afterBadgesY + 12, heroY + heroH - stripH - 30));
-    const colGap = 18;
-    const boxW = (cardW - 64 - colGap * (info.stats.length - 1)) / info.stats.length;
-    info.stats.forEach((st, idx) => {
-      const bx = padX + 32 + idx * (boxW + colGap);
-      drawOutlinedCard(ctx, bx, stripY, boxW, stripH, 22, th.cardSub, '#161c30', 3, 4);
-      ctx.fillStyle = th.cardInk;
-      ctx.font = `700 ${story ? 36 : 32}px "Fredoka", system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(st.value, bx + boxW / 2, stripY + stripH * 0.4);
-      ctx.fillStyle = th.cardMut;
-      ctx.font = `600 ${story ? 21 : 19}px "Fredoka", system-ui, sans-serif`;
-      ctx.fillText(st.label, bx + boxW / 2, stripY + stripH * 0.74);
+  const afterB = badgePills(ctx, badges, W / 2, sy + (story ? 48 : 34), cw - 84);
+  if (stats.length) {
+    const sh = story ? 104 : 88, sty = Math.min(hy + hh - sh - 26, Math.max(afterB + 12, hy + hh - sh - 30));
+    const bw = (cw - 64 - 18 * (stats.length - 1)) / stats.length;
+    stats.forEach((st, i) => {
+      const bx = px + 32 + i * (bw + 18);
+      box(ctx, bx, sty, bw, sh, 22, t[8], INK, 3, 4);
+      txt(ctx, st.value, bx + bw / 2, sty + sh * .4, story ? 36 : 32, t[9]);
+      txt(ctx, st.label, bx + bw / 2, sty + sh * .74, story ? 21 : 19, t[10], 'center', 600);
     });
   }
 
-  // ===== PODIUM / KLASEMEN CARD =====
-  const podY = heroY + heroH + (story ? 44 : 30);
-  const maxRows = story ? 6 : 4;
-  const rows = info.ranked.slice(0, maxRows);
-  const rowH = story ? 94 : 82;
-  const rowGap = story ? 16 : 12;
-  const podPadTop = story ? 74 : 62;
-  const podH = Math.min(H - podY - 108, podPadTop + rows.length * rowH + Math.max(0, rows.length - 1) * rowGap + 28);
-  drawOutlinedCard(ctx, padX, podY, cardW, podH, 36, th.cardBg, '#161c30', 6, 10);
+  const podY = hy + hh + (story ? 44 : 30), maxR = story ? 6 : 4, rows = ranked.slice(0, maxR);
+  const rh = story ? 94 : 82, rg = story ? 16 : 12, pt = story ? 74 : 62;
+  const podH = Math.min(H - podY - 108, pt + rows.length * rh + Math.max(0, rows.length - 1) * rg + 28);
+  box(ctx, px, podY, cw, podH, 36, t[7], INK, 6, 10);
+  txt(ctx, 'KLASEMEN AKHIR', px + 34, podY + 34, 23, t[10], 'left');
+  if (ranked.length > maxR) txt(ctx, `+${ranked.length - maxR} lainnya`, W - px - 34, podY + 34, 23, t[10], 'right');
 
-  // Section header
-  ctx.fillStyle = th.cardMut;
-  ctx.font = '700 23px "Fredoka", system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('KLASEMEN AKHIR', padX + 34, podY + 34);
-  if (info.ranked.length > maxRows) {
-    ctx.textAlign = 'right';
-    ctx.fillText(`+${info.ranked.length - maxRows} lainnya`, W - padX - 34, podY + 34);
-  }
-
-  const rankColors = {
-    1: { bg: '#ffd447', fg: '#261800' },
-    2: { bg: '#cfd8e3', fg: '#161c30' },
-    3: { bg: '#e89d60', fg: '#261800' }
-  };
-
-  rows.forEach((p, idx) => {
-    const ry = podY + podPadTop + idx * (rowH + rowGap);
-    const isMe = viewerId && p.id === viewerId;
-    const rowFill = isMe ? (th.darkCard ? '#352259' : '#fff2cc') : th.cardSub;
-    drawOutlinedCard(ctx, padX + 28, ry, cardW - 56, rowH, 22, rowFill, isMe ? '#161c30' : 'rgba(22,28,48,0.22)', isMe ? 4 : 2.5, 0);
-
-    // Rank medal circle
-    const rc = rankColors[p.rank] || { bg: th.cardBg, fg: th.cardInk };
-    const mx = padX + 70, my = ry + rowH / 2;
-    ctx.beginPath();
-    ctx.arc(mx, my, 25, 0, Math.PI * 2);
-    ctx.fillStyle = rc.bg;
-    ctx.fill();
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#161c30';
-    ctx.stroke();
-    ctx.fillStyle = rc.fg;
-    ctx.font = '700 24px "Fredoka", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(`#${p.rank}`, mx, my + 1);
-
-    // Color dot
-    ctx.beginPath();
-    ctx.arc(mx + 46, my, 10, 0, Math.PI * 2);
-    ctx.fillStyle = colOf(p);
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#161c30';
-    ctx.stroke();
-
-    // Right status text
-    const rightStr = isScored
-      ? `${(state.scores && state.scores[p.id]) || 0}/${goal} poin`
-      : p.rank === 1 ? 'Juara'
-        : p.elim ? 'Eliminasi'
-          : p.l ? 'Kalah'
-            : `Peringkat #${p.rank}`;
-    ctx.font = '700 23px "Fredoka", system-ui, sans-serif';
-    const rw = ctx.measureText(rightStr).width;
-    ctx.fillStyle = p.rank === 1 ? (th.darkCard ? '#ffd447' : '#9c6800') : p.elim ? '#e5383b' : th.cardMut;
-    ctx.textAlign = 'right';
-    ctx.fillText(rightStr, W - padX - 52, my + 1);
-
-    // Player name
-    const nmText = `${p.name || 'Pemain'}${isMe ? ' (Kamu)' : ''}`;
-    const maxNmW = cardW - 250 - rw;
-    const nmFit = fitText(ctx, nmText, Math.max(180, maxNmW), story ? 30 : 28, 700, 19);
-    ctx.fillStyle = th.cardInk;
-    ctx.textAlign = 'left';
-    ctx.fillText(nmFit.text, mx + 70, my + 1);
+  const rkC = { 1:['#ffd447','#261800'], 2:['#cfd8e3',INK], 3:['#e89d60','#261800'] };
+  rows.forEach((p, i) => {
+    const ry = podY + pt + i * (rh + rg), my = ry + rh / 2, me = viewerId && p.id === viewerId;
+    box(ctx, px + 28, ry, cw - 56, rh, 22, me ? (t[12] ? '#352259' : '#fff2cc') : t[8], me ? INK : 'rgba(22,28,48,.22)', me ? 4 : 2.5, 0);
+    const rc = rkC[p.rank] || [t[7], t[9]];
+    circ(ctx, px + 70, my, 25, rc[0], INK, 3.5); txt(ctx, `#${p.rank}`, px + 70, my + 1, 24, rc[1]);
+    circ(ctx, px + 116, my, 10, colOf(p), INK, 2.5);
+    const rs = scored ? `${(state.scores && state.scores[p.id]) || 0}/${goal} poin` : p.rank === 1 ? 'Juara' : p.elim ? 'Eliminasi' : p.l ? 'Kalah' : `Peringkat #${p.rank}`;
+    fnt(ctx, 23); const rw = ctx.measureText(rs).width;
+    txt(ctx, rs, W - px - 52, my + 1, 23, p.rank === 1 ? (t[12] ? '#ffd447' : '#9c6800') : p.elim ? '#dc2626' : t[10], 'right');
+    txt(ctx, `${p.name || 'Pemain'}${me ? ' (Kamu)' : ''}`, px + 140, my + 1, story ? 30 : 28, t[9], 'left', 700, Math.max(180, cw - 250 - rw), 19);
   });
 
-  // Extra story footer banner on 9:16 so vertical space feels purposeful
   if (story) {
-    const ctaY = podY + podH + 34;
-    const ctaH = Math.min(130, H - ctaY - 104);
-    if (ctaH >= 88) {
-      drawOutlinedCard(ctx, padX, ctaY, cardW, ctaH, 30, th.pillBg, '#161c30', 5, 8);
-      ctx.fillStyle = th.accent;
-      ctx.font = '700 28px "Fredoka", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('Berani adu kartu di ronde berikutnya?', W / 2, ctaY + ctaH * 0.37);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.font = '600 23px "Fredoka", system-ui, sans-serif';
-      ctx.fillText(`${modeLabel || th.name} · Card+ Online`, W / 2, ctaY + ctaH * 0.69);
+    const cy = podY + podH + 34, ch = Math.min(130, H - cy - 104);
+    if (ch >= 88) {
+      box(ctx, px, cy, cw, ch, 30, t[6], INK, 5, 8);
+      txt(ctx, 'Berani adu kartu di ronde berikutnya?', W / 2, cy + ch * .37, 28, t[4]);
+      txt(ctx, `${modeLabel || t[0]} · Card+ Online`, W / 2, cy + ch * .69, 23, 'rgba(255,255,255,.88)', 'center', 600);
     }
   }
-
-  drawFooter(ctx, W, H, hostLabel);
+  footer(ctx, W, H, hostLabel);
   return { canvas, info };
 }
 
 export async function renderProfilePoster({
-  profile,
-  format = 'feed',
-  avatarUrl = '',
-  titleOfLv = lv => (lv >= 12 ? 'Legenda' : lv >= 8 ? 'Master' : lv >= 5 ? 'Jagoan' : lv >= 3 ? 'Pemain' : 'Pemula'),
+  profile, format = 'feed', avatarUrl = '',
+  titleOfLv = lv => lv >= 12 ? 'Legenda' : lv >= 8 ? 'Master' : lv >= 5 ? 'Jagoan' : lv >= 3 ? 'Pemain' : 'Pemula',
   hostLabel = 'Main bareng di Card+ Online'
 }) {
-  const story = format === 'story';
-  const W = 1080, H = story ? 1920 : 1350;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx, W, H, story } = await prepCanvas(format);
+  const t = TH.allwild, g = profile.games || 0, w = profile.wins || 0, pts = profile.points || 0;
+  const wr = g ? Math.round(w * 100 / g) : 0, lv = Math.floor(pts / 100) + 1, xp = pts % 100, ttl = titleOfLv(lv);
+  const badges = computeProfileBadges(profile), avImg = await loadImg(avatarUrl);
 
-  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-    await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]);
-  }
+  backdrop(ctx, W, H, t);
+  brandBar(ctx, W, story ? 120 : 88, 'Kartu Profil', `Level ${lv}`, t);
+  const px = 64, cw = W - 128, hy = story ? 230 : 170, hh = story ? 1480 : 1040;
+  box(ctx, px, hy, cw, hh, 44, t[7], INK, 6, 14);
+  box(ctx, W / 2 - 180, hy - 26, 360, 54, 27, '#ffd447', INK, 5, 5);
+  txt(ctx, `LV ${lv} · ${ttl.toUpperCase()}`, W / 2, hy + 2, 26, '#261800');
 
-  const th = MODE_THEMES.allwild;
-  const g = profile.games || 0, w = profile.wins || 0, pts = profile.points || 0;
-  const wr = g ? Math.round(w * 100 / g) : 0;
-  const lv = Math.floor(pts / 100) + 1;
-  const xp = pts % 100;
-  const ttl = titleOfLv(lv);
-  const badges = computeProfileBadges(profile);
-  const avImg = await loadImg(avatarUrl);
+  const ar = story ? 128 : 104, ay = hy + (story ? 235 : 184), ny = ay + ar + (story ? 74 : 58);
+  avatarCircle(ctx, W / 2, ay, ar, profile.color || '#2f6fdb', profile.name, avImg, lv >= 8);
+  txt(ctx, profile.name || 'Pemain', W / 2, ny, story ? 76 : 66, t[9], 'center', 700, cw - 100, 36);
+  txt(ctx, profile.username ? `${profile.username} · ${ttl}` : `Pemain Card+ · ${ttl}`, W / 2, ny + (story ? 58 : 48), story ? 30 : 26, t[10], 'center', 600);
 
-  drawBackdrop(ctx, W, H, th);
-  const topY = story ? 120 : 88;
-  drawBrandBar(ctx, W, topY, 'Kartu Profil', `Level ${lv}`, th);
+  const bw = cw - 140, bx = W / 2 - bw / 2, by = ny + (story ? 110 : 92);
+  box(ctx, bx, by, bw, 26, 13, t[8], INK, 3.5, 0);
+  if (xp > 0) { rr(ctx, bx + 3, by + 3, Math.max(24, (bw - 6) * xp / 100), 20, 10); ctx.fillStyle = '#22c58b'; ctx.fill(); }
+  txt(ctx, `${xp}/100 XP menuju Lv ${lv + 1}`, W / 2, by + 54, 22, t[10], 'center', 600);
 
-  const padX = 64, cardW = W - padX * 2;
-  const heroY = story ? 230 : 170;
-  const heroH = story ? 1480 : 1040;
-  drawOutlinedCard(ctx, padX, heroY, cardW, heroH, 44, th.cardBg, '#161c30', 6, 14);
-
-  // Level ribbon
-  const kW = 360, kH = 54, kX = W / 2 - kW / 2, kY = heroY - 26;
-  drawOutlinedCard(ctx, kX, kY, kW, kH, 27, '#ffd447', '#161c30', 5, 5);
-  ctx.fillStyle = '#261800';
-  ctx.font = '700 26px "Fredoka", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`LV ${lv} · ${ttl.toUpperCase()}`, W / 2, kY + kH / 2 + 1);
-
-  // Avatar
-  const avR = story ? 128 : 104;
-  const avY = heroY + (story ? 235 : 184);
-  drawAvatarCircle(ctx, W / 2, avY, avR, profile.color || '#2f6fdb', profile.name, avImg, lv >= 8);
-
-  // Name & username
-  const nameY = avY + avR + (story ? 74 : 58);
-  const nameFit = fitText(ctx, profile.name || 'Pemain', cardW - 100, story ? 76 : 66, 700, 36);
-  ctx.fillStyle = th.cardInk;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(nameFit.text, W / 2, nameY);
-
-  const unText = profile.username ? `${profile.username} · ${ttl}` : `Pemain Card+ · ${ttl}`;
-  ctx.fillStyle = th.cardMut;
-  ctx.font = `600 ${story ? 30 : 26}px "Fredoka", system-ui, sans-serif`;
-  ctx.fillText(unText, W / 2, nameY + (story ? 58 : 48));
-
-  // XP progress bar
-  const barW = cardW - 140, barH = 26, barX = W / 2 - barW / 2, barY = nameY + (story ? 110 : 92);
-  drawOutlinedCard(ctx, barX, barY, barW, barH, 13, th.cardSub, '#161c30', 3.5, 0);
-  if (xp > 0) {
-    rrect(ctx, barX + 3, barY + 3, Math.max(24, (barW - 6) * (xp / 100)), barH - 6, 10);
-    ctx.fillStyle = '#22c58b';
-    ctx.fill();
-  }
-  ctx.fillStyle = th.cardMut;
-  ctx.font = '600 22px "Fredoka", system-ui, sans-serif';
-  ctx.fillText(`${xp}/100 XP menuju Lv ${lv + 1}`, W / 2, barY + barH + 28);
-
-  // Profile badges
-  const afterBadgesY = drawBadgePills(ctx, badges, W / 2, barY + barH + (story ? 78 : 62), cardW - 90);
-
-  // 2x2 Stats Grid
-  const statItems = [
-    { label: 'Total Main', value: `${g}`, accent: '#2f6fdb' },
-    { label: 'Kemenangan', value: `${w}`, accent: '#22c58b' },
-    { label: 'Rasio Menang', value: `${wr}%`, accent: '#ff7a29' },
-    { label: 'Total Poin', value: `${pts}`, accent: '#a855f7' }
-  ];
-  const gridY = Math.max(afterBadgesY + (story ? 44 : 20), heroY + (story ? 840 : 620));
-  const gap = 22;
-  const cellW = (cardW - 88 - gap) / 2;
-  const cellH = story ? 180 : 142;
-  statItems.forEach((it, idx) => {
-    const col = idx % 2, row = Math.floor(idx / 2);
-    const cx = padX + 44 + col * (cellW + gap);
-    const cy = gridY + row * (cellH + gap);
-    drawOutlinedCard(ctx, cx, cy, cellW, cellH, 28, th.cardSub, '#161c30', 4, 6);
-    // Small colored accent pill bar at top
-    rrect(ctx, cx + cellW / 2 - 36, cy + 18, 72, 10, 5);
-    ctx.fillStyle = it.accent;
-    ctx.fill();
-    ctx.fillStyle = th.cardInk;
-    ctx.font = `700 ${story ? 58 : 48}px "Fredoka", system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(it.value, cx + cellW / 2, cy + cellH * 0.5);
-    ctx.fillStyle = th.cardMut;
-    ctx.font = `600 ${story ? 25 : 22}px "Fredoka", system-ui, sans-serif`;
-    ctx.fillText(it.label, cx + cellW / 2, cy + cellH * 0.8);
+  const afterB = badgePills(ctx, badges, W / 2, by + (story ? 104 : 88), cw - 90);
+  const gy = Math.max(afterB + (story ? 44 : 20), hy + (story ? 840 : 620)), cellW = (cw - 110) / 2, cellH = story ? 180 : 142;
+  [['Total Main', `${g}`, '#2f6fdb'], ['Kemenangan', `${w}`, '#22c58b'], ['Rasio Menang', `${wr}%`, '#d9480f'], ['Total Poin', `${pts}`, '#7c3aed']].forEach(([l, v, ac], i) => {
+    const cx = px + 44 + (i % 2) * (cellW + 22), cy = gy + Math.floor(i / 2) * (cellH + 22);
+    box(ctx, cx, cy, cellW, cellH, 28, t[8], INK, 4, 6);
+    rr(ctx, cx + cellW / 2 - 36, cy + 18, 72, 10, 5); ctx.fillStyle = ac; ctx.fill();
+    txt(ctx, v, cx + cellW / 2, cy + cellH * .5, story ? 58 : 48, t[9]);
+    txt(ctx, l, cx + cellW / 2, cy + cellH * .8, story ? 25 : 22, t[10], 'center', 600);
   });
 
-  // Bio snippet (if present)
   const bio = (profile.bio || '').trim();
   if (bio) {
-    const bioY = gridY + cellH * 2 + gap + (story ? 56 : 36);
-    if (bioY < heroY + heroH - 36) {
-      const bf = fitText(ctx, `"${bio}"`, cardW - 110, story ? 27 : 23, 600, 18);
-      ctx.fillStyle = th.cardMut;
-      ctx.textAlign = 'center';
-      ctx.fillText(bf.text, W / 2, bioY);
-    }
+    const bioY = gy + cellH * 2 + 22 + (story ? 56 : 36);
+    if (bioY < hy + hh - 36) txt(ctx, `"${bio}"`, W / 2, bioY, story ? 27 : 23, t[10], 'center', 600, cw - 110, 18);
   }
-
-  drawFooter(ctx, W, H, hostLabel);
+  footer(ctx, W, H, hostLabel);
   return { canvas, badges };
 }
 
-export function canvasToBlob(canvas) {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Gagal membuat gambar PNG'))), 'image/png');
-  });
+export const canvasToBlob = cv => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Gagal membuat PNG')), 'image/png'));
+export function downloadPosterBlob(blob, filename = 'cardplus-poster.png') {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
-
 export async function sharePosterBlob(blob, { filename = 'cardplus-poster.png', title = 'Card+ Online', text = '' } = {}) {
-  const file = typeof File !== 'undefined' ? new File([blob], filename, { type: 'image/png' }) : null;
-  if (file && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    const payload = { files: [file], title, text };
-    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share(payload);
-        return 'shared';
-      } catch (e) {
-        if (e && e.name === 'AbortError') return 'aborted';
-      }
-    }
+  const f = typeof File !== 'undefined' ? new File([blob], filename, { type: 'image/png' }) : null;
+  if (f && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
+    try { await navigator.share({ files: [f], title, text }); return 'shared'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }
   }
   downloadPosterBlob(blob, filename);
   return 'downloaded';
 }
-
-export function downloadPosterBlob(blob, filename = 'cardplus-poster.png') {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
 export async function copyPosterBlob(blob) {
   if (typeof navigator === 'undefined' || !navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
-  try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    return true;
-  } catch {
-    return false;
-  }
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); return true; } catch { return false; }
 }
