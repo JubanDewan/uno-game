@@ -439,6 +439,9 @@ button.chipr{gap:6px;cursor:pointer}button.chipr .mdi{font-size:15px}
 .felt-tile{position:absolute;inset:0;width:100%;height:100%;background-repeat:repeat;background-size:160px 160px;pointer-events:none;user-select:none}
 .gm .bar{margin:0;align-items:center;flex:none}
 .tbl{position:relative;flex:1;min-height:0;min-width:0;--cw:46px;--ch:69px;--rs:min(44vw,204px);--mx:44px;--my:52px}
+.glayer{position:absolute;inset:0;pointer-events:none}
+#gtrk{z-index:0}#gseats{z-index:2}#gemo{z-index:6}
+#gemo .emobtn,#gemo .emopop{pointer-events:auto}
 .felt{position:absolute;inset:calc(var(--my) - 16px) calc(var(--mx) - 40px);border-radius:50%;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.11) 0%,rgba(255,255,255,.02) 56%,rgba(0,0,0,.18) 100%);border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 0 0 8px rgba(255,255,255,.045),0 0 36px rgba(0,0,0,.2);transition:border-color .4s,box-shadow .4s}
 .tbl.express .felt{border-color:rgba(170,235,255,.28);box-shadow:inset 0 0 0 8px rgba(202,240,248,.06),0 0 36px rgba(0,40,120,.25)}
 .tbl.express .trk .flow{stroke:#caf0f8}
