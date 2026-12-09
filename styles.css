@@ -156,7 +156,7 @@ html.gfx-med #amb .amb-halo,html.gfx-med #amb .amb-sp,html.gfx-med #amb i:nth-of
 html.no-afx .sx.t .sav:after{display:none!important}
 html.no-afx .sx.t .sav{outline:3px solid var(--Y);outline-offset:2px}
 html.no-shad .ov,html.no-shad .dov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
+html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .fbadge,html.no-shad .poster-img,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
 html.no-shad .tbg::after,html.no-shad .codec::after,html.no-shad button.sheen::after{display:none!important}
 html.no-shad img,html.no-shad .d3 .c:last-child,html.no-shad .dtop{filter:none!important}
 html.no-shad .c,html.no-shad .c.img{box-shadow:0 0 0 2px var(--ol)!important}
@@ -563,6 +563,33 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
 .rk li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--pn2);border:2px solid var(--ln)}
 .rk li b{width:28px;height:28px;border-radius:50%;background:var(--pn);color:var(--fg);border:2px solid var(--ol);display:grid;place-items:center;font-family:var(--fd);font-size:13px;flex:none}
 .rk li span{flex:1;font-weight:700}
+.fbadges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
+.fbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:2px solid var(--ol);box-shadow:0 2px 0 var(--ol);font:700 12px/1.15 var(--fd);white-space:nowrap}
+.fbadge .mdi{font-size:14px}
+.fbadge.gold{background:#ffd447;color:#261800}
+.fbadge.emerald{background:#22c58b;color:#052b1c}
+.fbadge.flame{background:#d9480f;color:#fff}
+.fbadge.violet{background:#7c3aed;color:#fff}
+.fbadge.crimson{background:#dc2626;color:#fff}
+.fbadge.sky{background:#38bdf8;color:#072438}
+.fbadge.pink{background:#db2777;color:#fff}
+.fbadge.teal{background:#14b8a6;color:#042622}
+.fhi{margin:-2px 0 10px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.fin-acts{flex:none}
+.dbox.poster-box{max-width:min(440px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:16px 16px 14px;text-align:left;gap:10px}
+.poster-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.poster-top h3{margin:0;font-size:19px}
+.poster-x{width:38px;height:38px;min-height:38px;border-radius:14px}
+.poster-fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.poster-fmt .gbtn{min-height:40px;padding:6px 10px;font-size:12.5px;border-radius:14px}
+.poster-stage{flex:1;min-height:220px;display:grid;place-items:center;padding:10px;border-radius:18px;background:var(--pn2);border:2.5px solid var(--ln);overflow:hidden}
+.poster-ld{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut);font-size:13px;font-weight:600}
+.poster-ld .mdi{font-size:28px;color:var(--B)}
+.poster-img{max-width:100%;max-height:min(48dvh,420px);width:auto;height:auto;display:block;object-fit:contain;border-radius:14px;border:2px solid var(--ol);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.poster-stage.story .poster-img{max-height:min(52dvh,450px)}
+.poster-acts{display:flex;flex-wrap:wrap;gap:8px}
+.poster-acts button{flex:1 1 110px;min-height:44px;padding:8px 12px;font-size:14px}
+.poster-hint{margin:0;font-size:12px;text-align:center;line-height:1.35}
 .hand{display:flex;flex-wrap:nowrap;gap:0;margin-top:0;padding:30px 16px 8px;justify-content:flex-start;pointer-events:auto;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .hand::-webkit-scrollbar{display:none}
 .hand .c{pointer-events:auto;transition:transform .12s}
@@ -711,6 +738,14 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .mopt .mic{width:34px;height:34px;font-size:18px;border-radius:10px}.mopt b{font-size:13.5px}.mopt small{font-size:11.5px;line-height:1.28}
   .dbox.rpick{max-width:min(680px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
   .dbox.rpick .ropts{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:8px;align-items:start;padding:5px 4px 8px}
+  .dbox.poster-box{max-width:min(560px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:12px 14px 10px;gap:6px}
+  .poster-top h3{font-size:16px}
+  .poster-fmt .gbtn{min-height:34px;padding:4px 8px;font-size:11.5px}
+  .poster-stage{min-height:130px;padding:6px}
+  .poster-img,.poster-stage.story .poster-img{max-height:44dvh}
+  .poster-acts button{min-height:38px;padding:6px 10px;font-size:13px}
+  .poster-hint{display:none}
+  .fbadges{gap:4px;margin:0 0 6px}.fbadge{padding:3px 8px;font-size:11px}.fhi{margin:0 0 6px;font-size:11.5px}
   .ropt{padding:8px 9px;gap:8px;border-radius:14px}
   .ropt .ric{width:34px;height:34px;font-size:18px;border-radius:10px}
   .ropt b{font-size:14px}.ropt small{font-size:11.5px;line-height:1.3}.rlist{margin-top:5px;padding-left:14px;font-size:11px;line-height:1.3;gap:2px}
