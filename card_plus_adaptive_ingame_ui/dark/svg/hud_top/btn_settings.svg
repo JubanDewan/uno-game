@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="btn_dark_settings" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#332459"/><stop offset="100%" stop-color="#21163D"/></linearGradient></defs>
+  <!-- Soft tactile 3D bottom ledge -->
+  <rect x="12" y="18" width="104" height="100" rx="28" fill="#0F0921"/>
+  <!-- Main glossy squircle button body -->
+  <rect x="12" y="10" width="104" height="100" rx="28" fill="url(#btn_dark_settings)" stroke="#6D4FB3" stroke-width="4.5"/>
+  <!-- Top inner gloss reflection -->
+  <path d="M 34 20 H 94" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.24"/>
+  <!-- Crisp centered icon -->
+  <g transform="translate(64, 60)"><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(0)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(45)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(90)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(135)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(180)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(225)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(270)"/><rect x="-6" y="-31" width="12" height="14" rx="4" fill="#FFFFFF" transform="rotate(315)"/><circle cx="0" cy="0" r="22" fill="#FFFFFF"/><circle cx="0" cy="0" r="10" fill="#332459"/></g>
+  </svg>

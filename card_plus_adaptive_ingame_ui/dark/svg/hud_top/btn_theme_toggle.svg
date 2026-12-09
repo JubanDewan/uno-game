@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="btn_dark_theme_toggle" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#332459"/><stop offset="100%" stop-color="#21163D"/></linearGradient></defs>
+  <!-- Soft tactile 3D bottom ledge -->
+  <rect x="12" y="18" width="104" height="100" rx="28" fill="#0F0921"/>
+  <!-- Main glossy squircle button body -->
+  <rect x="12" y="10" width="104" height="100" rx="28" fill="url(#btn_dark_theme_toggle)" stroke="#6D4FB3" stroke-width="4.5"/>
+  <!-- Top inner gloss reflection -->
+  <path d="M 34 20 H 94" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.24"/>
+  <!-- Crisp centered icon -->
+  <g transform="translate(64, 60)"><line x1="23.0" y1="0.0" x2="31.0" y2="0.0" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="16.3" y1="16.3" x2="21.9" y2="21.9" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="0.0" y1="23.0" x2="0.0" y2="31.0" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="-16.3" y1="16.3" x2="-21.9" y2="21.9" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="-23.0" y1="0.0" x2="-31.0" y2="0.0" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="-16.3" y1="-16.3" x2="-21.9" y2="-21.9" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="-0.0" y1="-23.0" x2="-0.0" y2="-31.0" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><line x1="16.3" y1="-16.3" x2="21.9" y2="-21.9" stroke="#FFE042" stroke-width="5.5" stroke-linecap="round"/><circle cx="0" cy="0" r="16" fill="#FFE042"/></g>
+  </svg>

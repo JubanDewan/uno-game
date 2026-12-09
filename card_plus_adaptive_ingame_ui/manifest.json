@@ -1,0 +1,734 @@
+{
+  "name": "Card+ Online — Adaptive Light & Dark Mode In-Game UI Pack",
+  "version": "1.0.0",
+  "modes": [
+    "light",
+    "dark",
+    "css_variable_adaptive"
+  ],
+  "total_components": 42,
+  "total_svg_files": 85,
+  "total_webp_files": 86,
+  "spritesheets": {
+    "light": "spritesheets/ui_buttons_light.webp",
+    "dark": "spritesheets/ui_buttons_dark.webp",
+    "json": "spritesheets/ui_buttons_spritesheet.json"
+  },
+  "adaptive_svg_sprite": "adaptive/ui_icons_adaptive.svg",
+  "assets": [
+    {
+      "id": "btn_chat",
+      "category": "chat",
+      "description": "Tombol buka panel Chat",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/chat/btn_chat.svg",
+        "webp": "light/webp/chat/btn_chat.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/btn_chat.svg",
+        "webp": "dark/webp/chat/btn_chat.webp"
+      }
+    },
+    {
+      "id": "btn_chat_unread",
+      "category": "chat",
+      "description": "Tombol Chat dengan lencana pesan belum dibaca",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/chat/btn_chat_unread.svg",
+        "webp": "light/webp/chat/btn_chat_unread.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/btn_chat_unread.svg",
+        "webp": "dark/webp/chat/btn_chat_unread.webp"
+      }
+    },
+    {
+      "id": "btn_chat_send",
+      "category": "chat",
+      "description": "Tombol kirim pesan chat",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/chat/btn_chat_send.svg",
+        "webp": "light/webp/chat/btn_chat_send.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/btn_chat_send.svg",
+        "webp": "dark/webp/chat/btn_chat_send.webp"
+      }
+    },
+    {
+      "id": "btn_quick_chat",
+      "category": "chat",
+      "description": "Tombol buka pesan cepat (Quick Chat)",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/chat/btn_quick_chat.svg",
+        "webp": "light/webp/chat/btn_quick_chat.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/btn_quick_chat.svg",
+        "webp": "dark/webp/chat/btn_quick_chat.webp"
+      }
+    },
+    {
+      "id": "btn_emote_picker",
+      "category": "chat",
+      "description": "Tombol buka pemilih Emote meja",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/chat/btn_emote_picker.svg",
+        "webp": "light/webp/chat/btn_emote_picker.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/btn_emote_picker.svg",
+        "webp": "dark/webp/chat/btn_emote_picker.webp"
+      }
+    },
+    {
+      "id": "chat_panel_frame",
+      "category": "chat",
+      "description": "Bingkai drawer panel Chat (header + list + input)",
+      "size_px": [
+        360,
+        480
+      ],
+      "light": {
+        "svg": "light/svg/chat/chat_panel_frame.svg",
+        "webp": "light/webp/chat/chat_panel_frame.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/chat_panel_frame.svg",
+        "webp": "dark/webp/chat/chat_panel_frame.webp"
+      }
+    },
+    {
+      "id": "chat_bubble_self",
+      "category": "chat",
+      "description": "Gelembung chat milik sendiri (kanan)",
+      "size_px": [
+        280,
+        88
+      ],
+      "light": {
+        "svg": "light/svg/chat/chat_bubble_self.svg",
+        "webp": "light/webp/chat/chat_bubble_self.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/chat_bubble_self.svg",
+        "webp": "dark/webp/chat/chat_bubble_self.webp"
+      }
+    },
+    {
+      "id": "chat_bubble_other",
+      "category": "chat",
+      "description": "Gelembung chat pemain lain (kiri)",
+      "size_px": [
+        280,
+        88
+      ],
+      "light": {
+        "svg": "light/svg/chat/chat_bubble_other.svg",
+        "webp": "light/webp/chat/chat_bubble_other.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/chat/chat_bubble_other.svg",
+        "webp": "dark/webp/chat/chat_bubble_other.webp"
+      }
+    },
+    {
+      "id": "btn_leave_room",
+      "category": "room_exit",
+      "description": "Tombol Keluar Ruangan (pemain biasa)",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_leave_room.svg",
+        "webp": "light/webp/room_exit/btn_leave_room.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_leave_room.svg",
+        "webp": "dark/webp/room_exit/btn_leave_room.webp"
+      }
+    },
+    {
+      "id": "btn_disband_room",
+      "category": "room_exit",
+      "description": "Tombol Bubarkan Ruangan (khusus Host)",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_disband_room.svg",
+        "webp": "light/webp/room_exit/btn_disband_room.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_disband_room.svg",
+        "webp": "dark/webp/room_exit/btn_disband_room.webp"
+      }
+    },
+    {
+      "id": "btn_kick_player",
+      "category": "room_exit",
+      "description": "Tombol Keluarkan Pemain dari room (Host)",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_kick_player.svg",
+        "webp": "light/webp/room_exit/btn_kick_player.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_kick_player.svg",
+        "webp": "dark/webp/room_exit/btn_kick_player.webp"
+      }
+    },
+    {
+      "id": "btn_share_room",
+      "category": "room_exit",
+      "description": "Tombol Bagikan / Undang teman ke room",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_share_room.svg",
+        "webp": "light/webp/room_exit/btn_share_room.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_share_room.svg",
+        "webp": "dark/webp/room_exit/btn_share_room.webp"
+      }
+    },
+    {
+      "id": "btn_room_code_pill",
+      "category": "room_exit",
+      "description": "Pil Kode Room + ikon salin",
+      "size_px": [
+        280,
+        76
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_room_code_pill.svg",
+        "webp": "light/webp/room_exit/btn_room_code_pill.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_room_code_pill.svg",
+        "webp": "dark/webp/room_exit/btn_room_code_pill.webp"
+      }
+    },
+    {
+      "id": "modal_confirm_frame",
+      "category": "room_exit",
+      "description": "Bingkai dialog konfirmasi Keluar / Bubarkan",
+      "size_px": [
+        440,
+        280
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/modal_confirm_frame.svg",
+        "webp": "light/webp/room_exit/modal_confirm_frame.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/modal_confirm_frame.svg",
+        "webp": "dark/webp/room_exit/modal_confirm_frame.webp"
+      }
+    },
+    {
+      "id": "btn_confirm_danger",
+      "category": "room_exit",
+      "description": "Pelat tombol bahaya (KELUAR / BUBARKAN)",
+      "size_px": [
+        200,
+        68
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_confirm_danger.svg",
+        "webp": "light/webp/room_exit/btn_confirm_danger.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_confirm_danger.svg",
+        "webp": "dark/webp/room_exit/btn_confirm_danger.webp"
+      }
+    },
+    {
+      "id": "btn_confirm_cancel",
+      "category": "room_exit",
+      "description": "Pelat tombol netral (BATAL)",
+      "size_px": [
+        200,
+        68
+      ],
+      "light": {
+        "svg": "light/svg/room_exit/btn_confirm_cancel.svg",
+        "webp": "light/webp/room_exit/btn_confirm_cancel.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/room_exit/btn_confirm_cancel.svg",
+        "webp": "dark/webp/room_exit/btn_confirm_cancel.webp"
+      }
+    },
+    {
+      "id": "hud_topbar_pill",
+      "category": "hud_top",
+      "description": "Bilah kapsul HUD atas di dalam permainan",
+      "size_px": [
+        520,
+        74
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/hud_topbar_pill.svg",
+        "webp": "light/webp/hud_top/hud_topbar_pill.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/hud_topbar_pill.svg",
+        "webp": "dark/webp/hud_top/hud_topbar_pill.webp"
+      }
+    },
+    {
+      "id": "btn_settings",
+      "category": "hud_top",
+      "description": "Tombol Setelan cepat di dalam game",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_settings.svg",
+        "webp": "light/webp/hud_top/btn_settings.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_settings.svg",
+        "webp": "dark/webp/hud_top/btn_settings.webp"
+      }
+    },
+    {
+      "id": "btn_theme_toggle",
+      "category": "hud_top",
+      "description": "Tombol ganti Mode Terang / Gelap cepat",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_theme_toggle.svg",
+        "webp": "light/webp/hud_top/btn_theme_toggle.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_theme_toggle.svg",
+        "webp": "dark/webp/hud_top/btn_theme_toggle.webp"
+      }
+    },
+    {
+      "id": "btn_rules_info",
+      "category": "hud_top",
+      "description": "Tombol Panduan Aturan mode aktif",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_rules_info.svg",
+        "webp": "light/webp/hud_top/btn_rules_info.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_rules_info.svg",
+        "webp": "dark/webp/hud_top/btn_rules_info.webp"
+      }
+    },
+    {
+      "id": "btn_sfx_on",
+      "category": "hud_top",
+      "description": "Tombol SFX aktif",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_sfx_on.svg",
+        "webp": "light/webp/hud_top/btn_sfx_on.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_sfx_on.svg",
+        "webp": "dark/webp/hud_top/btn_sfx_on.webp"
+      }
+    },
+    {
+      "id": "btn_sfx_off",
+      "category": "hud_top",
+      "description": "Tombol SFX nonaktif / mute",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_sfx_off.svg",
+        "webp": "light/webp/hud_top/btn_sfx_off.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_sfx_off.svg",
+        "webp": "dark/webp/hud_top/btn_sfx_off.webp"
+      }
+    },
+    {
+      "id": "btn_bgm_on",
+      "category": "hud_top",
+      "description": "Tombol BGM aktif",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_bgm_on.svg",
+        "webp": "light/webp/hud_top/btn_bgm_on.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_bgm_on.svg",
+        "webp": "dark/webp/hud_top/btn_bgm_on.webp"
+      }
+    },
+    {
+      "id": "btn_bgm_off",
+      "category": "hud_top",
+      "description": "Tombol BGM nonaktif / mute",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_bgm_off.svg",
+        "webp": "light/webp/hud_top/btn_bgm_off.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_bgm_off.svg",
+        "webp": "dark/webp/hud_top/btn_bgm_off.webp"
+      }
+    },
+    {
+      "id": "btn_mic_on",
+      "category": "hud_top",
+      "description": "Tombol Mikrofon Voice Chat aktif",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_mic_on.svg",
+        "webp": "light/webp/hud_top/btn_mic_on.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_mic_on.svg",
+        "webp": "dark/webp/hud_top/btn_mic_on.webp"
+      }
+    },
+    {
+      "id": "btn_mic_off",
+      "category": "hud_top",
+      "description": "Tombol Mikrofon Voice Chat mute",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/hud_top/btn_mic_off.svg",
+        "webp": "light/webp/hud_top/btn_mic_off.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/hud_top/btn_mic_off.svg",
+        "webp": "dark/webp/hud_top/btn_mic_off.webp"
+      }
+    },
+    {
+      "id": "btn_uno_call",
+      "category": "controls",
+      "description": "Tombol teriak UNO!",
+      "size_px": [
+        320,
+        320
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_uno_call.svg",
+        "webp": "light/webp/controls/btn_uno_call.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_uno_call.svg",
+        "webp": "dark/webp/controls/btn_uno_call.webp"
+      }
+    },
+    {
+      "id": "btn_uno_catch",
+      "category": "controls",
+      "description": "Tombol TANGKAP! (lawan lupa UNO!)",
+      "size_px": [
+        320,
+        320
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_uno_catch.svg",
+        "webp": "light/webp/controls/btn_uno_catch.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_uno_catch.svg",
+        "webp": "dark/webp/controls/btn_uno_catch.webp"
+      }
+    },
+    {
+      "id": "btn_draw_card",
+      "category": "controls",
+      "description": "Tombol Ambil Kartu dari dek",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_draw_card.svg",
+        "webp": "light/webp/controls/btn_draw_card.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_draw_card.svg",
+        "webp": "dark/webp/controls/btn_draw_card.webp"
+      }
+    },
+    {
+      "id": "btn_pass_turn",
+      "category": "controls",
+      "description": "Tombol Lewati / Pass giliran",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_pass_turn.svg",
+        "webp": "light/webp/controls/btn_pass_turn.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_pass_turn.svg",
+        "webp": "dark/webp/controls/btn_pass_turn.webp"
+      }
+    },
+    {
+      "id": "btn_sort_hand",
+      "category": "controls",
+      "description": "Tombol Urutkan Kartu tangan",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_sort_hand.svg",
+        "webp": "light/webp/controls/btn_sort_hand.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_sort_hand.svg",
+        "webp": "dark/webp/controls/btn_sort_hand.webp"
+      }
+    },
+    {
+      "id": "btn_play_card",
+      "category": "controls",
+      "description": "Tombol Mainkan Kartu terpilih",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_play_card.svg",
+        "webp": "light/webp/controls/btn_play_card.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_play_card.svg",
+        "webp": "dark/webp/controls/btn_play_card.webp"
+      }
+    },
+    {
+      "id": "btn_flip_indicator_light",
+      "category": "controls",
+      "description": "Lencana indikator UNO Flip Light Side",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_flip_indicator_light.svg",
+        "webp": "light/webp/controls/btn_flip_indicator_light.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_flip_indicator_light.svg",
+        "webp": "dark/webp/controls/btn_flip_indicator_light.webp"
+      }
+    },
+    {
+      "id": "btn_flip_indicator_dark",
+      "category": "controls",
+      "description": "Lencana indikator UNO Flip Dark Side",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/controls/btn_flip_indicator_dark.svg",
+        "webp": "light/webp/controls/btn_flip_indicator_dark.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/btn_flip_indicator_dark.svg",
+        "webp": "dark/webp/controls/btn_flip_indicator_dark.webp"
+      }
+    },
+    {
+      "id": "hand_dock_tray",
+      "category": "controls",
+      "description": "Wadah bawah area kartu tangan pemain",
+      "size_px": [
+        720,
+        130
+      ],
+      "light": {
+        "svg": "light/svg/controls/hand_dock_tray.svg",
+        "webp": "light/webp/controls/hand_dock_tray.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/hand_dock_tray.svg",
+        "webp": "dark/webp/controls/hand_dock_tray.webp"
+      }
+    },
+    {
+      "id": "turn_banner_pill",
+      "category": "controls",
+      "description": "Pil status giliran di tengah atas meja",
+      "size_px": [
+        380,
+        68
+      ],
+      "light": {
+        "svg": "light/svg/controls/turn_banner_pill.svg",
+        "webp": "light/webp/controls/turn_banner_pill.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/controls/turn_banner_pill.svg",
+        "webp": "dark/webp/controls/turn_banner_pill.webp"
+      }
+    },
+    {
+      "id": "seat_card_normal",
+      "category": "player_status",
+      "description": "Bingkai kursi lawan normal",
+      "size_px": [
+        300,
+        104
+      ],
+      "light": {
+        "svg": "light/svg/player_status/seat_card_normal.svg",
+        "webp": "light/webp/player_status/seat_card_normal.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/seat_card_normal.svg",
+        "webp": "dark/webp/player_status/seat_card_normal.webp"
+      }
+    },
+    {
+      "id": "seat_card_active",
+      "category": "player_status",
+      "description": "Bingkai kursi pemain yang sedang jalan",
+      "size_px": [
+        300,
+        104
+      ],
+      "light": {
+        "svg": "light/svg/player_status/seat_card_active.svg",
+        "webp": "light/webp/player_status/seat_card_active.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/seat_card_active.svg",
+        "webp": "dark/webp/player_status/seat_card_active.webp"
+      }
+    },
+    {
+      "id": "badge_host_crown",
+      "category": "player_status",
+      "description": "Lencana mahkota Host Room",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/player_status/badge_host_crown.svg",
+        "webp": "light/webp/player_status/badge_host_crown.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/badge_host_crown.svg",
+        "webp": "dark/webp/player_status/badge_host_crown.webp"
+      }
+    },
+    {
+      "id": "badge_ready_check",
+      "category": "player_status",
+      "description": "Lencana Siap di ruang tunggu",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/player_status/badge_ready_check.svg",
+        "webp": "light/webp/player_status/badge_ready_check.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/badge_ready_check.svg",
+        "webp": "dark/webp/player_status/badge_ready_check.webp"
+      }
+    },
+    {
+      "id": "badge_bot_ai",
+      "category": "player_status",
+      "description": "Lencana pemain Bot / AI",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/player_status/badge_bot_ai.svg",
+        "webp": "light/webp/player_status/badge_bot_ai.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/badge_bot_ai.svg",
+        "webp": "dark/webp/player_status/badge_bot_ai.webp"
+      }
+    },
+    {
+      "id": "signal_bars_good",
+      "category": "player_status",
+      "description": "Ikon sinyal koneksi stabil",
+      "size_px": [
+        256,
+        256
+      ],
+      "light": {
+        "svg": "light/svg/player_status/signal_bars_good.svg",
+        "webp": "light/webp/player_status/signal_bars_good.webp"
+      },
+      "dark": {
+        "svg": "dark/svg/player_status/signal_bars_good.svg",
+        "webp": "dark/webp/player_status/signal_bars_good.webp"
+      }
+    }
+  ]
+}

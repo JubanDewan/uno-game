@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 76" width="280" height="76"><defs><linearGradient id="rcp_light" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#EEF2FF"/></linearGradient></defs>
+  <rect x="8" y="12" width="264" height="58" rx="29" fill="#B6C2DC"/>
+  <rect x="8" y="6"  width="264" height="58" rx="29" fill="url(#rcp_light)" stroke="#C7D2FE" stroke-width="3.8"/>
+  <!-- Small key/room icon left -->
+  <circle cx="38" cy="35" r="16" fill="#F59E0B" opacity="0.22"/>
+  <rect x="30" y="25" width="16" height="20" rx="4" fill="none" stroke="#B45309" stroke-width="3"/>
+  <circle cx="41" cy="35" r="2.2" fill="#B45309"/>
+  <!-- Copy button right -->
+  <circle cx="242" cy="35" r="19" fill="#2563EB" opacity="0.16"/>
+  <rect x="237" y="25" width="13" height="16" rx="3" fill="none" stroke="#231942" stroke-width="2.6"/>
+  <rect x="232" y="30" width="13" height="16" rx="3" fill="#FFFFFF" stroke="#231942" stroke-width="2.6"/></svg>

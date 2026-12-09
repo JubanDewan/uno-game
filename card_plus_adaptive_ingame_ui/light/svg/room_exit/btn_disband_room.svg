@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs><linearGradient id="btn_light_disband_room" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FF6B6B"/><stop offset="100%" stop-color="#EF2D3F"/></linearGradient></defs>
+  <!-- Soft tactile 3D bottom ledge -->
+  <rect x="12" y="18" width="104" height="100" rx="28" fill="#9F1239"/>
+  <!-- Main glossy squircle button body -->
+  <rect x="12" y="10" width="104" height="100" rx="28" fill="url(#btn_light_disband_room)" stroke="#FFFFFF" stroke-width="4.5"/>
+  <!-- Top inner gloss reflection -->
+  <path d="M 34 20 H 94" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.24"/>
+  <!-- Crisp centered icon -->
+  <g transform="translate(64, 60)">
+    <!-- Room/House silhouette -->
+    <path d="M -28 -2 L 0 -26 L 28 -2 V 24 A 6 6 0 0 1 22 30 H -22 A 6 6 0 0 1 -28 24 Z" fill="rgba(255,255,255,0.25)" stroke="#FFFFFF" stroke-width="5.5" stroke-linejoin="round"/>
+    <!-- Bold Disband X across room -->
+    <line x1="-13" y1="-4" x2="13" y2="20" stroke="#FFE042" stroke-width="8" stroke-linecap="round"/>
+    <line x1="13"  y1="-4" x2="-13" y2="20" stroke="#FFE042" stroke-width="8" stroke-linecap="round"/></g>
+  
+    <circle cx="102" cy="24" r="17" fill="#B45309" transform="translate(0,2)"/>
+    <circle cx="102" cy="22" r="17" fill="#FFE042" stroke="#FFFFFF" stroke-width="3.5"/>
+    <polygon points="93,28 92,16 98,21 102,13 106,21 112,16 111,28" fill="#9F1239"/></svg>

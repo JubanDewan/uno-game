@@ -585,8 +585,8 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
 .poster-stage{flex:1;min-height:220px;display:grid;place-items:center;padding:10px;border-radius:18px;background:var(--pn2);border:2.5px solid var(--ln);overflow:hidden}
 .poster-ld{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut);font-size:13px;font-weight:600}
 .poster-ld .mdi{font-size:28px;color:var(--B)}
-.poster-img{max-width:100%;max-height:min(48dvh,420px);width:auto;height:auto;display:block;object-fit:contain;border-radius:14px;border:2px solid var(--ol);box-shadow:0 8px 22px rgba(0,0,0,.22)}
-.poster-stage.story .poster-img{max-height:min(52dvh,450px)}
+.poster-img{max-width:100%;max-height:min(58dvh,500px);width:auto;height:auto;display:block;object-fit:contain;border-radius:14px;border:2px solid var(--ol);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.poster-stage.story .poster-img{max-height:min(60dvh,520px)}
 .poster-acts{display:flex;flex-wrap:wrap;gap:8px}
 .poster-acts button{flex:1 1 110px;min-height:44px;padding:8px 12px;font-size:14px}
 .poster-hint{margin:0;font-size:12px;text-align:center;line-height:1.35}
@@ -742,7 +742,7 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .poster-top h3{font-size:16px}
   .poster-fmt .gbtn{min-height:34px;padding:4px 8px;font-size:11.5px}
   .poster-stage{min-height:130px;padding:6px}
-  .poster-img,.poster-stage.story .poster-img{max-height:44dvh}
+  .poster-img,.poster-stage.story .poster-img{max-height:54dvh}
   .poster-acts button{min-height:38px;padding:6px 10px;font-size:13px}
   .poster-hint{display:none}
   .fbadges{gap:4px;margin:0 0 6px}.fbadge{padding:3px 8px;font-size:11px}.fhi{margin:0 0 6px;font-size:11.5px}
@@ -770,4 +770,418 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .lgrid .plg{gap:6px;margin:0 0 8px;max-height:calc(100dvh - var(--navh) - 114px);overflow-y:auto;overflow-x:hidden;padding:2px}
   .lgrid .pcd{padding:6px 8px;border-radius:14px;gap:7px}.lgrid .pcd .av{width:30px!important;height:30px!important;font-size:13px!important}.lgrid .pnm{font-size:12.5px}
   .code{font-size:clamp(22px,6.8dvh,30px);letter-spacing:5px;padding:3px 8px 3px 13px;margin:3px 0}
+}
+
+
+/* ===== Card+ Adaptive Light & Dark In-Game UI Integration ===== */
+:root,body[data-theme-mode="light"]{
+  --cp-btn-sheet:url("card_plus_adaptive_ingame_ui/spritesheets/ui_buttons_light.webp");
+  --cp-topbar-bg:url("card_plus_adaptive_ingame_ui/light/webp/hud_top/hud_topbar_pill.webp");
+  --cp-dock-bg:url("card_plus_adaptive_ingame_ui/light/webp/controls/hand_dock_tray.webp");
+  --cp-chat-panel-bg:url("card_plus_adaptive_ingame_ui/light/webp/chat/chat_panel_frame.webp");
+  --cp-modal-bg:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/modal_confirm_frame.webp");
+  --cp-seat-normal-bg:url("card_plus_adaptive_ingame_ui/light/webp/player_status/seat_card_normal.webp");
+  --cp-seat-active-bg:url("card_plus_adaptive_ingame_ui/light/webp/player_status/seat_card_active.webp");
+  --cp-room-code-bg:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_room_code_pill.webp");
+  --cp-confirm-danger-bg:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_confirm_danger.webp");
+  --cp-confirm-cancel-bg:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_confirm_cancel.webp");
+  --cp-turn-pill-bg:url("card_plus_adaptive_ingame_ui/light/webp/controls/turn_banner_pill.webp");
+  --cp-uno-call-bg:url("card_plus_adaptive_ingame_ui/light/webp/controls/btn_uno_call.webp");
+  --cp-uno-catch-bg:url("card_plus_adaptive_ingame_ui/light/webp/controls/btn_uno_catch.webp");
+  --cp-leave-ico:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_leave_room.webp");
+  --cp-disband-ico:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_disband_room.webp");
+  --cp-kick-ico:url("card_plus_adaptive_ingame_ui/light/webp/room_exit/btn_kick_player.webp");
+}
+body[data-theme-mode="dark"]{
+  --cp-btn-sheet:url("card_plus_adaptive_ingame_ui/spritesheets/ui_buttons_dark.webp");
+  --cp-topbar-bg:url("card_plus_adaptive_ingame_ui/dark/webp/hud_top/hud_topbar_pill.webp");
+  --cp-dock-bg:url("card_plus_adaptive_ingame_ui/dark/webp/controls/hand_dock_tray.webp");
+  --cp-chat-panel-bg:url("card_plus_adaptive_ingame_ui/dark/webp/chat/chat_panel_frame.webp");
+  --cp-modal-bg:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/modal_confirm_frame.webp");
+  --cp-seat-normal-bg:url("card_plus_adaptive_ingame_ui/dark/webp/player_status/seat_card_normal.webp");
+  --cp-seat-active-bg:url("card_plus_adaptive_ingame_ui/dark/webp/player_status/seat_card_active.webp");
+  --cp-room-code-bg:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_room_code_pill.webp");
+  --cp-confirm-danger-bg:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_confirm_danger.webp");
+  --cp-confirm-cancel-bg:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_confirm_cancel.webp");
+  --cp-turn-pill-bg:url("card_plus_adaptive_ingame_ui/dark/webp/controls/turn_banner_pill.webp");
+  --cp-uno-call-bg:url("card_plus_adaptive_ingame_ui/dark/webp/controls/btn_uno_call.webp");
+  --cp-uno-catch-bg:url("card_plus_adaptive_ingame_ui/dark/webp/controls/btn_uno_catch.webp");
+  --cp-leave-ico:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_leave_room.webp");
+  --cp-disband-ico:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_disband_room.webp");
+  --cp-kick-ico:url("card_plus_adaptive_ingame_ui/dark/webp/room_exit/btn_kick_player.webp");
+}
+
+/* Zero-lag adaptive spritesheet buttons & inline icons */
+button.cp-hud-btn{
+  position:relative;
+  width:var(--btn-size,44px);
+  height:var(--btn-size,44px);
+  min-width:var(--btn-size,44px);
+  min-height:var(--btn-size,44px);
+  padding:0;
+  border:0;
+  border-radius:14px;
+  background-color:transparent;
+  background-image:var(--cp-btn-sheet);
+  background-size:700% 400%;
+  background-repeat:no-repeat;
+  box-shadow:none;
+  color:transparent;
+  overflow:visible;
+  flex:none;
+  transition:transform .14s var(--spring),filter .15s ease;
+}
+button.cp-hud-btn:not(:disabled):hover{
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:none;
+  filter:brightness(1.06) drop-shadow(0 4px 8px var(--cp-shadow));
+}
+button.cp-hud-btn:not(:disabled):active{
+  transform:translateY(1px) scale(.93);
+  box-shadow:none;
+  filter:brightness(.96);
+}
+button.cp-hud-btn:disabled{opacity:.5;box-shadow:none;filter:grayscale(.35)}
+button.cp-hud-btn .dot{
+  position:absolute;top:-5px;right:-5px;margin:0;min-width:19px;height:19px;padding:0 4px;
+  display:grid;place-items:center;border:2px solid var(--ol);font-size:10px;line-height:1;
+  background:var(--R);color:#fff;box-shadow:0 2px 0 var(--ol);pointer-events:none;
+}
+button.cp-hud-btn.von{filter:drop-shadow(0 0 6px rgba(16,185,129,.75))}
+button.cp-hud-btn.vm{filter:drop-shadow(0 0 6px rgba(239,45,63,.75))}
+button.cp-hud-btn.cd{opacity:.48;filter:grayscale(.4)}
+
+.cp-ic{
+  display:inline-block;
+  width:var(--ic-size,22px);
+  height:var(--ic-size,22px);
+  flex:none;
+  background-image:var(--cp-btn-sheet);
+  background-size:700% 400%;
+  background-repeat:no-repeat;
+  pointer-events:none;
+  user-select:none;
+  vertical-align:middle;
+}
+.cp-ic[data-icon="btn_chat"]{background-position:0.0% 0.0%}
+.cp-ic[data-icon="btn_chat_unread"]{background-position:16.6667% 0.0%}
+.cp-ic[data-icon="btn_chat_send"]{background-position:33.3333% 0.0%}
+.cp-ic[data-icon="btn_quick_chat"]{background-position:50.0% 0.0%}
+.cp-ic[data-icon="btn_emote_picker"]{background-position:66.6667% 0.0%}
+.cp-ic[data-icon="btn_leave_room"]{background-position:83.3333% 0.0%}
+.cp-ic[data-icon="btn_disband_room"]{background-position:100.0% 0.0%}
+.cp-ic[data-icon="btn_kick_player"]{background-position:0.0% 33.3333%}
+.cp-ic[data-icon="btn_share_room"]{background-position:16.6667% 33.3333%}
+.cp-ic[data-icon="btn_settings"]{background-position:33.3333% 33.3333%}
+.cp-ic[data-icon="btn_theme_toggle"]{background-position:50.0% 33.3333%}
+.cp-ic[data-icon="btn_rules_info"]{background-position:66.6667% 33.3333%}
+.cp-ic[data-icon="btn_sfx_on"]{background-position:83.3333% 33.3333%}
+.cp-ic[data-icon="btn_sfx_off"]{background-position:100.0% 33.3333%}
+.cp-ic[data-icon="btn_bgm_on"]{background-position:0.0% 66.6667%}
+.cp-ic[data-icon="btn_bgm_off"]{background-position:16.6667% 66.6667%}
+.cp-ic[data-icon="btn_mic_on"]{background-position:33.3333% 66.6667%}
+.cp-ic[data-icon="btn_mic_off"]{background-position:50.0% 66.6667%}
+.cp-ic[data-icon="btn_draw_card"]{background-position:66.6667% 66.6667%}
+.cp-ic[data-icon="btn_pass_turn"]{background-position:83.3333% 66.6667%}
+.cp-ic[data-icon="btn_sort_hand"]{background-position:100.0% 66.6667%}
+.cp-ic[data-icon="btn_play_card"]{background-position:0.0% 100.0%}
+.cp-ic[data-icon="btn_flip_indicator_light"]{background-position:16.6667% 100.0%}
+.cp-ic[data-icon="btn_flip_indicator_dark"]{background-position:33.3333% 100.0%}
+.cp-ic[data-icon="badge_host_crown"]{background-position:50.0% 100.0%}
+.cp-ic[data-icon="badge_ready_check"]{background-position:66.6667% 100.0%}
+.cp-ic[data-icon="badge_bot_ai"]{background-position:83.3333% 100.0%}
+.cp-ic[data-icon="signal_bars_good"]{background-position:100.0% 100.0%}
+
+/* Top HUD Bar pill (Lobby & In-Game) */
+.bar.cp-topbar{
+  padding:5px 10px;
+  border-radius:999px;
+  background-image:var(--cp-topbar-bg);
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  background-color:transparent;
+  filter:drop-shadow(0 5px 12px var(--cp-shadow));
+  gap:6px;
+}
+.bar.cp-topbar .row{gap:5px}
+
+/* Adaptive Room Code Pill */
+button.chipr.cp-codepill{
+  position:relative;
+  background-color:transparent;
+  background-image:var(--cp-room-code-bg);
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  border:0;
+  box-shadow:none;
+  color:var(--cp-ink);
+  min-width:118px;
+  min-height:42px;
+  height:42px;
+  padding:0 30px 2px 30px;
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:2px;
+  gap:0;
+}
+button.chipr.cp-codepill:not(:disabled):hover{
+  transform:translateY(-2px) scale(1.03);
+  box-shadow:none;
+  filter:brightness(1.05) drop-shadow(0 4px 8px var(--cp-shadow));
+}
+button.chipr.cp-codepill:not(:disabled):active{
+  transform:translateY(1px) scale(.96);
+  box-shadow:none;
+}
+
+/* Home floating Theme Toggle */
+.home-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:-8px;position:relative;z-index:4}
+.home-top .cp-hud-btn{--btn-size:40px}
+
+/* Bottom Nav adaptive icon for Setelan */
+button.ni .nic .cp-ic{--ic-size:26px}
+
+/* Lobby adaptive player cards & status */
+.codec-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--cp-surface-2);border:1.5px solid var(--cp-border);color:var(--cp-ink-muted);font-size:11.5px;font-weight:700;margin-bottom:2px}
+.codec-status .cp-ic{--ic-size:18px}
+.pcd.cp-seat{
+  background:var(--cp-surface);
+  border:2.5px solid var(--cp-border);
+  box-shadow:0 5px 0 color-mix(in srgb,var(--cp-border) 55%,var(--ol)),0 8px 18px var(--cp-shadow);
+  color:var(--cp-ink);
+}
+.pcd.cp-seat.me-seat{
+  border-color:var(--cp-gold);
+  box-shadow:0 5px 0 color-mix(in srgb,var(--cp-gold) 45%,var(--ol)),0 0 0 2px color-mix(in srgb,var(--cp-gold) 28%,transparent);
+}
+.pcd-acts{display:inline-flex;align-items:center;gap:4px;flex:none}
+.pcd-acts .cp-ic{--ic-size:24px}
+.pcd-acts .cp-ic[data-icon="badge_host_crown"]{animation:crownWobble 2.2s ease-in-out infinite}
+button.cp-hud-btn.pcd-kick{--btn-size:30px;margin-left:2px}
+
+/* In-Game Seat Host Badge & Flip Pill icon */
+.sav .hi-crown{position:absolute;top:-11px;left:-10px;width:22px;height:22px;--ic-size:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none;z-index:3}
+.sav .vi{padding:0;background:transparent;border:0;width:22px;height:22px}
+.sav .vi .cp-ic{--ic-size:22px}
+.sideb .cp-ic{--ic-size:20px;margin:-2px 0 -2px -4px}
+
+/* Table bottom corner adaptive controls (#gtools left, #gemo right) */
+#gtools{z-index:6}
+#gtools .cp-tools,#gemo .cp-uno-btn,#gemo .emobtn,#gemo .emopop{pointer-events:auto}
+.cp-tools{
+  position:absolute;left:4px;bottom:4px;z-index:6;
+  display:flex;align-items:center;gap:6px;
+}
+.cp-tools .cp-hud-btn{--btn-size:42px}
+.cp-tools .cp-hud-btn.sort-on{filter:drop-shadow(0 0 6px rgba(255,208,66,.85))}
+.cp-tools .cp-hud-btn.draw-pulse{animation:tpulse .7s ease-in-out infinite alternate}
+
+/* Floating adaptive Emote Picker & UNO! Call button */
+button.emobtn.cp-hud-btn{
+  position:absolute;right:4px;bottom:4px;z-index:6;
+  --btn-size:44px;width:44px;height:44px;min-height:44px;padding:0;
+  border:0;border-radius:14px;background-color:transparent;box-shadow:none;
+}
+button.cp-uno-btn{
+  position:absolute;right:4px;bottom:54px;z-index:7;
+  width:56px;height:56px;min-width:56px;min-height:56px;padding:0;
+  border:0;border-radius:50%;
+  background-color:transparent;
+  background-image:var(--cp-uno-call-bg);
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  box-shadow:none;color:transparent;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.42));
+  animation:tpulse .75s ease-in-out infinite alternate;
+}
+button.cp-uno-btn:not(:disabled):hover{transform:scale(1.1);box-shadow:none;filter:brightness(1.08) drop-shadow(0 8px 16px rgba(239,45,63,.55))}
+button.cp-uno-btn:not(:disabled):active{transform:scale(.92);box-shadow:none}
+
+/* Adaptive TANGKAP! Challenge button */
+.catch-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+button.cp-catch-btn{
+  width:84px;height:84px;min-width:84px;min-height:84px;padding:0;border:0;border-radius:50%;
+  background-color:transparent;
+  background-image:var(--cp-uno-catch-bg);
+  background-size:contain;background-position:center;background-repeat:no-repeat;
+  box-shadow:none;color:transparent;
+  filter:drop-shadow(0 6px 14px rgba(239,45,63,.42));
+}
+button.cp-catch-btn:not(:disabled):hover{transform:scale(1.08);box-shadow:none}
+button.cp-catch-btn:not(:disabled):active{transform:scale(.93);box-shadow:none}
+
+/* Hand Dock Tray & Turn Banner Pill */
+.me.cp-dock{
+  position:relative;
+  background-image:var(--cp-dock-bg);
+  background-size:100% calc(100% - 26px);
+  background-position:center bottom;
+  background-repeat:no-repeat;
+  padding:2px 4px 4px;
+  border-radius:26px 26px 0 0;
+}
+.bub.cp-turnpill{
+  background:var(--cp-surface);
+  border:2.5px solid var(--cp-border);
+  color:var(--cp-ink);
+  box-shadow:0 4px 0 color-mix(in srgb,var(--cp-border) 50%,var(--ol)),0 8px 18px var(--cp-shadow);
+}
+.bub.cp-turnpill small{color:var(--cp-ink-muted)}
+.bub.cp-turnpill.short{
+  background-image:var(--cp-turn-pill-bg);
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  background-color:transparent;
+  border:0;
+  box-shadow:none;
+  padding:8px 34px 10px;
+}
+.me.t .bub.cp-turnpill{
+  border-color:var(--cp-gold);
+}
+.me.t .bub.cp-turnpill.short{
+  color:var(--cp-ink);
+  filter:drop-shadow(0 4px 10px rgba(245,158,11,.38));
+}
+
+/* Adaptive Chat Panel, Bubbles, Quick Chat & Send Button */
+.pn.chat-pn{
+  background:var(--cp-surface)!important;
+  color:var(--cp-ink);
+  border-color:var(--cp-border)!important;
+}
+.pn.chat-pn .cm{
+  background:var(--cp-surface-2);
+  border:2px solid var(--cp-border);
+  border-radius:20px;
+}
+.pn.chat-pn .msg{
+  background:var(--cp-surface);
+  color:var(--cp-ink);
+  border:2px solid var(--cp-border);
+  box-shadow:0 3px 0 color-mix(in srgb,var(--cp-border) 45%,rgba(0,0,0,.18));
+}
+.pn.chat-pn .msg.out{
+  background:linear-gradient(135deg,var(--cp-accent) 0%,color-mix(in srgb,var(--cp-accent) 72%,#5B21B6) 100%);
+  color:#fff;
+  border-color:color-mix(in srgb,var(--cp-accent) 60%,#fff);
+}
+body[data-theme-mode="dark"] .pn.chat-pn .msg.out{
+  background:linear-gradient(135deg,#7C3AED 0%,#5B21B6 100%);
+  color:#fff;
+  border-color:#C4B5FD;
+}
+.qchat-bar{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px;
+  border-radius:16px;background:var(--cp-surface-2);border:1.5px solid var(--cp-border);
+  animation:dpop .18s var(--spring);
+}
+.qchat-bar button{
+  min-height:34px;padding:5px 11px;font-size:12.5px;border-radius:999px;
+  background:var(--cp-surface);color:var(--cp-ink);border:2px solid var(--cp-border);
+  box-shadow:0 2px 0 color-mix(in srgb,var(--cp-border) 55%,var(--ol));
+}
+.chat-inrow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.chat-inrow input{flex:1;min-width:0;min-height:44px;border-radius:22px;background:var(--cp-surface-2);border:2px solid var(--cp-border);color:var(--cp-ink);box-shadow:none}
+.chat-inrow .cp-hud-btn{--btn-size:44px}
+
+/* Adaptive Confirmation Modal (Leave / Disband / Kick) */
+.dbox.cp-confirm{
+  background:var(--cp-surface);
+  color:var(--cp-ink);
+  border:3px solid var(--cp-border);
+  box-shadow:0 8px 0 color-mix(in srgb,var(--cp-border) 50%,var(--ol)),0 24px 48px var(--cp-shadow);
+  overflow:visible;
+}
+.dbox.cp-confirm::before{
+  content:'';position:absolute;left:24px;right:24px;top:6px;height:4px;border-radius:99px;
+  background:var(--cp-accent);opacity:.78;pointer-events:none;
+}
+.dbox.cp-confirm.dg::before{background:var(--cp-danger);opacity:.85}
+.dbox.cp-confirm p{color:var(--cp-ink-muted)}
+.dbox.cp-confirm .dic.cp-dic{
+  background:transparent;border:0;box-shadow:none;width:76px;height:76px;top:-40px;
+}
+.dbox.cp-confirm .dic.cp-dic img{
+  width:76px;height:76px;display:block;object-fit:contain;
+  filter:drop-shadow(0 6px 12px var(--cp-shadow));pointer-events:none;
+}
+.dbox.cp-confirm .drow button.cp-btn-cancel,
+.dbox.cp-confirm .drow button.cp-btn-danger{
+  background-color:transparent;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  border:0;
+  box-shadow:none;
+  min-height:50px;
+  padding:0 14px 4px;
+  font-size:15px;
+  letter-spacing:.3px;
+}
+.dbox.cp-confirm .drow button.cp-btn-cancel{
+  background-image:var(--cp-confirm-cancel-bg);
+  color:var(--cp-ink);
+}
+.dbox.cp-confirm .drow button.cp-btn-danger{
+  background-image:var(--cp-confirm-danger-bg);
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.dbox.cp-confirm .drow button.cp-btn-cancel:not(:disabled):hover,
+.dbox.cp-confirm .drow button.cp-btn-danger:not(:disabled):hover{
+  transform:translateY(-2px) scale(1.02);box-shadow:none;filter:brightness(1.05);
+}
+.dbox.cp-confirm .drow button.cp-btn-cancel:not(:disabled):active,
+.dbox.cp-confirm .drow button.cp-btn-danger:not(:disabled):active{
+  transform:translateY(2px) scale(.97);box-shadow:none;
+}
+
+/* Rules Info modal list */
+.rules-card{text-align:left;background:var(--cp-surface-2);border:2px solid var(--cp-border);border-radius:18px;padding:12px 14px;margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45;color:var(--cp-ink)}
+.rules-card ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.rules-card b{font-family:var(--fd)}
+
+/* Settings adaptive buttons */
+.st-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+
+/* Responsive adjustments for adaptive HUD */
+html.no-shad .bar.cp-topbar,html.no-shad button.cp-uno-btn,html.no-shad button.cp-catch-btn{filter:none!important}
+html.no-shad .me.cp-dock{background-image:none!important}
+@media(max-width:460px){
+  .bar.cp-topbar{padding:4px 7px;gap:3px}
+  .bar.cp-topbar .row{gap:3px}
+  .bar.cp-topbar button.cp-hud-btn{--btn-size:36px}
+  .gm .bar.cp-topbar button.cp-hud-btn{--btn-size:34px}
+  button.chipr.cp-codepill{min-width:92px;min-height:36px;height:36px;padding:0 22px 1px 22px;font-size:12.5px;letter-spacing:1.1px}
+  .gm button.chipr.cp-codepill{min-width:82px;min-height:34px;height:34px;padding:0 20px 1px 20px;font-size:11.5px;letter-spacing:.7px}
+  .bar.cp-topbar .sideb{padding:2px 6px;gap:3px;font-size:10.5px;max-width:none;flex:none;border-width:2px}
+  .bar.cp-topbar .sideb .cp-ic{--ic-size:16px;margin:0}
+  .pcd.cp-seat{padding:7px 8px;gap:6px}
+  .pcd.cp-seat .av{width:32px!important;height:32px!important;font-size:14px!important}
+  .pcd-acts{gap:2px}
+  .pcd-acts .cp-ic{--ic-size:20px}
+  button.cp-hud-btn.pcd-kick{--btn-size:24px;margin-left:1px}
+  .cp-tools .cp-hud-btn{--btn-size:38px}
+  button.emobtn.cp-hud-btn{--btn-size:40px;width:40px;height:40px;min-height:40px}
+  button.cp-uno-btn{width:50px;height:50px;min-width:50px;min-height:50px;bottom:48px}
+}
+@media(max-width:380px){
+  .bar.cp-topbar{padding:3px 6px}
+  .bar.cp-topbar button.cp-hud-btn{--btn-size:33px}
+  .gm .bar.cp-topbar button.cp-hud-btn{--btn-size:31px}
+  button.chipr.cp-codepill{min-width:84px;min-height:33px;height:33px;padding:0 20px 1px 20px;font-size:11.5px;letter-spacing:.9px}
+  .gm button.chipr.cp-codepill{min-width:76px;min-height:31px;height:31px;padding:0 18px 1px 18px;font-size:11px;letter-spacing:.5px}
+  .cp-tools .cp-hud-btn{--btn-size:34px}
+  button.emobtn.cp-hud-btn{--btn-size:36px;width:36px;height:36px;min-height:36px}
+  button.cp-uno-btn{width:46px;height:46px;min-width:46px;min-height:46px;bottom:44px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .bar.cp-topbar{padding:3px 8px}
+  .bar.cp-topbar button.cp-hud-btn{--btn-size:34px}
+  button.chipr.cp-codepill{min-width:96px;min-height:34px;height:34px;padding:0 24px 1px 24px;font-size:12.5px}
+  .cp-tools{left:2px;bottom:2px;gap:4px}
+  .cp-tools .cp-hud-btn{--btn-size:34px}
+  button.emobtn.cp-hud-btn{--btn-size:36px;width:36px;height:36px;min-height:36px;right:2px;bottom:2px}
+  button.cp-uno-btn{width:44px;height:44px;min-width:44px;min-height:44px;right:2px;bottom:42px}
+  .me.cp-dock{background-size:100% 100%;padding:2px 6px}
+  .bub.cp-turnpill.short{padding:6px 26px 8px}
 }
