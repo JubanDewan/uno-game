@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='61';
+const APP_VER='62';
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -207,9 +207,9 @@ function loadGfx(){
 }
 let GFX=loadGfx();
 const DESC_MODES={
-  normal:{n:'Normal',ic:'text-box-outline',d:'Tampilkan info giliran dan riwayat aksi lengkap seperti saat ini.'},
-  short:{n:'Ringkas',ic:'text-short',d:'Persingkat status bawah menjadi 1 baris tanpa riwayat panjang.'},
-  off:{n:'Nonaktif',ic:'eye-off-outline',d:'Sembunyikan kotak deskripsi bawah agar meja dan kartu lebih lega.'}
+  normal:{n:'Normal',d:'Tampilkan info giliran dan riwayat aksi lengkap seperti saat ini.'},
+  short:{n:'Ringkas',d:'Persingkat status bawah menjadi 1 baris tanpa riwayat panjang.'},
+  off:{n:'Nonaktif',d:'Sembunyikan kotak deskripsi bawah agar meja dan kartu lebih lega.'}
 };
 const DESC_ORDER=['normal','short','off'];
 let descMode=(()=>{const v=st.get('uno_desc');return DESC_MODES[v]?v:'normal'})();
@@ -2971,16 +2971,10 @@ Object.assign(A,{
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
   descMode(m){
-    if(!DESC_MODES[m])return;
+    if(!DESC_MODES[m]||(room&&S&&S.status==='playing'))return;
     descMode=m;st.set('uno_desc',m);
     document.querySelectorAll('.dbtn').forEach(b=>{const on=b.dataset.dm===m;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
-    const d=$('#descd');if(d)d.textContent=DESC_MODES[m].d;
-    if(room&&S&&S.status!=='lobby')renderNow()
-  },
-  cycleDesc(){
-    const next=DESC_ORDER[(DESC_ORDER.indexOf(descMode)+1)%DESC_ORDER.length];
-    A.descMode(next);
-    toast('Deskripsi bawah: '+DESC_MODES[next].n)
+    const d=$('#descd');if(d)d.textContent=DESC_MODES[m].d
   },
   gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
@@ -3374,7 +3368,6 @@ function renderNow(){
   const tblCls=`${flip?'flip':''} ${flip&&sd==='D'?'dark':''} ${express?'express':''} ${mercy?'mercy':''} ${allwild?'allwild':''}`;
   const tblBg=`<div class="tbg ${tblCls}" aria-hidden="true">${tableBgHTML(S.mode,sd)}</div>`;
   const emoUi=play&&GFX.act?`<button type="button" class="emobtn" onclick="A.toggleEmotes()" aria-label="Reaksi cepat" title="Reaksi cepat"><img src="${IG}/emotes/emote_laugh.svg" alt="" draggable="false"></button><div id="emopop" class="emopop" hidden role="group" aria-label="Pilih reaksi">${EMOTES.map(([id,l])=>`<button type="button" onclick="A.emote('${id}')" aria-label="Kirim reaksi ${l}" title="${l}"><img src="${IG}/emotes/emote_${id}.svg" alt="" draggable="false"></button>`).join('')}</div>`:'';
-  const descBtnUi=play?`<button type="button" class="descbtn ${dm==='off'?'muted':''}" onclick="A.cycleDesc()" aria-label="Deskripsi bawah: ${DESC_MODES[dm].n}. Ketuk untuk mengubah" title="Deskripsi bawah: ${DESC_MODES[dm].n} (ketuk untuk ganti)">${ic(DESC_MODES[dm].ic)}</button>`:'';
   const hsl=($('.hand')||{}).scrollLeft||0;
   const pickCols=sd==='D'?DCOLS:LCOLS;
   const isRoulPick=play&&S.roul&&S.roul.to===pid;
@@ -3394,7 +3387,7 @@ function renderNow(){
   <div class="tbl ${tblCls}" id="tbl" data-n="${np}"><div class="felt"></div>
    ${trkSvg}
    <div class="piles">${ring}<div class="pile">${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small></div><div id="disc" class="d3">${slotDisc}${stack}</div></div>
-   ${S.players.map((_,i)=>seat(i)).join('')}${descBtnUi}${emoUi}</div>
+   ${S.players.map((_,i)=>seat(i)).join('')}${emoUi}</div>
   <div class="me ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}"><div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span>${Math.ceil(turnRemainingMs()/1000)}d</span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>
   ${stkBarHtml}
   ${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs"><i></i></div></div></div>

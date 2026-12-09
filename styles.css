@@ -156,7 +156,7 @@ html.gfx-med #amb .amb-halo,html.gfx-med #amb .amb-sp,html.gfx-med #amb i:nth-of
 html.no-afx .sx.t .sav:after{display:none!important}
 html.no-afx .sx.t .sav{outline:3px solid var(--Y);outline-offset:2px}
 html.no-shad .ov,html.no-shad .dov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .descbtn,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
+html.no-shad .card,html.no-shad button,html.no-shad select,html.no-shad input,html.no-shad textarea,html.no-shad .chip,html.no-shad .pcd,html.no-shad .bnav,html.no-shad .bub,html.no-shad .stkbar,html.no-shad .ov>div,html.no-shad .dbox,html.no-shad #pnl .ov>.pn,html.no-shad .felt,html.no-shad .sav,html.no-shad .sx .nm,html.no-shad .sideb,html.no-shad .mbadge,html.no-shad .lv,html.no-shad .about-card,html.no-shad .invban,html.no-shad .invbox,html.no-shad .ttimer,html.no-shad #climax::before{box-shadow:none!important}
 html.no-shad .tbg::after,html.no-shad .codec::after,html.no-shad button.sheen::after{display:none!important}
 html.no-shad img,html.no-shad .d3 .c:last-child,html.no-shad .dtop{filter:none!important}
 html.no-shad .c,html.no-shad .c.img{box-shadow:0 0 0 2px var(--ol)!important}
@@ -191,7 +191,7 @@ button.sheen:not(:disabled)::after{content:'';position:absolute;top:0;bottom:0;l
 html.nomotion h1.logo span,html.nomotion .hero .hc,html.nomotion .avb .av,html.nomotion .codec::after,html.nomotion button.sheen::after,html.nomotion .codec .code,html.nomotion .pcd,html.nomotion .pcd .av,html.nomotion .pcd .mdi-crown,html.nomotion .waitcards span{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   .dbox.dg,.dbox.rpick,.dov{animation:none!important}
-  .ropt,.stkbar,.hand .c,button.mbadge.mbtn,.descbtn{transition:none!important}
+  .ropt,.stkbar,.hand .c,button.mbadge.mbtn{transition:none!important}
 }
 
 /* ===== Kartu ===== */
@@ -511,10 +511,6 @@ html.climax-mercy .felt{border-color:rgba(255,149,0,.58)!important;box-shadow:in
 .afx-txt{position:absolute;font:700 clamp(24px,7vw,42px)/1 var(--fd);font-style:italic;color:#fff;letter-spacing:.5px;-webkit-text-stroke:5px var(--ol);paint-order:stroke fill;text-shadow:0 4px 0 var(--ol)}
 .emobtn{position:absolute;right:4px;bottom:4px;z-index:6;width:40px;height:40px;min-height:40px;padding:4px;border-radius:50%;background:var(--pn);border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
 .emobtn img{width:24px;height:24px;display:block;pointer-events:none}
-.descbtn{position:absolute;left:4px;bottom:4px;z-index:6;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--pn);color:var(--fg);border:3px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
-.descbtn::after{content:'';position:absolute;inset:-3px}
-.descbtn .mdi{font-size:20px}
-.descbtn.muted{background:var(--pn2);color:var(--mut)}
 .emopop{position:absolute;right:4px;bottom:50px;z-index:14;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-radius:20px;background:var(--pn);border:3px solid var(--ol);box-shadow:0 6px 0 var(--ol),0 14px 28px rgba(0,0,0,.28);animation:dpop .2s var(--spring)}
 .emopop button,.emobar button{width:40px;height:40px;min-height:40px;padding:4px;border-radius:14px;border:2.5px solid var(--ln);box-shadow:0 3px 0 var(--ol);background:var(--pn2)}
 .emobtn.cd,.emopop button.cd,.emobar button.cd{opacity:.48;filter:grayscale(.35)}
@@ -656,7 +652,6 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
   .tptr{display:none}
   .mdng{width:19px;height:19px;bottom:-5px;left:-8px}
   .emobtn{width:34px;height:34px;min-height:34px;right:2px;bottom:2px}.emobtn img{width:20px;height:20px}
-  .descbtn{width:34px;height:34px;min-height:34px;left:2px;bottom:2px}.descbtn .mdi{font-size:17px}
   .emopop{bottom:40px;padding:6px;gap:4px}.emopop button{width:34px;height:34px;min-height:34px}.emopop button img{width:22px;height:22px}
   .mwic{width:40px;height:40px;margin-bottom:4px}
   .finban{max-height:50px}
