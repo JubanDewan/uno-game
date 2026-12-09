@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='70';
+const APP_VER='71';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
@@ -3175,9 +3175,9 @@ function openSettings(){
   <label class="mut">Deskripsi di bawah layar saat bermain</label>
   <div class="dseg" role="group" aria-label="Tampilan deskripsi bawah layar">${DESC_ORDER.map(k=>`<button type="button" class="gbtn dbtn ${descMode===k?'sel':''}" data-dm="${k}" aria-pressed="${descMode===k}" onclick="A.descMode('${k}')">${DESC_MODES[k].n}</button>`).join('')}</div>
   <p id="descd" class="mut" style="font-size:12px;margin:4px 0 8px">${DESC_MODES[descMode].d}</p>
-  <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
+  <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${ic(mute?'volume-off':'volume-high')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
-  <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
+  <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${ic(BGM.muted?'volume-off':'volume-high')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
   <label class="mut" for="bgmvol">Volume musik latar (<span id="bgmvolv">${Math.round(BGM.volume*100)}%</span>)</label><input id="bgmvol" type="range" min="0" max="100" step="5" value="${Math.round(BGM.volume*100)}" oninput="A.bgmVol(this.value)" ${BGM.muted?'disabled':''}>
   <label class="mut" for="bgmsel">Pilihan lagu latar</label><select id="bgmsel" onchange="A.bgmTrack(this.value)">${BGM_TRACKS.map(([id,n])=>`<option value="${id}" ${bgmPref===id?'selected':''}>${n}</option>`).join('')}</select>
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
@@ -3236,13 +3236,13 @@ Object.assign(A,{
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   zoom(){A.gfxTog('anim')},
   theme(id){THEME=id;C.set('theme',id);applyTheme(id);document.querySelectorAll('.ths .th').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})},
-  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${caIc(`nav_icons/ui_sound_${mute?'off':'on'}`,'caic chip-ic sm')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
+  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${ic(mute?'volume-off':'volume-high')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
   vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
   bgmMute(){
     BGM.unlock();BGM.setMuted(!BGM.muted);
-    const b=$('#bgmb');if(b)b.innerHTML=`${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`,'caic chip-ic sm')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
+    const b=$('#bgmb');if(b)b.innerHTML=`${ic(BGM.muted?'volume-off':'volume-high')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
     const sl=$('#bgmvol');if(sl)sl.disabled=BGM.muted;
-    const ib=$('#bgmi');if(ib){ib.innerHTML=caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`);const lbl=BGM.muted?'Nyalakan musik latar':'Matikan musik latar';ib.setAttribute('aria-label',lbl);ib.setAttribute('title',lbl)}
+    const ib=$('#bgmi');if(ib){ib.innerHTML=ic(BGM.muted?'volume-off':'volume-high');const lbl=BGM.muted?'Nyalakan musik latar':'Matikan musik latar';ib.setAttribute('aria-label',lbl);ib.setAttribute('title',lbl)}
     if(!BGM.muted)syncBgm(.6)
   },
   bgmVol(v){const p=Math.max(0,Math.min(100,Number(v)||0));BGM.setVolume(p/100);const l=$('#bgmvolv');if(l)l.textContent=p+'%'},
@@ -3305,8 +3305,8 @@ async function loadLK(){
   throw new Error('Library voice gagal dimuat ('+bad.join(', ')+')')
 }
 const voiceBtns=()=>vBusy?`<button class="ib" disabled aria-label="Menghubungkan voice">${ic('loading mdi-spin')}</button>`
-  :!vOn?`<button class="ib ic-dk" onclick="A.voice()" aria-label="Gabung voice" title="Gabung voice">${caIc('nav_icons/ui_mic_on')}</button>`
-  :`<button class="ib ${vMuted?'vm':'von'}" onclick="A.voice()" aria-label="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}">${caIc(`nav_icons/ui_mic_${vMuted?'off':'on'}`)}</button><button class="ib" onclick="A.vleave()" aria-label="Keluar voice">${ic('phone-hangup')}</button>`;
+  :!vOn?`<button class="ib" onclick="A.voice()" aria-label="Gabung voice" title="Gabung voice">${ic('microphone')}</button>`
+  :`<button class="ib ${vMuted?'vm':'von'}" onclick="A.voice()" aria-label="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}" title="${vMuted?'Aktifkan mikrofon':'Matikan mikrofon'}">${ic(vMuted?'microphone-off':'microphone')}</button><button class="ib" onclick="A.vleave()" aria-label="Keluar voice" title="Keluar voice">${ic('phone-hangup')}</button>`;
 const updVoice=()=>{const g=$('#vgrp');if(g)g.innerHTML=voiceBtns()};
 const updSpeak=()=>document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('spk',speakers.has(e.dataset.u)));
 function updPeers(){vPeers=new Set(vRoom?[...vRoom.remoteParticipants.values()].map(p=>p.identity):[]);if(vOn)vPeers.add(pid);if(room&&S)render()}
@@ -3677,7 +3677,7 @@ function renderNow(){
     :'';
   const hrPill=S.status!=='lobby'&&hrOn?`<span class="sideb HR" title="House Rules aktif: tumpuk kartu angka atau aksi yang sama">${ic('layers-triple')}<span class="hr-full"> House Rules</span><span class="hr-short" aria-hidden="true"> HR</span></span>`:'';
   const topBadge=modePill+hrPill;
-  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib ic-dk" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`)}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
+  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
   if(S.status==='lobby'){
     ringSeen=false;const host=S.host===pid,guest=isGuest(),waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
     const modeLabel=modeName(S.mode);
@@ -3755,7 +3755,7 @@ function renderNow(){
   const specText=me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.'
     :me.elim?'Kamu tereliminasi karena memegang 25+ kartu (Aturan Mercy)!'
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
-  const barInner=`<span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib ic-dk" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${caIc(`nav_icons/ui_sound_${BGM.muted?'off':'on'}`)}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span>`;
+  const barInner=`<span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${caIc('nav_icons/ui_copy_code','caic chip-ic sm')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span>`;
   const drawHtml=`${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small>`;
   const discHtml=`${slotDisc}${stack}`;
   const seatsHtml=S.players.map((_,i)=>seat(i)).join('');

@@ -241,7 +241,6 @@ button.ni:not(:disabled):hover .mdi,button.ni:not(:disabled):hover .nic{transfor
 button.ni.on:hover .mdi,button.ni.on:hover .nic{transform:translateY(-10px) scale(1.14)}
 button.ni .dot{position:absolute;top:-2px;left:calc(50% + 10px);margin:0;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid var(--ol);font-size:10px}
 .ib{position:relative;border-radius:16px;width:46px;height:46px;min-height:46px;padding:0}.ib .mdi{font-size:23px}
-.ib.ic-dk{background:linear-gradient(180deg,#332c5c 0%,#201a42 100%);color:#fff}
 .caic{width:22px;height:22px;display:block;flex:none;pointer-events:none;user-select:none}
 .caic.chip-ic{width:26px;height:26px;padding:3px;border-radius:9px;background:#231a45;border:2px solid var(--ol);box-shadow:0 2px 0 var(--ol)}
 .caic.chip-ic.sm{width:21px;height:21px;padding:2.5px;border-radius:7px}
