@@ -3,9 +3,23 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='76';
+const APP_VER='77';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
+let spModP=null,spMod=null,spRunner=null;
+const loadSingleplayer=()=>spModP||(spModP=import('./singleplayer.js?v='+APP_VER).then(m=>{spMod=m;return m}).catch(e=>{spModP=null;throw e}));
+const isSolo=()=>!!(S&&S.solo);
+const soloHelpers=()=>({activeActor,isAlive,ok,face,cardValOf,isStackableFace,canStackOn,isHouseRules,isMercy,isFlip,isAllWild,isExpress,playMulti,drawCard,resolvePend,resolveRoulette,advWithExtra,touchTurn,LCOLS,DCOLS,COL});
+function ensureBotRunner(){
+  if(spRunner||!spMod)return spRunner;
+  spRunner=spMod.createBotRunner({
+    getState:()=>S,
+    activeActor,
+    isBlocked:()=>dealState>0||!!zt||isSwapLocked()||swapHoldRing,
+    runBotStep:()=>{if(isSolo()&&spMod)actOpt(s=>spMod.executeBotMove(s,soloHelpers()))}
+  });
+  return spRunner
+}
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
 const TURN_LIMIT_MS=30000,TURN_WARN_SEC=5;
 const VOICE_API='https://uno-game-voice.jubandewan.workers.dev';
@@ -1373,6 +1387,11 @@ function syncTurnTimer(prev,cur){
   if(!turnInt)turnInt=setInterval(tickTurnTimer,200)
 }
 async function runAutoTimeout(code,expectedSeq){
+  if(isSolo()){
+    actOpt(s=>autoTimeoutMove(s,expectedSeq));
+    if(turnState.seq===expectedSeq)turnState.busy=false;
+    return
+  }
   if(!code||!db)return;
   try{
     await runTransaction(db,async t=>{
@@ -1552,9 +1571,22 @@ function applyRoomState(prev,next,{optimistic=false,skipFx=false}={}){
   }
   syncTurnTimer(prev,S);
   updateTurnTimerUI(true);
-  turnAnim=null
+  turnAnim=null;
+  if(S&&S.solo&&S.status==='playing'){
+    const r=ensureBotRunner();if(r)r.schedule()
+  }else if(spRunner)spRunner.stop()
+}
+function soloAct(fn){
+  if(!S||!S.solo)return Promise.resolve(false);
+  const prev=S,opt=cloneState(S);
+  let res;
+  try{res=fn(opt)}catch(e){toast(typeof e==='string'?e:'Gagal: '+(e.code||e.message));sfx('err');return Promise.resolve(false)}
+  if(res===false)return Promise.resolve(false);
+  applyRoomState(prev,opt,{optimistic:false,skipFx:false});
+  return Promise.resolve(true)
 }
 async function act(fn,code=room){
+  if(isSolo())return soloAct(fn);
   if(!(await waitRoomReady(code)))return false;
   try{
     await runTransaction(db,async t=>{
@@ -1565,6 +1597,7 @@ async function act(fn,code=room){
   }catch(e){toast(typeof e==='string'?e:'Gagal: '+(e.code||e.message));sfx('err');return false}
 }
 function actOpt(fn,code=room){
+  if(isSolo())return soloAct(fn);
   if(!S||!code||code!==room)return act(fn,code);
   const prev=S,opt=cloneState(S);
   let res;
@@ -1645,31 +1678,33 @@ function enter(code,initialState=null,{deferSub=false}={}){
   }
   if(!deferSub)attachRoomSub(code)
 }
-function detach(){cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
+function detach(){if(spRunner)spRunner.stop();cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
-function openModePicker(forLobby=false,savedPw='',savedOpener=null){
-  if(!forLobby&&!myName())return;
+function openModePicker(forLobby=false,savedPw='',savedOpener=null,forSolo=false){
+  if(!forLobby&&!forSolo&&!myName())return;
+  if(forSolo&&!ME){toast('Lengkapi profil dulu');return}
   if(forLobby&&(!S||S.host!==pid||S.status!=='lobby'))return;
   const d=$('#dlg');if(d.firstChild)return;
+  const soloPick=forSolo||(forLobby&&isSolo());
   const cur=forLobby?(S.mode||'classic'):null;
-  const tooManyForEx=forLobby&&S.players.length>4;
+  const tooManyForEx=forLobby&&!soloPick&&S.players.length>4;
   const opener=savedOpener||document.activeElement;
   const close=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
   const kd=e=>{if(e.key==='Escape')close()};
   const tag=m=>cur===m?'<span class="mact">Aktif</span>':'';
-  const pwField=forLobby?'':`<div class="pwbox"><label class="mut" for="rpw">${ic('lock-outline')} Password room <small>(opsional)</small></label><div class="pwrow"><input id="rpw" type="password" maxlength="20" placeholder="Kosongkan jika tanpa password" autocomplete="new-password" value="${esc(savedPw)}"><button type="button" class="ib pwvis" id="rpwv" aria-label="Tampilkan password" title="Tampilkan password">${ic('eye')}</button></div><small class="mut">Pemain yang masuk lewat link undangan langsung masuk tanpa password.</small></div>`;
+  const pwField=(forLobby||soloPick)?'':`<div class="pwbox"><label class="mut" for="rpw">${ic('lock-outline')} Password room <small>(opsional)</small></label><div class="pwrow"><input id="rpw" type="password" maxlength="20" placeholder="Kosongkan jika tanpa password" autocomplete="new-password" value="${esc(savedPw)}"><button type="button" class="ib pwvis" id="rpwv" aria-label="Tampilkan password" title="Tampilkan password">${ic('eye')}</button></div><small class="mut">Pemain yang masuk lewat link undangan langsung masuk tanpa password.</small></div>`;
   d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="dbox mpick">
-    <div class="dic" aria-hidden="true">${ic('cards-playing')}</div>
-    <h3 id="mdt">${forLobby?'Ganti Mode &amp; Aturan':'Pilih Mode Game'}</h3>
-    <p>${forLobby?'Pilih mode permainan, lalu tentukan peraturannya untuk room ini.':'Pilih jenis permainan Card+, lalu pilih peraturan room barumu.'}</p>
+    <div class="dic" aria-hidden="true">${ic(soloPick&&!forLobby?'robot-happy':'cards-playing')}</div>
+    <h3 id="mdt">${forLobby?'Ganti Mode &amp; Aturan':(soloPick?'Mode Singleplayer':'Pilih Mode Game')}</h3>
+    <p>${forLobby?'Pilih mode permainan, lalu tentukan peraturannya untuk room ini.':(soloPick?'Pilih mode permainan untuk melawan Bot AI (bisa tambah bot hingga batas maksimal mode).':'Pilih jenis permainan Card+, lalu pilih peraturan room Multiplayer barumu.')}</p>
     ${pwField}
     <div class="mopts">
-      <button type="button" class="mopt cl ${cur==='classic'?'cur':''}" id="mcl" ${cur==='classic'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('cards')}</span><span><b>Card+ Klasik</b><small>Aturan klasik 108 kartu: +2, +4, Skip, Reverse, Wild.</small></span>${tag('classic')}</button>
-      <button type="button" class="mopt ex ${cur==='express'?'cur':''}" id="mex" ${tooManyForEx?'disabled':''} ${cur==='express'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('flash')}</span><span><b>Card+ Express</b><small>${tooManyForEx?'Maksimal 4 pemain (saat ini '+S.players.length+' pemain).':'Cepat! 56 kartu, 2-4 pemain, 5 kartu awal, +1, Wild +2 &amp; target 250 poin.'}</small></span>${tag('express')}</button>
-      <button type="button" class="mopt fl ${cur==='flip'?'cur':''}" id="mfl" ${cur==='flip'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('sync')}</span><span><b>Card+ Flip!</b><small>112 kartu 2 sisi (Light &amp; Dark), Flip, +1/+5, Skip Semua, Wild Draw Color &amp; Tantang.</small></span>${tag('flip')}</button>
-      <button type="button" class="mopt nm ${cur==='mercy'?'cur':''}" id="mnm" ${cur==='mercy'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('fire')}</span><span><b>Card+ No Mercy</b><small>168 kartu brutal! Tumpuk kartu +, Swap 7, Pass 0, Discard All, Roulette &amp; eliminasi 25+ kartu.</small></span>${tag('mercy')}</button>
-      <button type="button" class="mopt aw ${cur==='allwild'?'cur':''}" id="maw" ${cur==='allwild'?'aria-current="true"':''}><span class="mic" aria-hidden="true"><img src="${IG}/color_indicators/wild_wheel_light.svg" alt="" width="28" height="28" style="width:28px;height:28px;display:block"></span><span><b>Card+ All Wild</b><small>112 kartu Wild semua! Bebas warna: Skip Two, Targeted +2, Forced Swap &amp; +4.</small></span>${tag('allwild')}</button>
+      <button type="button" class="mopt cl ${cur==='classic'?'cur':''}" id="mcl" ${cur==='classic'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('cards')}</span><span><b>Card+ Klasik</b><small>Aturan klasik 108 kartu · maks. 10 pemain (9 bot): +2, +4, Skip, Reverse, Wild.</small></span>${tag('classic')}</button>
+      <button type="button" class="mopt ex ${cur==='express'?'cur':''}" id="mex" ${tooManyForEx?'disabled':''} ${cur==='express'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('flash')}</span><span><b>Card+ Express</b><small>${tooManyForEx?'Maksimal 4 pemain (saat ini '+S.players.length+' pemain).':'Cepat! 56 kartu, maks. 4 pemain (3 bot), 5 kartu awal, +1, Wild +2 &amp; target 250 poin.'}</small></span>${tag('express')}</button>
+      <button type="button" class="mopt fl ${cur==='flip'?'cur':''}" id="mfl" ${cur==='flip'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('sync')}</span><span><b>Card+ Flip!</b><small>112 kartu 2 sisi Light &amp; Dark · maks. 10 pemain (9 bot), Flip, +1/+5 &amp; Skip Semua.</small></span>${tag('flip')}</button>
+      <button type="button" class="mopt nm ${cur==='mercy'?'cur':''}" id="mnm" ${cur==='mercy'?'aria-current="true"':''}><span class="mic" aria-hidden="true">${ic('fire')}</span><span><b>Card+ No Mercy</b><small>168 kartu brutal · maks. 10 pemain (9 bot)! Tumpuk +, Swap 7, Pass 0, Roulette &amp; 25+ gugur.</small></span>${tag('mercy')}</button>
+      <button type="button" class="mopt aw ${cur==='allwild'?'cur':''}" id="maw" ${cur==='allwild'?'aria-current="true"':''}><span class="mic" aria-hidden="true"><img src="${IG}/color_indicators/wild_wheel_light.svg" alt="" width="28" height="28" style="width:28px;height:28px;display:block"></span><span><b>Card+ All Wild</b><small>112 kartu Wild bebas warna · maks. 10 pemain (9 bot): Skip Two, Targeted +2, Forced Swap.</small></span>${tag('allwild')}</button>
     </div>
     <div class="drow"><button type="button" id="mno">Batal</button></div>
   </div></div>`;
@@ -1679,7 +1714,7 @@ function openModePicker(forLobby=false,savedPw='',savedOpener=null){
     const pw=rpw?rpw.value.trim().slice(0,20):'';
     document.removeEventListener('keydown',kd);
     d.innerHTML='';
-    openRulesPicker(m,{forLobby,pw,opener})
+    openRulesPicker(m,{forLobby,forSolo:soloPick,pw,opener})
   };
   d.querySelector('#mno').onclick=close;
   d.querySelector('#mcl').onclick=()=>choose('classic');
@@ -1692,8 +1727,9 @@ function openModePicker(forLobby=false,savedPw='',savedOpener=null){
   d.querySelector('#mcl').focus()
 }
 
-function openRulesPicker(mode='classic',{forLobby=false,pw='',opener=null,fromBadge=false}={}){
-  if(!forLobby&&!myName())return;
+function openRulesPicker(mode='classic',{forLobby=false,forSolo=false,pw='',opener=null,fromBadge=false}={}){
+  if(!forLobby&&!forSolo&&!myName())return;
+  if(forSolo&&!ME){toast('Lengkapi profil dulu');return}
   if(forLobby&&(!S||S.host!==pid||S.status!=='lobby'))return;
   const d=$('#dlg');if(d.firstChild)return;
   const curMode=forLobby?(S.mode||'classic'):null;
@@ -1740,12 +1776,14 @@ function openRulesPicker(mode='classic',{forLobby=false,pw='',opener=null,fromBa
     close();
     if(forLobby){
       if(mode!==curMode||safeRules!==curRules)A.setMode(mode,safeRules)
+    }else if(forSolo){
+      A.createSolo(mode,safeRules)
     }else{
       A.createMode(mode,pw,safeRules)
     }
   };
   const backBtn=d.querySelector('#rback');
-  if(backBtn)backBtn.onclick=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';openModePicker(forLobby,pw,backOpener)};
+  if(backBtn)backBtn.onclick=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';openModePicker(forLobby,pw,backOpener,forSolo)};
   d.querySelector('#rno').onclick=close;
   d.querySelector('#rstd').onclick=()=>chooseRules('standard');
   d.querySelector('#rhouse').onclick=()=>chooseRules('house');
@@ -1794,7 +1832,7 @@ async function joinCode(code,opts={}){
   code=(code||'').trim().toUpperCase();
   if(code.length!==4){toast('Kode room terdiri dari 4 huruf');return false}
   if(room===code){toast('Kamu sudah berada di room ini');return true}
-  if(room&&S&&S.host===pid){toast('Tutup room saat ini dulu sebelum pindah ke room lain');return false}
+  if(room&&S&&!S.solo&&S.host===pid){toast('Tutup room saat ini dulu sebelum pindah ke room lain');return false}
   const pendingBg=bgLeaveMap.get(code);
   if(pendingBg)await pendingBg;
   let snap;
@@ -1812,7 +1850,7 @@ async function joinCode(code,opts={}){
     pwVerified=await askRoomPassword(code,rData.pwHash||'');
     if(!pwVerified)return false
   }
-  if(room){leaving=true;await act(s=>removeP(s,pid));detach()}
+  if(room){if(S&&S.solo)detach();else{leaving=true;await act(s=>removeP(s,pid));detach()}}
   let joinedState=null;
   const done=await act(s=>{
     if(s.pids.includes(pid)){joinedState=cloneState(s);return false}
@@ -1832,9 +1870,57 @@ async function joinCode(code,opts={}){
 }
 
 const A=window.A={
+  singleplayer(){openModePicker(false,'',null,true)},
   create(){openModePicker(false)},
-  pickMode(){openModePicker(true)},
-  pickRules(){if(S&&S.host===pid&&S.status==='lobby')openRulesPicker(S.mode||'classic',{forLobby:true,fromBadge:true})},
+  pickMode(){openModePicker(true,'',null,isSolo())},
+  pickRules(){if(S&&S.host===pid&&S.status==='lobby')openRulesPicker(S.mode||'classic',{forLobby:true,forSolo:isSolo(),fromBadge:true})},
+  async createSolo(mode='classic',rules='standard'){
+    if(!ME){toast('Lengkapi profil dulu');return false}
+    try{
+      const SP=await loadSingleplayer();
+      const myId=pid||'solo_me';
+      if(!pid)pid=myId;
+      const diff=SP.loadSoloDiff(st);
+      const init=SP.createSingleplayerRoom({hostId:pid,hostName:ME.name,hostColor:ME.color||'#2f6fdb',mode,rules,botCount:3,diff,maxPlayersOf});
+      ensureBotRunner();
+      enter('SOLO',init,{deferSub:true});
+      toast('Mode Singleplayer siap · atur jumlah bot lalu mulai!','ok');
+      return true
+    }catch(e){
+      toast('Gagal memuat Singleplayer: '+(e&&e.message||e),'err');
+      sfx('err');return false
+    }
+  },
+  addBot(){
+    if(!isSolo()||!spMod||!S||S.status!=='lobby')return;
+    let err='';
+    actOpt(s=>{
+      const r=spMod.addBotToState(s,maxPlayersOf);
+      if(!r.ok){err=r.reason;return false}
+    });
+    if(err){toast(err);sfx('err')}
+  },
+  removeBot(botId=null){
+    if(!isSolo()||!spMod||!S||S.status!=='lobby')return;
+    let err='';
+    actOpt(s=>{
+      const r=spMod.removeBotFromState(s,botId);
+      if(!r.ok){err=r.reason;return false}
+    });
+    if(err){toast(err);sfx('err')}
+  },
+  fillBots(){
+    if(!isSolo()||!spMod||!S||S.status!=='lobby')return;
+    let added=0;
+    actOpt(s=>{added=spMod.fillBotsToMax(s,maxPlayersOf);if(!added)return false});
+    if(added>0)toast(`Ditambahkan ${added} bot · siap main ${S.players.length}/${maxPlayersOf(S.mode)} pemain!`,'ok');
+    else toast('Jumlah bot sudah maksimal')
+  },
+  setSoloDiff(diff){
+    if(!isSolo()||!spMod||!spMod.BOT_DIFFS[diff])return;
+    spMod.saveSoloDiff(diff,st);
+    actOpt(s=>{s.diff=diff})
+  },
   createMode(mode='classic',pw='',rules='standard'){
     const name=myName();if(!name)return Promise.resolve(false);
     const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
@@ -1899,12 +1985,17 @@ const A=window.A={
   },
   async setMode(mode,rules='standard'){
     const safeRules=mode==='allwild'?'standard':(rules==='house'?'house':'standard');
+    let trimmed=0;
     const ok=await actOpt(s=>{
       if(s.host!==pid||s.status!=='lobby')throw'Hanya host di lobi yang bisa mengganti mode';
-      if(mode==='express'&&s.players.length>4)throw'Mode Express maksimal 4 pemain';
-      s.mode=mode;s.rules=safeRules;s.side='L';s.stk=0;s.stkMin=0;s.roul=null;s.extra=0;s.lastMulti=null;s.scores={};s.round=1
+      if(s.solo&&spMod){
+        trimmed=spMod.trimBotsForMode(s,mode,maxPlayersOf)
+      }else if(mode==='express'&&s.players.length>4){
+        throw'Mode Express maksimal 4 pemain'
+      }
+      s.mode=mode;s.rules=safeRules;s.side='L';s.stk=0;s.stkMin=0;s.roul=null;s.extra=0;s.lastMulti=null;s.lastSwap=null;s.scores={};s.round=1
     });
-    if(ok)toast('Diubah ke '+modeRuleLabel(mode,safeRules),'ok')
+    if(ok)toast(trimmed>0?`Diubah ke ${modeRuleLabel(mode,safeRules)} (${trimmed} bot dikurangi agar pas maks. ${maxPlayersOf(mode)} pemain)`:'Diubah ke '+modeRuleLabel(mode,safeRules),'ok')
   },
   async join(b){
     const btn=b||$('#jbtn');
@@ -1957,6 +2048,12 @@ const A=window.A={
     const code=room,stNow=S;
     if(!code||!stNow)return detach();
     const isHost=stNow.host===pid,inGame=stNow.status==='playing';
+    if(stNow.solo){
+      if(inGame&&!(await askConfirm({title:'Keluar dari Singleplayer?',text:'Permainan melawan Bot saat ini akan dihentikan dan kamu kembali ke Beranda.',ok:'Ya, keluar',icon:'logout',danger:true})))return;
+      if(room!==code)return;
+      detach();
+      return
+    }
     if(isHost){
       if(!(await askConfirm({title:'Yakin ingin menutup room?',text:'Semua pemain akan otomatis keluar dan riwayat chat room ini dihapus. Permainan yang sedang berjalan akan berakhir.',ok:'Ya, tutup',icon:'alert',danger:true})))return;
       if(room!==code)return;
@@ -2082,7 +2179,7 @@ const A=window.A={
   },
   snd(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);render();if(!mute)sfx('turn')},
   pass(){if(isSwapLocked())return;sfx('tick');return actOpt(s=>{const p=s.players[s.turn];if(!s.drew||!p||p.id!==pid)throw'Tidak bisa melewati';s.lastMulti=null;s.lastSwap=null;const kept=advWithExtra(s);s.log=kept?p.name+' melewati (masih ada giliran ekstra!)':p.name+' melewati giliran';touchTurn(s)})},
-  again:()=>actOpt(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.lastMulti=null;s.lastSwap=null;s.ms=null;s.scores={};s.round=1;s.tSeq=0;s.tAt=0;s.players.forEach(p=>{p.hand=[];p.w=0;p.elim=false;p.elimOrd=0;delete p.ec})})
+  again:()=>actOpt(s=>{if(s.host!==pid)throw'Hanya host';s.status='lobby';s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.lastMulti=null;s.lastSwap=null;s.ms=null;s.scores={};s.round=1;s.tSeq=0;s.tAt=0;s.players.forEach(p=>{p.hand=[];p.w=0;p.rank=0;p.l=0;p.elim=false;p.elimOrd=0;delete p.ec})})
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){const ep=$('#emopop');if(ep&&!ep.hidden)ep.hidden=true;else if(PN().firstChild)A.close();else if(pick!==null||swapPick!==null||selCards.length)A.cancel()}});
 document.addEventListener('click',e=>{const ep=$('#emopop');if(ep&&!ep.hidden&&!e.target.closest('#emopop,.emobtn'))ep.hidden=true});
@@ -3313,6 +3410,7 @@ Object.assign(A,{
   }
 });
 async function recordGame(S){
+  if(!S||S.solo)return;
   const mp=S.players.find(p=>p.id===pid);
   if(!ME||!mp||!mp.g||!(mp.rank>0)||S.status==='playing'||C.get('rg')===mp.g)return;
   C.set('rg',mp.g);
@@ -3416,7 +3514,7 @@ function openSocial(sub=socialTab||'fr'){
 }
 const openFriends=()=>openSocial('fr');
 async function openUserProfile(uid){
-  if(!uid)return;
+  if(!uid||String(uid).startsWith('bot_'))return;
   panel('Profil pemain',`<div id="upb">${loadBox('Memuat profil pemain…')}</div>`);
   try{
     let x=null;
@@ -3863,6 +3961,7 @@ Object.assign(A,{
     startRoomCd();
     const code=room,p=$('#emopop');if(p)p.hidden=true;
     showSeatEmote(pid,id);sfx('chat',{pitch:1.16});
+    if(isSolo())return;
     if(!(await waitRoomReady(code)))return;
     try{await addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,emote:id,text:hit[1],ts:Date.now()})}catch(e){toast(errMsg(e))}
   },
@@ -4320,7 +4419,9 @@ function renderNow(){
       <div class="xp"><i style="width:${xp}%"></i></div><div class="mut" style="font-size:11px">${xp}/100 XP menuju Lv ${lv+1}</div></div></section>
     <section class="stats">${[['stat_main',ME.games,'Main'],['stat_menang',ME.wins,'Menang'],['stat_rasio',wr+'%','Rasio'],['stat_poin',ME.points,'Poin']].map(([i,v,l])=>`<div class="chip"><img class="stic" src="${CA}/stats_badges/${i}.svg" alt="" draggable="false"><b>${v}</b><small>${l}</small></div>`).join('')}</section>
     ${guest?`<section class="card"><b>Akun Guest</b><p class="mut" style="margin:4px 0 10px;font-size:13px">Hubungkan Google untuk membuka leaderboard, membuat username <code>@</code>, dan mengamankan progresmu.</p><button class="g" onclick="A.linkGoogle()">${ic('google')} Hubungkan Google</button></section>`:''}</div>
-    <div class="hright col"><button class="p big sheen need" onclick="A.create()">${ic('plus-circle')} Buat room baru</button>
+    <div class="hright col">
+    <button class="b big sheen" onclick="A.singleplayer()">${ic('robot-happy')} Singleplayer</button>
+    <button class="p big sheen need" onclick="A.create()">${ic('account-group')} Multiplayer</button>
     <div class="row"><input id="code" placeholder="KODE / LINK" maxlength="240" autocapitalize="characters" autocomplete="off" oninput="A.codeInput(this)" onkeydown="if(event.key==='Enter')A.join()" style="text-align:center;letter-spacing:3px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode atau link room" title="Tempel kode atau link room">${ic('content-paste')}</button><button id="jbtn" class="g need" onclick="A.join(this)">${ic('login')} Gabung</button></div>
     <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
     <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">Card+ v${APP_VER}</div></div></div>${navHTML(1)}`;
@@ -4336,7 +4437,10 @@ function renderNow(){
     :'';
   const hrPill=S.status!=='lobby'&&hrOn?`<span class="sideb HR" title="House Rules aktif: tumpuk kartu angka atau aksi yang sama">${ic('layers-triple')}<span class="hr-full"> House Rules</span><span class="hr-short" aria-hidden="true"> HR</span></span>`:'';
   const topBadge=modePill+hrPill;
-  const bar=`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
+  const solo=!!S.solo;
+  const bar=solo
+    ?`<div class="bar"><span class="row"><span class="sideb SOLO">${ic('robot-happy')} Singleplayer</span></span><span class="row">${topBadge}</span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="Keluar Singleplayer" title="Keluar Singleplayer">${ic('logout')}</button></span></div>`
+    :`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;
   if(S.status==='lobby'){
     ringSeen=false;const host=S.host===pid,guest=isGuest(),waitAnim=`<div class="waitcards" aria-hidden="true"><span>C</span><span>+</span><span>7</span></div>`;
     const modeLabel=modeName(S.mode);
@@ -4346,6 +4450,30 @@ function renderNow(){
     const ruleBadge=host&&!allwild
       ?`<button type="button" class="mbadge mbtn ${hrOn?'hr':'std'}" onclick="A.pickRules()" title="Ubah peraturan permainan" aria-label="Aturan: ${ruleLabel}. Ketuk untuk mengganti peraturan">${ic(hrOn?'layers-triple':'cards-outline')} Aturan: ${ruleLabel} ${ic('pencil-outline')}</button>`
       :`<span class="mbadge ${hrOn?'hr':'std'}">${ic(hrOn?'layers-triple':'cards-outline')} Aturan: ${ruleLabel}</span>`;
+    if(solo){
+      const botCnt=S.players.filter(p=>p.bot).length,maxBots=maxP-1,canAddBot=S.players.length<maxP,canRemBot=botCnt>1;
+      const curDiff=S.diff||'normal';
+      const diffMap=(spMod&&spMod.BOT_DIFFS)||{easy:{n:'Santai',d:''},normal:{n:'Normal',d:''},smart:{n:'Pintar',d:''}};
+      const diffOrd=(spMod&&spMod.BOT_DIFF_ORDER)||['easy','normal','smart'];
+      el.innerHTML=`${bar}<div class="lgrid"><div class="card codec solo-card">
+        <div class="mut" style="font-size:13px">Lobi Singleplayer · Lawan Bot AI</div>
+        <div class="solo-cnt"><b>${S.players.length}<span>/${maxP}</span></b><small>${botCnt} Bot aktif · maks. ${maxBots} bot</small></div>
+        <div class="badges"><span class="mbadge ${modeCls}">${ic(modeIcon)} Mode: ${modeLabel}</span>${ruleBadge}</div>
+        <div class="solo-diff">
+          <div class="mut" style="font-size:12px;margin-bottom:4px">Tingkat kesulitan Bot</div>
+          <div class="swseg3" role="group" aria-label="Tingkat kesulitan Bot">${diffOrd.map(k=>`<button type="button" class="gbtn ${curDiff===k?'sel':''}" aria-pressed="${curDiff===k}" onclick="A.setSoloDiff('${k}')">${diffMap[k].n}</button>`).join('')}</div>
+          <div class="mut" style="font-size:11.5px;margin-top:4px">${esc((diffMap[curDiff]&&diffMap[curDiff].d)||'')}</div>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="p" onclick="A.addBot()" ${canAddBot?'':'disabled'}>${ic('robot-happy-outline')} Tambah bot</button>
+          <button type="button" class="g" onclick="A.fillBots()" ${canAddBot?'':'disabled'}>${ic('account-multiple-plus')} Isi penuh (${maxP})</button>
+          <button type="button" onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>
+        </div>
+      </div>
+      <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${p.bot?'bot-pcd':''}" data-u="${p.id}" style="--pd:${(idx*0.18).toFixed(2)}s">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.bot?`<span class="bot-tag">BOT</span><button type="button" class="ib bot-rm" onclick="A.removeBot('${p.id}')" aria-label="Hapus ${esc(p.name)}" title="Hapus ${esc(p.name)}" ${canRemBot?'':'disabled'}>${ic('close')}</button>`:ic('crown')}</div>`).join('')}</div>
+      <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)">${ic('play')} Mulai ${modeLabel}</button></div></div>${navHTML()}`;
+      return
+    }
     el.innerHTML=`${bar}<div class="lgrid"><div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
     <div class="badges"><span class="mbadge ${modeCls}">${ic(modeIcon)} Mode: ${modeLabel}</span>${ruleBadge}${S.locked?`<span class="mbadge lk">${ic('lock')} Terkunci</span>`:''}</div>
     <div class="mut" style="font-size:13px;margin-top:6px">Bagikan link atau kode ke temanmu · ${S.players.length}/${maxP} pemain</div>
@@ -4414,13 +4542,15 @@ function renderNow(){
   const specText=me.w?'Kamu menonton permainan ini.<br>Kamu ikut main saat host menekan Main lagi.'
     :me.elim?'Kamu tereliminasi karena memegang 25+ kartu (Aturan Mercy)!'
     :`Kamu selesai di peringkat #${me.rank}.<br>Kamu menonton sampai permainan berakhir.`;
-  const barInner=`<span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span>`;
+  const barInner=solo
+    ?`<span class="row"><span class="sideb SOLO">${ic('robot-happy')} Solo</span></span><span class="row">${topBadge}</span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="Keluar Singleplayer" title="Keluar Singleplayer">${ic('logout')}</button></span>`
+    :`<span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row">${topBadge}<button class="chipr" onclick="A.copy()" aria-label="Salin kode room" title="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}" title="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}" title="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span>`;
   const drawHtml=`${slotDraw}${backCard(S,`big ${canDraw?'dr':''} ${canDraw&&!any?'go':''}`,`id="dp" ${canDraw?`onclick="A.draw()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.draw()}" role="button" tabindex="0" aria-label="Ambil kartu"`:''}`,true)}<small>${S.draw.length}${canDraw?(stk>0?` · ambil +${stk}`:' · ambil'):''}</small>`;
   const discHtml=`${slotDisc}${stack}`;
   const seatsHtml=S.players.map((_,i)=>seat(i)).join('');
   const meCls=`me ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}`;
   const meHtml=`<div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>${stkBarHtml}${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs" role="scrollbar" aria-label="Geser kartu tangan" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>`;
-  const ovHtml=`${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd></div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<div class="ov-tcd" data-tcd></div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({id:q.id,name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}${showChallenge?`<div class="ov"><div><div class="ov-tcd" data-tcd></div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3><p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p><p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p><div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>${finBadgesHtml}<ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li>${rankBadge(x.rank)}<span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol><div class="fin-acts">${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?'Ke lobi':'Main lagi'}</button><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Tutup room</button></div>`:`<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Keluar</button></div>`}</div></div></div>`:''}`;
+  const ovHtml=`${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd></div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<div class="ov-tcd" data-tcd></div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({id:q.id,name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}${showChallenge?`<div class="ov"><div><div class="ov-tcd" data-tcd></div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3><p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p><p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p><div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>${finBadgesHtml}<ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li>${rankBadge(x.rank)}<span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol><div class="fin-acts">${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?(solo?'Atur bot':'Ke lobi'):'Main lagi'}</button><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">${solo?'Keluar':'Tutup room'}</button></div>`:`<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Keluar</button></div>`}</div></div></div>`:''}`;
 
   let gmEl=el.querySelector('.gm');
   if(!gmEl||!$('#gseats')||!$('#gme')){
