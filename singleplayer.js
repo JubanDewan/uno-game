@@ -15,9 +15,9 @@ export const BOT_ROSTER = [
 ];
 
 export const BOT_DIFFS = {
-  easy: { n: 'Santai', d: 'Bot bermain santai & kasual, cocok untuk latihan atau main rileks.', delay: [820, 1180], stackChance: 0.35, challengeBase: 0.25 },
-  normal: { n: 'Normal', d: 'Bot memilih warna terbaik, menumpuk kartu, dan menarget lawan terdekat menang.', delay: [680, 1020], stackChance: 0.72, challengeBase: 0.4 },
-  smart: { n: 'Pintar', d: 'Bot taktis: hemat Wild, tekan lawan sisa sedikit kartu, dan optimalkan House Rules.', delay: [560, 880], stackChance: 0.96, challengeBase: 0.54 },
+  easy: { n: 'Santai', d: 'Bot bermain santai & kasual, cocok untuk latihan atau main rileks.', delay: [820, 1180], stackChance: 0.35 },
+  normal: { n: 'Normal', d: 'Bot memilih warna terbaik, menumpuk kartu, dan menarget lawan terdekat menang.', delay: [680, 1020], stackChance: 0.72 },
+  smart: { n: 'Pintar', d: 'Bot taktis: hemat Wild, tekan lawan sisa sedikit kartu, dan optimalkan House Rules.', delay: [560, 880], stackChance: 0.96 },
 };
 export const BOT_DIFF_ORDER = ['easy', 'normal', 'smart'];
 
@@ -76,7 +76,6 @@ export function createSingleplayerRoom({
     side: 'L',
     round: 1,
     scores: {},
-    pend: null,
     roul: null,
     stk: 0,
     stkMin: 0,
@@ -303,27 +302,15 @@ export function executeBotMove(s, helpers) {
   if (!s || s.status !== 'playing') return false;
   const {
     activeActor, isAlive, ok, face, cardValOf,
-    playMulti, drawCard, resolvePend, resolveRoulette, advWithExtra, touchTurn,
+    playMulti, drawCard, resolveRoulette, advWithExtra, touchTurn,
     isAllWild, isMercy, COL,
   } = helpers;
 
   const actor = activeActor(s);
   if (!actor || !actor.bot) return false;
   const diff = BOT_DIFFS[s.diff] ? s.diff : 'normal';
-  const cfg = BOT_DIFFS[diff];
 
-  // 1. Flip! Wild Draw Two / Wild Draw Color pending challenge
-  if (s.pend && s.pend.to === actor.id) {
-    const offender = s.players.find((p) => p.id === s.pend.by);
-    const offCards = offender ? offender.hand.length : 4;
-    // More likely to challenge if offender has lots of cards (higher chance they had the color)
-    const prob = Math.min(0.78, Math.max(0.12, cfg.challengeBase + (offCards - 4) * 0.05));
-    const doChallenge = Math.random() < prob;
-    resolvePend(s, doChallenge, actor.id);
-    return true;
-  }
-
-  // 2. No Mercy Wild Color Roulette
+  // 1. No Mercy Wild Color Roulette
   if (s.roul && s.roul.to === actor.id) {
     const col = bestHandColor(s, actor.hand, helpers);
     resolveRoulette(s, col, actor.id);
@@ -404,7 +391,7 @@ export function createBotRunner({ getState, activeActor, isBlocked, runBotStep }
     const actor = activeActor(s);
     if (!actor || !actor.bot) { stop(); return; }
 
-    const key = `${s.tSeq || 0}|${s.turn}|${actor.id}|${s.drew ? 1 : 0}|${s.needCol ? 1 : 0}|${s.pend ? 1 : 0}|${s.roul ? 1 : 0}`;
+    const key = `${s.tSeq || 0}|${s.turn}|${actor.id}|${s.drew ? 1 : 0}|${s.needCol ? 1 : 0}|${s.roul ? 1 : 0}`;
     if (timer && scheduledKey === key) return;
     stop();
     scheduledKey = key;
