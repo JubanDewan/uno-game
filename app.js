@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='73';
+const APP_VER='74';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
@@ -1631,7 +1631,7 @@ function enter(code,initialState=null,{deferSub=false}={}){
   }
   if(!deferSub)attachRoomSub(code)
 }
-function detach(){cancelCardDrag();clearSwapAnim();syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
+function detach(){cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(rcOpen){PN().innerHTML='';rcOpen=false}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
 function openModePicker(forLobby=false,savedPw='',savedOpener=null){
@@ -2332,10 +2332,91 @@ function fly(from,to,html,delay,after,dur=280){
   const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
   c.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${from.width/to.width}) rotate(-10deg)`},{transform:'translate3d(0,0,0)'}],{duration:dur,delay,easing:'cubic-bezier(.18,.86,.24,1)',fill:'backwards'}).onfinish=()=>{c.remove();after&&after()}
 }
+let hsRO=null,hsROEl=null;
 function bindHS(){
   const h=$('.hand'),t=$('.hs'),i=t&&t.firstChild;if(!h||!i)return;
-  const u=()=>{const r=h.clientWidth/h.scrollWidth;t.style.visibility=r>=.995?'hidden':'visible';i.style.width=(r*100)+'%';i.style.marginLeft=(h.scrollLeft/h.scrollWidth*100)+'%'};
-  h.addEventListener('scroll',u,{passive:true});u()
+  const metrics=()=>{
+    const maxScroll=Math.max(0,h.scrollWidth-h.clientWidth);
+    const trackW=t.clientWidth||1;
+    const rawW=h.scrollWidth>0?trackW*(h.clientWidth/h.scrollWidth):trackW;
+    const thumbW=Math.max(Math.min(34,trackW*.5),Math.min(trackW,rawW));
+    const maxThumb=Math.max(0,trackW-thumbW);
+    return{maxScroll,trackW,thumbW,maxThumb}
+  };
+  const u=()=>{
+    const{maxScroll,thumbW,maxThumb}=metrics();
+    const show=maxScroll>2;
+    t.style.visibility=show?'visible':'hidden';
+    t.classList.toggle('active',show);
+    const ratio=show?Math.max(0,Math.min(1,h.scrollLeft/maxScroll)):0;
+    i.style.width=thumbW.toFixed(1)+'px';
+    i.style.transform=`translate3d(${(ratio*maxThumb).toFixed(1)}px,0,0)`;
+    t.setAttribute('aria-valuenow',String(Math.round(ratio*100)))
+  };
+  if(!h.dataset.hsBound){
+    h.dataset.hsBound='1';
+    h.addEventListener('scroll',u,{passive:true});
+    const onWheel=e=>{
+      const maxScroll=h.scrollWidth-h.clientWidth;
+      if(maxScroll<=2)return;
+      const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if(!d)return;
+      e.preventDefault();
+      h.scrollLeft+=d
+    };
+    h.addEventListener('wheel',onWheel,{passive:false});
+    t.addEventListener('wheel',onWheel,{passive:false});
+    let drag=null;
+    const applyClientX=(clientX,grabOff)=>{
+      const{maxScroll,maxThumb}=metrics();
+      if(maxScroll<=2||maxThumb<=0)return;
+      const tr=t.getBoundingClientRect();
+      const x=Math.max(0,Math.min(maxThumb,clientX-(tr.left+t.clientLeft)-grabOff));
+      h.scrollLeft=(x/maxThumb)*maxScroll;
+      u()
+    };
+    t.addEventListener('pointerdown',e=>{
+      if(e.button&&e.button!==0)return;
+      const{maxScroll,thumbW}=metrics();
+      if(maxScroll<=2)return;
+      e.preventDefault();e.stopPropagation();
+      const ir=i.getBoundingClientRect();
+      const onThumb=e.clientX>=ir.left-6&&e.clientX<=ir.right+6;
+      const grabOff=onThumb?(e.clientX-ir.left):(thumbW/2);
+      drag={pid:e.pointerId,grabOff};
+      t.classList.add('drag');
+      try{t.setPointerCapture(e.pointerId)}catch{}
+      if(!onThumb)applyClientX(e.clientX,grabOff)
+    });
+    t.addEventListener('pointermove',e=>{
+      if(!drag||e.pointerId!==drag.pid)return;
+      e.preventDefault();
+      applyClientX(e.clientX,drag.grabOff)
+    });
+    const endDrag=e=>{
+      if(!drag||e.pointerId!==drag.pid)return;
+      drag=null;t.classList.remove('drag');
+      try{if(t.hasPointerCapture(e.pointerId))t.releasePointerCapture(e.pointerId)}catch{}
+    };
+    t.addEventListener('pointerup',endDrag);
+    t.addEventListener('pointercancel',endDrag);
+    t.addEventListener('keydown',e=>{
+      const maxScroll=h.scrollWidth-h.clientWidth;
+      if(maxScroll<=2)return;
+      const step=Math.max(80,h.clientWidth*.35);
+      if(e.key==='ArrowRight'){e.preventDefault();h.scrollLeft+=step}
+      else if(e.key==='ArrowLeft'){e.preventDefault();h.scrollLeft-=step}
+      else if(e.key==='Home'){e.preventDefault();h.scrollLeft=0}
+      else if(e.key==='End'){e.preventDefault();h.scrollLeft=maxScroll}
+    })
+  }
+  if(typeof ResizeObserver==='function'){
+    if(!hsRO)hsRO=new ResizeObserver(()=>{const hh=$('.hand'),tt=$('.hs');if(hh&&tt&&tt._syncHS)tt._syncHS()});
+    if(hsROEl!==h){hsRO.disconnect();hsRO.observe(h);hsROEl=h}
+  }
+  t._syncHS=u;
+  u();
+  requestAnimationFrame(u)
 }
 function throwCard(from,t,c,col,side='L',mode=null){
   if(!GFX.anim)return;
@@ -4308,7 +4389,7 @@ function renderNow(){
   const discHtml=`${slotDisc}${stack}`;
   const seatsHtml=S.players.map((_,i)=>seat(i)).join('');
   const meCls=`me ${mine?'t':''} ${selActive?'stacking':''} desc-${dm}${hasMeHead?'':' no-head'}`;
-  const meHtml=`<div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>${stkBarHtml}${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs"><i></i></div>`;
+  const meHtml=`<div class="mehead">${bubHtml}${play?`<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>`:''}${mine&&S.drew?`<button class="p" data-sfx="none" onclick="A.pass()">${ic('skip-next')} Lewati</button>`:''}</div>${stkBarHtml}${play&&!n?`<div class="spec">${specText}</div>`:''}<div class="hand">${order.map(([c,i,fc],k)=>{const lbl=esc(nm(fc)),selPos=selActive?selCards.indexOf(i):-1,isSel=selPos>=0,isCand=!isSel&&selActive&&can(i),cCls=!mine?'':isSel?'on sel':isCand?'on stk-cand':can(i)?'on':'off',ordHtml=isSel?`<span class="sord ${selPos===selCards.length-1&&selCards.length>1?'top':''}" aria-hidden="true">${selPos+1}</span>`:'',ariaLbl=isSel?`Batalkan ${lbl} (urutan ${selPos+1}${selPos===0&&selCards.length>1?', bawah':selPos===selCards.length-1&&selCards.length>1?', atas':''})`:(selActive?`Tumpuk ${lbl} di atas`:`Mainkan ${lbl}`);return card(c,'',cCls,`data-i="${i}" title="${lbl}" ${k?`style="margin-left:${mg}px"`:''}${can(i)?` role="button" tabindex="0" aria-label="${ariaLbl}"${hrOn?` aria-pressed="${isSel}"`:''} onclick="A.tap(${i},event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();A.tap(${i},event)}"`:''}`,sd,S.mode,ordHtml)}).join('')}</div><div class="hs" role="scrollbar" aria-label="Geser kartu tangan" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>`;
   const ovHtml=`${showColPick?`<div class="ov" role="dialog" aria-modal="true"><div>${colWheel}<div class="ov-tcd" data-tcd></div><b>${isRoulPick?'Wild Color Roulette · Pilih warna':S.needCol?'Pilih warna pembuka':'Pilih warna'}${flip?` (${sd==='D'?'Dark Side':'Light Side'})`:''}</b>${isRoulPick?'<p class="mut" style="font-size:13px;margin:6px 0 0">Kamu akan terus mengambil kartu sampai mendapat warna pilihanmu (kartu Wild tidak dihitung).</p>':''}<div class="cp">${pickCols.map(c=>`<button data-c="${c}" style="background:var(--${c})" onclick="A.col('${c}')">${COL[c]}</button>`).join('')}</div>${S.needCol||isRoulPick?'':'<p><button onclick="A.cancel()">Batal</button></p>'}</div></div>`:''}${swapPick!==null?`<div class="ov" role="dialog" aria-modal="true"><div>${swapIco}<div class="ov-tcd" data-tcd></div><b>${swapMeta.t}</b><p class="mut" style="font-size:13px;margin:6px 0 0">${swapMeta.d}</p><div class="tlist">${swapTargets.map(q=>`<button class="tbtn" onclick="A.swapWith('${q.id}')"><span>${avatar({id:q.id,name:q.name,color:colOf(q)},30)}<b>${esc(q.name)}</b></span><small class="mut">${q.hand.length} kartu</small></button>`).join('')}</div><p><button onclick="A.cancel()">Batal</button></p></div></div>`:''}${showChallenge?`<div class="ov"><div><div class="ov-tcd" data-tcd></div><h3 style="margin:0 0 6px">${S.pend.type==='WT'?'Wild Draw Two (+2)':'Wild Draw Color'}</h3><p class="mut" style="margin:0 0 12px;font-size:14px"><b>${esc(S.pend.byName)}</b> memilih warna <b>${COL[S.pend.col]}</b>.<br>Curiga dia masih punya kartu ${COL[S.pend.prevCol]||'warna sebelumnya'}?</p><p class="mut" style="font-size:12px;margin:0 0 14px">${S.pend.type==='WT'?'Terima: ambil 2 kartu & dilewati.<br>Tantang: jika bersalah dia ambil 2 kartu; jika jujur kamu ambil 4 kartu!':'Terima: ambil sampai dapat '+COL[S.pend.col]+' & dilewati.<br>Tantang: jika bersalah dia yang ambil; jika jujur kamu ambil sampai dapat '+COL[S.pend.col]+' + 2 kartu!'}</p><div class="drow"><button onclick="A.acceptPend()">Terima</button><button class="r" onclick="A.challengePend()">Tantang!</button></div></div></div>`:''}${S.status==='finished'?`<div class="ov" id="finov"${finHold?' style="display:none"':''}><div>${finBan}<h2 style="margin:0 0 6px">${me.w?'Permainan selesai':scored?(me.rank===1?(roundChamp?(express?'Juara Card+ Express!':'Juara Card+ Flip!'):'Menang Ronde '+S.round+'!'):'Ronde '+S.round+' selesai'):me.rank===1?'Kamu juara 1!':me.elim?'Kamu tereliminasi!':me.l?'Kamu kalah':'Kamu peringkat #'+me.rank}</h2><p class="mut" style="margin:0 0 8px">${esc(S.log||'')}</p>${finBadgesHtml}<ol class="rk">${S.players.filter(x=>!x.w&&x.rank).sort((x,y)=>x.rank-y.rank).map(x=>`<li>${rankBadge(x.rank)}<span>${esc(x.name)}${x.id===pid?' (kamu)':''}</span>${scored?`<em class="mut">${(S.scores&&S.scores[x.id])||0}/${goal}</em>`:x.elim?'<em class="mut">eliminasi</em>':(x.l?'<em class="mut">kalah</em>':'')}</li>`).join('')}</ol><div class="fin-acts">${S.host===pid?`<div class="row" style="justify-content:center;flex-wrap:wrap">${scored&&!roundChamp?`<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde berikutnya</button>`:''}<button class="${scored&&!roundChamp?'':'p'}" onclick="A.again()">${scored&&!roundChamp?'Ke lobi':'Main lagi'}</button><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Tutup room</button></div>`:`<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button><button onclick="A.leave()">Keluar</button></div>`}</div></div></div>`:''}`;
 
   let gmEl=el.querySelector('.gm');
