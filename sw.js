@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v74';
+const V = 'uno-v75';
 
 const PRECACHE_URLS = [
   './',

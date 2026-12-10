@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='74';
+const APP_VER='75';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 const PUBLIC_URL='https://jubandewan.github.io/uno-game/';
@@ -1527,15 +1527,29 @@ function sameGameView(a,b){
 }
 function applyRoomState(prev,next,{optimistic=false,skipFx=false}={}){
   S=next;
-  if(S.status!=='playing')dealState=0;
+  if(S.status!=='playing'){dealState=0;clearSwapAnim()}
   preloadDeck(S.mode||'classic');
   if(S.status!=='playing'||S.pend||S.needCol||S.roul||(prev&&((prev.tSeq||0)!==(S.tSeq||0)||prev.turn!==S.turn))){pick=null;swapPick=null;selCards=[];cancelCardDrag()}
   turnAnim=!skipFx&&prev&&S&&prev.status==='playing'&&S.status==='playing'
     ?(prev.turn!==S.turn?{mode:'change',fromId:prev.players[prev.turn]&&prev.players[prev.turn].id,toId:S.players[S.turn]&&S.players[S.turn].id}
       :didContinueTurn(prev,S)?{mode:'spin',fromId:null,toId:S.players[S.turn]&&S.players[S.turn].id}:null)
     :null;
+  const willSwap=!skipFx&&prev&&S&&prev.status==='playing'&&S.status==='playing'&&!!(S.lastSwap&&Array.isArray(S.lastSwap.moves)&&S.lastSwap.moves.length&&SWAP_CFG.on);
+  if(willSwap){
+    swapHoldRing=true;
+    deferredRingTa=turnAnim
+  }else if(swapHoldRing&&prev&&S&&prev.turn!==S.turn){
+    clearSwapAnim()
+  }
   if(!optimistic){try{recordGame(S)}catch(e){console.error(e)}}
-  try{render();if(!skipFx)fx(prev,S)}catch(e){console.error(e)}
+  try{
+    render();
+    if(!skipFx)fx(prev,S);
+    if(swapHoldRing&&!activeSwapClean)flushDeferredRing()
+  }catch(e){
+    if(swapHoldRing&&!activeSwapClean)flushDeferredRing();
+    console.error(e)
+  }
   syncTurnTimer(prev,S);
   updateTurnTimerUI(true);
   turnAnim=null
@@ -2549,11 +2563,19 @@ function bumpSeatCnt(cntEl,val,mercy){
 }
 
 /* ===== Animasi Tukar & Oper Kartu (4 Fase, 60 FPS GPU-Only) ===== */
-let swapLockUntil=0,activeSwapClean=null,activePrevClean=null;
+let swapLockUntil=0,activeSwapClean=null,activePrevClean=null,swapHoldRing=false,deferredRingTa=null;
 const isSwapLocked=()=>SWAP_CFG.lock&&performance.now()<swapLockUntil;
 const prefersReduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function clearSwapAnim(){
+function flushDeferredRing(){
+  const hadHold=swapHoldRing,dta=deferredRingTa;
+  swapHoldRing=false;deferredRingTa=null;
+  if(hadHold&&room&&S&&S.status==='playing'&&ringSeen){
+    animRing(dta)
+  }
+}
+function clearSwapAnim(keepRingHold=false){
   swapLockUntil=0;
+  if(!keepRingHold){swapHoldRing=false;deferredRingTa=null}
   if(activeSwapClean){const fn=activeSwapClean;activeSwapClean=null;try{fn()}catch{}}
 }
 function playSwapPhaseSfx(phase,arg=null){
@@ -2693,7 +2715,7 @@ function playSwapVisual(opts){
   layer.setAttribute('aria-hidden','true');
   layerHost.appendChild(layer);
   nodes.push(layer);
-  const cleanup=()=>{
+  const cleanup=(cancelled=false)=>{
     if(finished)return;
     finished=true;
     timers.forEach(clearTimeout);
@@ -2704,8 +2726,9 @@ function playSwapVisual(opts){
       swapLockUntil=0;
       const gme=$('#gme');if(gme)gme.classList.remove('swap-locked')
     }
-    onDone&&onDone()
+    onDone&&onDone(cancelled)
   };
+  const cancel=()=>cleanup(true);
 
   // Tiered reduced-motion path (accessible-animation skill: no large flight, keep clear orientation cues)
   if(reduced){
@@ -2715,8 +2738,8 @@ function playSwapVisual(opts){
     });
     if(localHandEl&&localHandEl.animate)localHandEl.animate([{opacity:.35},{opacity:1}],{duration:180,easing:'ease-out'});
     playSwapPhaseSfx('impact');
-    wait(cleanup,240);
-    return cleanup
+    wait(()=>cleanup(false),240);
+    return cancel
   }
 
   const dGather=Math.round(200*mul);
@@ -2882,11 +2905,11 @@ function playSwapVisual(opts){
     }
   },revealAt);
 
-  wait(cleanup,totalDur+40);
-  return cleanup
+  wait(()=>cleanup(false),totalDur+40);
+  return cancel
 }
 function runSwapAnim(prev,next,sw){
-  clearSwapAnim();
+  clearSwapAnim(true);
   if(!sw||!Array.isArray(sw.moves)||!sw.moves.length||!SWAP_CFG.on)return false;
   const tbl=$('#tbl');if(!tbl)return false;
   const m=tblM&&tblM.t.isConnected?tblM:layoutTable();
@@ -2936,7 +2959,8 @@ function runSwapAnim(prev,next,sw){
   const ellipse=sw.kind==='pass'&&m?{cx:tblR.left+m.W/2,cy:tblR.top+m.H/2,a:m.a,b:m.b,cum:m.cum,screenDir:(flw?-1:1)*(sw.dir||1)}:null;
   const oldMe=oldById.get(pid),newMe=newById.get(pid);
   const myOut=moves.find(x=>x.fromId===pid),myIn=moves.find(x=>x.toId===pid);
-  activeSwapClean=playSwapVisual({
+  let doneHandled=false;
+  const myClean=playSwapVisual({
     layerHost:document.body,isFixed:true,kind:sw.kind,dir:sw.dir||1,moves,centerPt,ellipse,
     backImg:backSrc(next,false),
     localHandEl:localInvolved?handEl:null,
@@ -2944,8 +2968,14 @@ function runSwapAnim(prev,next,sw){
     localOldCnt:myOut?myOut.cnt:(oldMe?oldMe.hand.length:0),
     localNewCnt:myIn?myIn.cnt:(newMe?newMe.hand.length:0),
     seatMap,ringEl:tbl.querySelector('.ringb'),tblEl:tbl,compact:false,lockInput:true,
-    onDone:()=>{activeSwapClean=null}
+    onDone:(cancelled)=>{
+      if(doneHandled)return;
+      doneHandled=true;
+      if(activeSwapClean===myClean)activeSwapClean=null;
+      if(!cancelled)flushDeferredRing()
+    }
   });
+  activeSwapClean=myClean;
   return true
 }
 function runSwapPreview(kind='swap'){
@@ -4436,7 +4466,7 @@ function renderNow(){
   }
   if(meChanged){const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}}
   const ta=turnAnim;turnAnim=null;
-  if(needAnim&&(ta||seatsChanged||nChanged))animRing(ta);
+  if(needAnim&&(ta||seatsChanged||nChanged)&&!swapHoldRing)animRing(ta);
   if(play){updateTurnTimerUI(true);syncChatCdUI()}
 }
 render();window.__ok=1;
