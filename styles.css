@@ -171,7 +171,6 @@ html.no-shad .c.img.wc-T{box-shadow:0 0 0 3px var(--T)!important}
 html.no-shad .c.img.wc-U{box-shadow:0 0 0 3px var(--U)!important}
 html.no-shad .c.img.wc-O{box-shadow:0 0 0 3px var(--O)!important}
 html.gfx-superlow .felt{background:none!important;border-color:rgba(255,255,255,.14)!important}
-html.gfx-superlow .hand .c,html.gfx-low .hand .c{transition:none!important}
 html.gfx-superlow .c.img .ci{image-rendering:auto}
 html.nomotion #app.stage-in *{animation:none!important}
 #amb .amb-pat{position:absolute;inset:0;opacity:var(--tb-pat,.055);background-image:radial-gradient(circle at 12px 12px,var(--ol) 1.6px,transparent 1.7px),radial-gradient(circle at 36px 36px,var(--ta1) 2px,transparent 2.1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 84% 76% at 50% 42%,#000 28%,transparent 100%);mask-image:radial-gradient(ellipse 84% 76% at 50% 42%,#000 28%,transparent 100%);transition:opacity .7s var(--eo)}
@@ -191,7 +190,7 @@ button.sheen:not(:disabled)::after{content:'';position:absolute;top:0;bottom:0;l
 html.nomotion h1.logo span,html.nomotion .hero .hc,html.nomotion .avb .av,html.nomotion .codec::after,html.nomotion button.sheen::after,html.nomotion .codec .code,html.nomotion .pcd,html.nomotion .pcd .av,html.nomotion .pcd .mdi-crown,html.nomotion .waitcards span{animation:none!important}
 @media(prefers-reduced-motion:reduce){
   .dbox.dg,.dbox.rpick,.dov{animation:none!important}
-  .ropt,.stkbar,.hand .c,button.mbadge.mbtn{transition:none!important}
+  .ropt,.stkbar,button.mbadge.mbtn{transition:none!important}
 }
 
 /* ===== Kartu ===== */
@@ -598,7 +597,7 @@ html.nomotion .ring,html.nomotion .tptr,html.nomotion .mdng,html.nomotion .mwic.
 .hand .on::before{content:'';position:absolute;left:-2px;right:-2px;top:-6px;bottom:-14px;pointer-events:auto}
 .hand .on::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px var(--ol),0 10px 20px rgba(0,0,0,.42),0 0 14px rgba(255,212,71,.36);opacity:0;pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1)}
 html.no-shad .hand .on::after{display:none}
-@media(hover:hover) and (pointer:fine){
+@media(hover:hover){
   .hand .on:hover{transform:translate3d(0,-16px,0) scale(1.07) rotate(-1.5deg);z-index:6}
   .hand .on:hover::after{opacity:1}
   .hand .c:has(+ .on:hover):not(.sel){transform:translate3d(-4px,0,0)}
@@ -730,7 +729,7 @@ html.nomotion .hand .on:hover{transform:translate3d(0,-8px,0)}
   .pwvis{width:38px;height:38px;min-height:38px}
   .hand{grid-area:h;padding:24px 18px 6px;margin-top:0;min-width:0}
   .hand .on{transform:translate3d(0,-5px,0)}
-  @media(hover:hover) and (pointer:fine){
+  @media(hover:hover){
     .hand .on:hover{transform:translate3d(0,-12px,0) scale(1.06) rotate(-1deg)}
     .hand .c.on:has(+ .on:hover):not(.sel){transform:translate3d(-3px,-5px,0)}
     .hand .on:hover + .c.on:not(.sel){transform:translate3d(3px,-5px,0)}
