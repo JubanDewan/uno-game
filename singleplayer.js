@@ -15,9 +15,27 @@ export const BOT_ROSTER = [
 ];
 
 export const BOT_DIFFS = {
-  easy: { n: 'Santai', d: 'Bot bermain santai & kasual, cocok untuk latihan atau main rileks.', delay: [820, 1180], stackChance: 0.35 },
-  normal: { n: 'Normal', d: 'Bot memilih warna terbaik, menumpuk kartu, dan menarget lawan terdekat menang.', delay: [680, 1020], stackChance: 0.72 },
-  smart: { n: 'Pintar', d: 'Bot taktis: hemat Wild, tekan lawan sisa sedikit kartu, dan optimalkan House Rules.', delay: [560, 880], stackChance: 0.96 },
+  easy: {
+    n: 'Santai',
+    d: 'Bot bermain santai & kasual, cocok untuk latihan atau main rileks.',
+    delay: [820, 1180],
+    think: { quick: [1150, 1650], mid: [1650, 2500], long: [2500, 3450] },
+    stackChance: 0.35,
+  },
+  normal: {
+    n: 'Normal',
+    d: 'Bot memilih warna terbaik, menumpuk kartu, dan menarget lawan terdekat menang.',
+    delay: [680, 1020],
+    think: { quick: [1000, 1500], mid: [1500, 2300], long: [2300, 3150] },
+    stackChance: 0.72,
+  },
+  smart: {
+    n: 'Pintar',
+    d: 'Bot taktis: hemat Wild, tekan lawan sisa sedikit kartu, dan optimalkan House Rules.',
+    delay: [560, 880],
+    think: { quick: [900, 1380], mid: [1380, 2100], long: [2100, 2850] },
+    stackChance: 0.96,
+  },
 };
 export const BOT_DIFF_ORDER = ['easy', 'normal', 'smart'];
 
@@ -376,6 +394,29 @@ export function executeBotMove(s, helpers) {
 }
 
 // ===== Bot Turn Scheduler =====
+const randRange = (min, max) => min + Math.random() * (max - min);
+
+export function computeBotDelay(s, actor, cfg) {
+  const hostP = s.players.find((p) => p.id === s.host);
+  const playerHasCards = !!(hostP && !hostP.rank && !hostP.elim && hostP.hand && hostP.hand.length > 0);
+  // Setelah kartu pemain habis (menang/selesai/eliminasi), jalankan bot cepat seperti biasa
+  if (!playerHasCards) {
+    return Math.round(randRange(220, 340));
+  }
+  // Saat pemain masih memegang kartu, beri jeda berpikir yang bervariasi & natural
+  if (s.drew) {
+    return Math.round(randRange(750, 1450));
+  }
+  const th = (cfg && cfg.think) || BOT_DIFFS.normal.think;
+  const roll = Math.random();
+  const [lo, hi] = roll < 0.28 ? th.quick : (roll < 0.78 ? th.mid : th.long);
+  let ms = randRange(lo, hi);
+  if (s.needCol || s.roul) ms += randRange(150, 420);
+  else if (actor && actor.hand && actor.hand.length >= 9) ms += randRange(120, 360);
+  else if (actor && actor.hand && actor.hand.length <= 2) ms -= randRange(120, 240);
+  return Math.round(Math.max(700, Math.min(3800, ms)));
+}
+
 export function createBotRunner({ getState, activeActor, isBlocked, runBotStep }) {
   let timer = 0;
   let scheduledKey = '';
@@ -397,10 +438,7 @@ export function createBotRunner({ getState, activeActor, isBlocked, runBotStep }
     scheduledKey = key;
 
     const cfg = BOT_DIFFS[s.diff] || BOT_DIFFS.normal;
-    const hostP = s.players.find((p) => p.id === s.host);
-    const spectating = !!(hostP && (hostP.rank || hostP.elim));
-    const [dMin, dMax] = spectating ? [220, 340] : (s.drew ? [440, 680] : cfg.delay);
-    const delay = Math.round(dMin + Math.random() * (dMax - dMin));
+    const delay = computeBotDelay(s, actor, cfg);
 
     const attempt = () => {
       timer = 0;

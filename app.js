@@ -1,9 +1,9 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
-const CFG={apiKey:"AIzaSyDF5n9QLR136niB935lG8ThtkI0lgfzaVY",authDomain:"game-5d4ed.firebaseapp.com",projectId:"game-5d4ed",storageBucket:"game-5d4ed.firebasestorage.app",messagingSenderId:"817751327735",appId:"1:817751327735:web:fa1a24d4f232e62f7ae4f2",measurementId:"G-CD48QGV9TZ"};
+let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='79';
+const APP_VER='81';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
@@ -4642,11 +4642,20 @@ function renderNow(){
   if(play){updateTurnTimerUI(true);syncChatCdUI()}
 }
 render();window.__ok=1;
-const HINT={'sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};
+const HINT={'cfg':'File firebase-config.js belum tersedia atau belum diisi. Untuk lokal salin dari firebase-config.example.js; untuk GitHub Pages / Vercel pastikan secret atau env FIREBASE_CONFIG_JSON sudah disetel.','sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};
 function stat(){
   const e=$('#stat');if(!e)return;
-  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">${authErr==='sdk'?'Firebase gagal dimuat.':'Gagal login ('+esc(authErr)+').'}</span> ${esc(HINT[authErr]||'Periksa konfigurasi Firebase.')}${authErr==='sdk'?'<br><small>'+esc(sdkErr)+'</small><br>':''} <button onclick="A.retry()">Coba lagi</button>`:esc(sdkMsg);
+  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">${authErr==='cfg'?'Konfigurasi Firebase tidak ditemukan.':authErr==='sdk'?'Firebase gagal dimuat.':'Gagal login ('+esc(authErr)+').'}</span> ${esc(HINT[authErr]||'Periksa konfigurasi Firebase.')}${authErr==='sdk'||authErr==='cfg'?'<br><small>'+esc(sdkErr)+'</small><br>':''} <button onclick="A.retry()">Coba lagi</button>`:esc(sdkMsg);
   document.querySelectorAll('.need').forEach(b=>b.disabled=!pid)
+}
+async function loadFirebaseConfig(){
+  if(CFG)return CFG;
+  const mod=await import('./firebase-config.js?v='+APP_VER);
+  const c=mod&&(mod.FIREBASE_CONFIG||mod.default);
+  if(!c||!c.apiKey||!c.projectId||String(c.apiKey).startsWith('YOUR_')){
+    throw new Error('firebase-config.js belum diisi dengan konfigurasi Firebase yang valid.')
+  }
+  CFG=c;return CFG
 }
 const SRC=[n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}.js`,n=>`https://cdn.jsdelivr.net/npm/firebase@10.12.2/${n}/+esm`,n=>`https://esm.sh/firebase@10.12.2/${n}`];
 async function loadSDK(){
@@ -4663,6 +4672,10 @@ async function loadSDK(){
 }
 async function connect(){
   authErr=null;stat();
+  if(!CFG){
+    sdkMsg='Memuat konfigurasi Firebase…';stat();
+    try{await loadFirebaseConfig()}catch(e){authErr='cfg';sdkErr=e&&e.message||String(e);stat();return}
+  }
   if(!db){try{await loadSDK()}catch(e){authErr='sdk';sdkErr=e.message;stat();return}}
   sdkMsg='Memeriksa login…';stat();startAuth()
 }

@@ -1,0 +1,12 @@
+# Local generated Firebase config (never commit to GitHub)
+firebase-config.js
+
+# Local build/deploy & promo asset workspaces
+.vercel/
+playstore-assets/
+promo-video/
+card_plus_adaptive_ingame_ui/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db

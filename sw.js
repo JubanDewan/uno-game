@@ -1,7 +1,7 @@
 // UNO Game Service Worker
 // Network-first strategy with safe cache fallback.
 
-const V = 'uno-v79';
+const V = 'uno-v81';
 
 const PRECACHE_URLS = [
   './',
@@ -77,11 +77,19 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Firebase configuration must always be requested
-  // from the network, never from an old cache entry.
-  if (url.pathname.endsWith('/config.js')) {
+  // Firebase configuration must always be fetched fresh when online,
+  // with a cache fallback so installed PWAs still work offline.
+  if (url.pathname.endsWith('/config.js') || url.pathname.endsWith('/firebase-config.js')) {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
+        .then(response => {
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(V).then(cache => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
