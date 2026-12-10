@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='81';
+const APP_VER='82';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
@@ -4650,33 +4650,47 @@ function stat(){
 }
 async function loadFirebaseConfig(){
   if(CFG)return CFG;
-  const mod=await import('./firebase-config.js?v='+APP_VER);
-  const c=mod&&(mod.FIREBASE_CONFIG||mod.default);
-  if(!c||!c.apiKey||!c.projectId||String(c.apiKey).startsWith('YOUR_')){
-    throw new Error('firebase-config.js belum diisi dengan konfigurasi Firebase yang valid.')
+  try{
+    const mod=await import('./firebase-config.js?v='+APP_VER);
+    const c=mod&&(mod.FIREBASE_CONFIG||mod.default);
+    if(!c||!c.apiKey||!c.projectId||String(c.apiKey).startsWith('YOUR_')){
+      throw new Error('firebase-config.js belum diisi dengan konfigurasi Firebase yang valid.')
+    }
+    CFG=c;return CFG
+  }catch(e){
+    const err=e instanceof Error?e:new Error(String(e));
+    err._isCfg=true;
+    throw err
   }
-  CFG=c;return CFG
 }
 const SRC=[n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}.js`,n=>`https://cdn.jsdelivr.net/npm/firebase@10.12.2/${n}/+esm`,n=>`https://esm.sh/firebase@10.12.2/${n}`];
-async function loadSDK(){
+async function loadSDK(cfgPromise){
   const errs=[],T=u=>Promise.race([import(u),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout 8 dtk')),8000))]);
   for(const f of SRC){
     const host=new URL(f('app')).host;sdkMsg='Memuat Firebase dari '+host+'…';stat();
     try{
-      const[A1,F1,U1]=await Promise.all([T(f('app')),T(f('firestore')),T(f('auth'))]);
+      const[A1,F1,U1,cfg]=await Promise.all([T(f('app')),T(f('firestore')),T(f('auth')),cfgPromise]);
       ({initializeApp}=A1);({getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc}=F1);({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup}=U1);
-      const app=initializeApp(CFG);db=getFirestore(app);auth=getAuth(app);return
-    }catch(e){errs.push(host+': '+(e&&e.message||e))}
+      const app=initializeApp(cfg);db=getFirestore(app);auth=getAuth(app);return
+    }catch(e){
+      if(e&&e._isCfg)throw e;
+      errs.push(host+': '+(e&&e.message||e))
+    }
   }
   throw new Error(errs.join(' | '))
 }
 async function connect(){
   authErr=null;stat();
-  if(!CFG){
-    sdkMsg='Memuat konfigurasi Firebase…';stat();
-    try{await loadFirebaseConfig()}catch(e){authErr='cfg';sdkErr=e&&e.message||String(e);stat();return}
+  const cfgP=loadFirebaseConfig();
+  if(!db){
+    try{await loadSDK(cfgP)}catch(e){
+      authErr=e&&e._isCfg?'cfg':'sdk';
+      sdkErr=e&&e.message||String(e);
+      stat();return
+    }
+  }else{
+    try{await cfgP}catch(e){authErr='cfg';sdkErr=e&&e.message||String(e);stat();return}
   }
-  if(!db){try{await loadSDK()}catch(e){authErr='sdk';sdkErr=e.message;stat();return}}
   sdkMsg='Memeriksa login…';stat();startAuth()
 }
 A.retry=connect;connect();

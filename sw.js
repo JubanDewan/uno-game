@@ -1,9 +1,13 @@
 // UNO Game Service Worker
-// Network-first strategy with safe cache fallback.
+// Dual-cache strategy:
+// - APP_V: versioned app shell (HTML/CSS/JS) updated on every release
+// - ASSET_V: persistent static media cache (cards, tables, themes, avatars, icons, audio)
+//   preserved across code updates so images render instantly without re-downloading.
 
-const V = 'uno-v81';
+const APP_V = 'uno-app-v82';
+const ASSET_V = 'uno-assets-v1';
 
-const PRECACHE_URLS = [
+const APP_PRECACHE = [
   './',
   './index.html',
   './styles.css',
@@ -11,57 +15,100 @@ const PRECACHE_URLS = [
   './app.js',
   './singleplayer.js',
   './poster.js',
-  './manifest.webmanifest',
+  './manifest.webmanifest'
+];
+
+// Only lightweight, immediately visible UI assets are precached into persistent ASSET_V.
+// All other cards, avatars, themes, icons, and audio are cached on first use and kept across code updates.
+const ASSET_PRECACHE = [
   './card_plus_theme_assets/spritesheet/theme_swatches_clean.webp',
   './card_plus_theme_assets/ui/webp/theme_frame_selected.webp',
   './card_plus_theme_assets/ui/svg/theme_check_badge.svg',
-  './card_plus_swjs_icons/icons/icon.svg',
-  './card_plus_swjs_icons/icons/icon-maskable.svg',
-  './card_plus_swjs_icons/icons/favicon.ico',
   './card_plus_swjs_icons/icons/favicon-small.svg',
-  './card_plus_swjs_icons/icons/favicon-16x16.png',
-  './card_plus_swjs_icons/icons/favicon-32x32.png',
-  './card_plus_swjs_icons/icons/favicon-48x48.png',
-  './card_plus_swjs_icons/icons/apple-touch-icon-180x180.png',
-  './card_plus_swjs_icons/icons/icon-72x72.png',
   './card_plus_swjs_icons/icons/icon-96x96.png',
-  './card_plus_swjs_icons/icons/icon-128x128.png',
-  './card_plus_swjs_icons/icons/icon-144x144.png',
-  './card_plus_swjs_icons/icons/icon-152x152.png',
   './card_plus_swjs_icons/icons/icon-192x192.png',
-  './card_plus_swjs_icons/icons/icon-256x256.png',
-  './card_plus_swjs_icons/icons/icon-384x384.png',
-  './card_plus_swjs_icons/icons/icon-512x512.png',
-  './card_plus_swjs_icons/icons/icon-maskable-192x192.png',
-  './card_plus_swjs_icons/icons/icon-maskable-512x512.png',
   './card_plus_swjs_icons/icons/badge-monochrome-72x72.png'
 ];
 
+function isStaticAssetPath(pathname) {
+  const isCardSvg = (
+    pathname.includes('_assets/svg/') ||
+    pathname.includes('/card_plus_table_backgrounds/svg/')
+  ) && pathname.endsWith('.svg');
+  const isAppIcon = pathname.includes('/card_plus_swjs_icons/') && (
+    pathname.endsWith('.png') ||
+    pathname.endsWith('.svg') ||
+    pathname.endsWith('.ico')
+  );
+  const isThemeAsset = pathname.includes('/card_plus_theme_assets/') && (
+    pathname.endsWith('.webp') ||
+    pathname.endsWith('.png') ||
+    pathname.endsWith('.svg') ||
+    pathname.endsWith('.json')
+  );
+  const isAudioAsset = (
+    pathname.includes('/card_plus_sfx_assets/') ||
+    pathname.includes('/card_plus_bgm_assets/')
+  ) && (
+    pathname.endsWith('.wav') ||
+    pathname.endsWith('.json') ||
+    pathname.endsWith('.js')
+  );
+  return isCardSvg || isAppIcon || isThemeAsset || isAudioAsset;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(V)
-      .then(cache => Promise.all(
-        PRECACHE_URLS.map(u =>
+    Promise.all([
+      caches.open(APP_V).then(cache => Promise.all(
+        APP_PRECACHE.map(u =>
           fetch(u, { cache: 'no-store' })
             .then(r => (r.ok && r.type === 'basic') ? cache.put(u, r) : null)
             .catch(() => {})
         )
+      )),
+      caches.open(ASSET_V).then(cache => Promise.all(
+        ASSET_PRECACHE.map(async u => {
+          if (await cache.match(u)) return;
+          try {
+            const r = await fetch(u);
+            if (r.ok && r.type === 'basic') await cache.put(u, r);
+          } catch {}
+        })
       ))
-      .then(() => self.skipWaiting())
+    ]).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== V)
-            .map(key => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      const oldKeys = keys.filter(k => k !== APP_V && k !== ASSET_V);
+      if (oldKeys.length) {
+        const assetCache = await caches.open(ASSET_V);
+        for (const key of oldKeys) {
+          // Preserve already-downloaded static assets from legacy combined caches (uno-v*)
+          if (/^uno-v\d+/.test(key)) {
+            try {
+              const oldCache = await caches.open(key);
+              const reqs = await oldCache.keys();
+              await Promise.all(reqs.map(async req => {
+                try {
+                  const u = new URL(req.url);
+                  if (!isStaticAssetPath(u.pathname)) return;
+                  if (await assetCache.match(req, { ignoreSearch: true })) return;
+                  const res = await oldCache.match(req);
+                  if (res && res.ok) await assetCache.put(req, res);
+                } catch {}
+              }));
+            } catch {}
+          }
+          await caches.delete(key);
+        }
+      }
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -77,64 +124,46 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Firebase configuration must always be fetched fresh when online,
-  // with a cache fallback so installed PWAs still work offline.
+  // Firebase configuration: Stale-While-Revalidate for instant boot (0ms from cache)
+  // while silently refreshing in the background when online.
   if (url.pathname.endsWith('/config.js') || url.pathname.endsWith('/firebase-config.js')) {
     event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then(response => {
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(V).then(cache => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
+      (async () => {
+        const cache = await caches.open(APP_V);
+        const cached = await cache.match(request, { ignoreSearch: true })
+          || await caches.match(request, { ignoreSearch: true });
+        const netP = fetch(request, { cache: 'no-store' })
+          .then(res => {
+            if (res.ok && res.type === 'basic') {
+              cache.put(request, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(netP);
+          return cached;
+        }
+        const netRes = await netP;
+        return netRes || new Response('Config unavailable offline.', { status: 503, statusText: 'Service Unavailable' });
+      })()
     );
     return;
   }
 
-  // Cache-first for static SVG card/UI/table assets, app icons, WAV sound, & BGM assets (versioned by cache name V).
-  const isCardSvg = (
-    url.pathname.includes('_assets/svg/') ||
-    url.pathname.includes('/card_plus_table_backgrounds/svg/')
-  ) && url.pathname.endsWith('.svg');
-  const isAppIcon = url.pathname.includes('/card_plus_swjs_icons/') && (
-    url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.ico')
-  );
-  const isThemeAsset = url.pathname.includes('/card_plus_theme_assets/') && (
-    url.pathname.endsWith('.webp') ||
-    url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.json')
-  );
-  const isAudioAsset = (
-    url.pathname.includes('/card_plus_sfx_assets/') ||
-    url.pathname.includes('/card_plus_bgm_assets/')
-  ) && (
-    url.pathname.endsWith('.wav') ||
-    url.pathname.endsWith('.json') ||
-    url.pathname.endsWith('.js')
-  );
-  if (isCardSvg || isAppIcon || isThemeAsset || isAudioAsset) {
+  // Cache-first for static SVG card/UI/table assets, app icons, theme WebPs, & audio in persistent ASSET_V.
+  if (isStaticAssetPath(url.pathname)) {
     event.respondWith(
       (async () => {
-        const cache = await caches.open(V);
-        const cached = await cache.match(request);
-
-        if (cached) {
-          return cached;
-        }
+        const cache = await caches.open(ASSET_V);
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
 
         try {
           const response = await fetch(request);
-
           if (response.ok && response.type === 'basic') {
             await cache.put(request, response.clone());
           }
-
           return response;
         } catch (error) {
           return new Response('', {
@@ -147,6 +176,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Network-first for app shell code (HTML/CSS/JS) stored in versioned APP_V.
   event.respondWith(
     (async () => {
       try {
@@ -154,12 +184,10 @@ self.addEventListener('fetch', event => {
           cache: 'no-store'
         });
 
-        // Cache only successful responses.
         if (response.ok && response.type === 'basic') {
-          const cache = await caches.open(V);
+          const cache = await caches.open(APP_V);
           await cache.put(request, response.clone());
 
-          // Sinkronkan juga cache app shell saat navigasi ke root atau index.html.
           if (request.mode === 'navigate') {
             await cache.put('./', response.clone());
           }
@@ -168,22 +196,14 @@ self.addEventListener('fetch', event => {
         return response;
 
       } catch (error) {
-        // Use an existing cached response if available.
         const cached = await caches.match(request, { ignoreSearch: true });
+        if (cached) return cached;
 
-        if (cached) {
-          return cached;
-        }
-
-        // Only navigation requests may fall back to the app shell.
         if (request.mode === 'navigate') {
           const fallback =
             (await caches.match('./')) ||
             (await caches.match('./index.html'));
-
-          if (fallback) {
-            return fallback;
-          }
+          if (fallback) return fallback;
         }
 
         return new Response('Resource unavailable offline.', {
