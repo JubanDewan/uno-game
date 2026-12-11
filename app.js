@@ -1,11 +1,13 @@
-import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=83';
-import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=83';
+import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
+import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='83';
+const APP_VER='84';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
+let guideModP=null,guideMod=null;
+const loadGuide=()=>guideModP||(guideModP=import('./guide.js?v='+APP_VER).then(m=>{guideMod=m;return m}).catch(e=>{guideModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
 const loadSingleplayer=()=>spModP||(spModP=import('./singleplayer.js?v='+APP_VER).then(m=>{spMod=m;return m}).catch(e=>{spModP=null;throw e}));
 const isSolo=()=>!!(S&&S.solo);
@@ -4002,7 +4004,35 @@ async function openChat(uid){
     el.className='cm';el.innerHTML=ms.length?ms.map(m=>`<div class="msg ${m.from===pid?'out':''}">${esc(m.text)}</div>`).join(''):emptyBox('chat-outline','Belum ada pesan. Kirim sapaan pertamamu!');el.scrollTop=el.scrollHeight
   },e=>{const el=$('#cm');if(el)el.textContent=errMsg(e)})
 }
+let guideCtx={roomMode:'classic',roomHouse:false};
+async function openGuide(mode=null){
+  const roomMode=(S&&S.mode)||'classic';
+  const roomHouse=isHouseRules(S);
+  const viewMode=mode||roomMode;
+  guideCtx={roomMode,roomHouse};
+  if(guideMod){
+    panel('Panduan Bermain',`<div id="gdb">${guideMod.renderGuideBody({viewMode,roomMode,roomHouse})}</div>`);
+    return
+  }
+  panel('Panduan Bermain',`<div id="gdb">${loadBox('Memuat panduan & kartu…')}</div>`);
+  try{
+    const mod=await loadGuide();
+    const el=$('#gdb');
+    if(el)el.innerHTML=mod.renderGuideBody({viewMode,roomMode,roomHouse})
+  }catch(e){
+    const el=$('#gdb');
+    if(el)el.innerHTML=emptyBox('alert-circle-outline','Gagal memuat panduan: '+esc((e&&e.message)||e))
+  }
+}
 Object.assign(A,{
+  guide:openGuide,
+  guideTab(mode){
+    if(!guideMod)return openGuide(mode);
+    const el=$('#gdb');
+    if(!el)return openGuide(mode);
+    el.innerHTML=guideMod.renderGuideBody({viewMode:mode,roomMode:guideCtx.roomMode,roomHouse:guideCtx.roomHouse});
+    const b=el.closest('.pnb');if(b)b.scrollTop=0
+  },
   panel(n){if(n==='st'&&room)return;
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openSocial():n==='st'?openSettings():openProfile()},
@@ -4529,7 +4559,8 @@ function renderNow(){
         </div>
       </div>
       <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${p.bot?'bot-pcd':''}" data-u="${p.id}" style="--pd:${(idx*0.18).toFixed(2)}s">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.bot?`<span class="bot-tag">BOT</span><button type="button" class="ib bot-rm" onclick="A.removeBot('${p.id}')" aria-label="Hapus ${esc(p.name)}" title="Hapus ${esc(p.name)}" ${canRemBot?'':'disabled'}>${ic('close')}</button>`:ic('crown')}</div>`).join('')}</div>
-      <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)">${ic('play')} Mulai ${modeLabel}</button></div></div>${navHTML()}`;
+      <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)">${ic('play')} Mulai ${modeLabel}</button>
+      <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>${navHTML()}`;
       return
     }
     el.innerHTML=`${bar}<div class="lgrid"><div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
@@ -4538,7 +4569,8 @@ function renderNow(){
     ${S.locked?`<div class="mut" style="font-size:12px;margin-top:3px">${ic('shield-key-outline')} Masuk lewat link undangan tidak perlu password</div>`:''}
     <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button><button class="g" onclick="A.shareLink(this)">${ic('share-variant')} Bagikan</button><button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>${!guest&&S.players.length<maxP?`<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>`:''}${host?`<button onclick="A.roomPassModal()">${ic(S.locked?'lock-reset':'lock-plus-outline')} ${S.locked?'Password':'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>`:''}</div></div>
     <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')" title="Lihat profil ${esc(p.name)}">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
-    ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+modeLabel}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}</div></div>${navHTML()}`;
+    ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+modeLabel}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}
+    <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>${navHTML()}`;
     return
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.needCol&&!S.roul,n=me.hand.length,np=S.players.length;
