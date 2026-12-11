@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='84';
+const APP_VER='85';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
