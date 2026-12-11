@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='85';
+const APP_VER='86';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -2274,10 +2274,44 @@ function syncBgmMuffle(){
     BGM.setUiMuffle(open,{freq:800,duration:open?.26:.32})
   }catch{}
 }
-if(typeof MutationObserver==='function'){
-  const uiMo=new MutationObserver(syncBgmMuffle);
-  ['#pnl','#dlg'].forEach(sel=>{const n=$(sel);if(n)uiMo.observe(n,{childList:true})})
+const FADE_X_SEL='.gd-tabs,.emobar,.stkchips',FADE_Y_SEL='.pnb,.mopts,.ropts,.tlist,.rk,.cm';
+function updateFadeEl(el,axis){
+  if(!el||!el.isConnected)return;
+  if(axis==='x'){
+    const max=el.scrollWidth-el.clientWidth;
+    const fl=max<=2?1:Math.max(0,1-el.scrollLeft/22);
+    const fr=max<=2?1:Math.max(0,1-(max-el.scrollLeft)/22);
+    el.style.setProperty('--fl',fl.toFixed(3));
+    el.style.setProperty('--fr',fr.toFixed(3))
+  }else{
+    const max=el.scrollHeight-el.clientHeight;
+    const ft=max<=2?1:Math.max(0,1-el.scrollTop/18);
+    const fb=max<=2?1:Math.max(0,1-(max-el.scrollTop)/26);
+    el.style.setProperty('--ft',ft.toFixed(3));
+    el.style.setProperty('--fb',fb.toFixed(3))
+  }
 }
+function bindScrollFades(root=document){
+  const bind=(sel,axis,cls)=>root.querySelectorAll(sel).forEach(el=>{
+    el.classList.add(cls);
+    if(!el.dataset.sfBound){
+      el.dataset.sfBound=axis;
+      el.addEventListener('scroll',()=>updateFadeEl(el,axis),{passive:true})
+    }
+    updateFadeEl(el,axis)
+  });
+  bind(FADE_X_SEL,'x','fade-x');
+  bind(FADE_Y_SEL,'y','fade-y');
+  requestAnimationFrame(()=>{
+    root.querySelectorAll(FADE_X_SEL).forEach(el=>updateFadeEl(el,'x'));
+    root.querySelectorAll(FADE_Y_SEL).forEach(el=>updateFadeEl(el,'y'))
+  })
+}
+if(typeof MutationObserver==='function'){
+  const uiMo=new MutationObserver(()=>{syncBgmMuffle();bindScrollFades()});
+  ['#pnl','#dlg'].forEach(sel=>{const n=$(sel);if(n)uiMo.observe(n,{childList:true,subtree:true})})
+}
+addEventListener('resize',()=>bindScrollFades(),{passive:true});
 if(typeof requestIdleCallback==='function')requestIdleCallback(()=>SM.preload().catch(()=>{}),{timeout:1500});
 else setTimeout(()=>SM.preload().catch(()=>{}),200);
 let lastHoverCard=null,lastHoverAt=0;
@@ -4005,6 +4039,11 @@ async function openChat(uid){
   },e=>{const el=$('#cm');if(el)el.textContent=errMsg(e)})
 }
 let guideCtx={roomMode:'classic',roomHouse:false};
+function syncGuideScroll(){
+  const sel=$('#gdb .gd-tab.sel');
+  if(sel&&sel.scrollIntoView)sel.scrollIntoView({behavior:'instant',inline:'nearest',block:'nearest'});
+  bindScrollFades($('#pnl')||document)
+}
 async function openGuide(mode=null){
   const roomMode=(S&&S.mode)||'classic';
   const roomHouse=isHouseRules(S);
@@ -4012,13 +4051,14 @@ async function openGuide(mode=null){
   guideCtx={roomMode,roomHouse};
   if(guideMod){
     panel('Panduan Bermain',`<div id="gdb">${guideMod.renderGuideBody({viewMode,roomMode,roomHouse})}</div>`);
+    syncGuideScroll();
     return
   }
   panel('Panduan Bermain',`<div id="gdb">${loadBox('Memuat panduan & kartu…')}</div>`);
   try{
     const mod=await loadGuide();
     const el=$('#gdb');
-    if(el)el.innerHTML=mod.renderGuideBody({viewMode,roomMode,roomHouse})
+    if(el){el.innerHTML=mod.renderGuideBody({viewMode,roomMode,roomHouse});syncGuideScroll()}
   }catch(e){
     const el=$('#gdb');
     if(el)el.innerHTML=emptyBox('alert-circle-outline','Gagal memuat panduan: '+esc((e&&e.message)||e))
@@ -4031,7 +4071,8 @@ Object.assign(A,{
     const el=$('#gdb');
     if(!el)return openGuide(mode);
     el.innerHTML=guideMod.renderGuideBody({viewMode:mode,roomMode:guideCtx.roomMode,roomHouse:guideCtx.roomHouse});
-    const b=el.closest('.pnb');if(b)b.scrollTop=0
+    const b=el.closest('.pnb');if(b)b.scrollTop=0;
+    syncGuideScroll()
   },
   panel(n){if(n==='st'&&room)return;
     curTab=n;setTab();
@@ -4679,13 +4720,15 @@ function renderNow(){
   if(gc.meCls!==meCls){gme.className=meCls;gc.meCls=meCls}
   const meChanged=gc.meHtml!==meHtml;
   if(meChanged){gme.innerHTML=meHtml;gc.meHtml=meHtml}
-  if(gc.ovHtml!==ovHtml){gmov.innerHTML=ovHtml;gc.ovHtml=ovHtml}
+  const ovChanged=gc.ovHtml!==ovHtml;
+  if(ovChanged){gmov.innerHTML=ovHtml;gc.ovHtml=ovHtml}
 
   if(seatsChanged||nChanged||!tblM||tblM.t!==tblEl){
     cancelAnimationFrame(ringRaf);
     placeSeats(ringRot)
   }
-  if(meChanged){const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}}
+  if(meChanged){const h2=$('.hand');if(h2){h2.scrollLeft=hsl;bindHS()}bindScrollFades(gme)}
+  if(ovChanged)bindScrollFades(gmov);
   const ta=turnAnim;turnAnim=null;
   if(needAnim&&(ta||seatsChanged||nChanged)&&!swapHoldRing)animRing(ta);
   if(play){updateTurnTimerUI(true);syncChatCdUI()}
