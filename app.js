@@ -1,9 +1,9 @@
-import { SoundManager } from './card_plus_sfx_assets/SoundManager.js';
-import { BGMManager } from './card_plus_bgm_assets/BGMManager.js';
+import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=83';
+import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=83';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='82';
+const APP_VER='83';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
@@ -2261,10 +2261,21 @@ const sfxCardAction=(val,opts)=>{
     }catch{}
   }
 };
-const unlockAudio=()=>{try{SM.unlock();BGM.unlock();syncBgm(.9)}catch{}};
+const unlockAudio=()=>{try{SM.unlock();BGM.unlock();syncBgm(.9);syncBgmMuffle()}catch{}};
 addEventListener('pointerdown',unlockAudio,{passive:true});
 addEventListener('keydown',unlockAudio,{passive:true});
 BGM.init({preloadAll:false}).then(()=>syncBgm(1.0)).catch(()=>{});
+const hasUiOverlay=()=>!!(($('#pnl')&&$('#pnl').childElementCount>0)||($('#dlg')&&$('#dlg').childElementCount>0));
+function syncBgmMuffle(){
+  try{
+    const open=hasUiOverlay();
+    BGM.setUiMuffle(open,{freq:800,duration:open?.26:.32})
+  }catch{}
+}
+if(typeof MutationObserver==='function'){
+  const uiMo=new MutationObserver(syncBgmMuffle);
+  ['#pnl','#dlg'].forEach(sel=>{const n=$(sel);if(n)uiMo.observe(n,{childList:true})})
+}
 if(typeof requestIdleCallback==='function')requestIdleCallback(()=>SM.preload().catch(()=>{}),{timeout:1500});
 else setTimeout(()=>SM.preload().catch(()=>{}),200);
 let lastHoverCard=null,lastHoverAt=0;
@@ -3965,6 +3976,7 @@ function openSettings(){
   <label class="mut">Musik latar (BGM)</label><button id="bgmb" onclick="A.bgmMute()">${ic(BGM.muted?'volume-off':'volume-high')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}</button>
   <label class="mut" for="bgmvol">Volume musik latar (<span id="bgmvolv">${Math.round(BGM.volume*100)}%</span>)</label><input id="bgmvol" type="range" min="0" max="100" step="5" value="${Math.round(BGM.volume*100)}" oninput="A.bgmVol(this.value)" ${BGM.muted?'disabled':''}>
   <label class="mut" for="bgmsel">Pilihan lagu latar</label><select id="bgmsel" onchange="A.bgmTrack(this.value)">${BGM_TRACKS.map(([id,n])=>`<option value="${id}" ${bgmPref===id?'selected':''}>${n}</option>`).join('')}</select>
+  <div class="gtogs" style="margin-top:8px"><button type="button" id="bgmmuf" class="gtog ${BGM.muffleEnabled?'on':''}" aria-pressed="${!!BGM.muffleEnabled}" onclick="A.bgmMuffle()"><span>Redam lembut musik saat buka panel (Low-Pass)</span><em>${BGM.muffleEnabled?'Nyala':'Mati'}</em></button></div>
   <label class="mut">Notifikasi sistem</label><button onclick="A.notif()">${osOn()?'Aktif':'Mati'}</button>
   <p class="mut" style="font-size:12px">Notifikasi sistem muncul saat aplikasi terbuka di latar belakang. Notifikasi di dalam aplikasi selalu aktif.</p>
   <section class="about-card">
@@ -4046,6 +4058,11 @@ Object.assign(A,{
   },
   bgmVol(v){const p=Math.max(0,Math.min(100,Number(v)||0));BGM.setVolume(p/100);const l=$('#bgmvolv');if(l)l.textContent=p+'%'},
   bgmTrack(id){bgmPref=BGM_TRACKS.some(x=>x[0]===id)?id:'auto';st.set('bgm_pref',bgmPref);BGM.unlock();syncBgm(.6)},
+  bgmMuffle(){
+    BGM.unlock();BGM.setMuffleEnabled(!BGM.muffleEnabled);
+    const b=$('#bgmmuf');
+    if(b){b.classList.toggle('on',BGM.muffleEnabled);b.setAttribute('aria-pressed',String(BGM.muffleEnabled));const em=b.querySelector('em');if(em)em.textContent=BGM.muffleEnabled?'Nyala':'Mati'}
+  },
   async notif(){
     if(!('Notification' in window)){toast('Browser tidak mendukung notifikasi');return}
     if(osOn())C.set('os',0);else{const p=await Notification.requestPermission();C.set('os',p==='granted'?1:0);if(p!=='granted')toast('Izin notifikasi ditolak')}

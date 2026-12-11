@@ -10,15 +10,19 @@ export class BGMManager {
     this.masterGain = null;
     this.envGain = null;
     this.duckGain = null;
+    this.filterNode = null;
     this.buffers = new Map();
     this.meta = new Map();
     this.modeMapping = {};
     this.current = null; // { id, source, gain }
     this.volume = Number(this._stGet('cardplus_bgm_vol') ?? 0.55);
     this.muted = this._stGet('cardplus_bgm_muted') === 'true';
+    this.muffleEnabled = this._stGet('cardplus_bgm_muffle') !== 'false';
     this._unlocked = false;
     this._paused = false;
     this._voiceDuck = false;
+    this._uiMuffle = false;
+    this._muffleFreq = 800;
     this._targetId = null;
     this._pending = null;
     this._reqSeq = 0;
@@ -35,6 +39,49 @@ export class BGMManager {
     try { localStorage.setItem(k, v); } catch {}
   }
 
+  _openCutoffHz() {
+    const sr = (this.ctx && this.ctx.sampleRate) || 44100;
+    return Math.min(20000, Math.floor(sr * 0.45));
+  }
+
+  _envTarget() {
+    const voiceFactor = this._voiceDuck ? 0.35 : 1.0;
+    const uiFactor = (this._uiMuffle && this.muffleEnabled) ? 0.86 : 1.0;
+    return voiceFactor * uiFactor;
+  }
+
+  _applyEnvGain(ramp = 0.12) {
+    if (!this.envGain || !this.ctx) return;
+    this.envGain.gain.setTargetAtTime(this._envTarget(), this.ctx.currentTime, ramp);
+  }
+
+  _applyFilter(duration = 0.28) {
+    if (!this.filterNode || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const openHz = this._openCutoffHz();
+    const active = Boolean(this._uiMuffle && this.muffleEnabled);
+    const targetHz = active ? Math.max(200, Math.min(openHz, this._muffleFreq)) : openHz;
+    const targetQ = active ? 0.95 : 0.707;
+    const dur = Math.max(0.04, Number(duration) || 0.28);
+    try {
+      const fp = this.filterNode.frequency;
+      const curHz = Math.max(40, Math.min(openHz, fp.value || openHz));
+      fp.cancelScheduledValues(now);
+      fp.setValueAtTime(curHz, now);
+      fp.exponentialRampToValueAtTime(targetHz, now + dur);
+
+      const qp = this.filterNode.Q;
+      const curQ = Math.max(0.1, qp.value || 0.707);
+      qp.cancelScheduledValues(now);
+      qp.setValueAtTime(curQ, now);
+      qp.linearRampToValueAtTime(targetQ, now + dur);
+    } catch (_) {
+      this.filterNode.frequency.setTargetAtTime(targetHz, now, dur * 0.32);
+      this.filterNode.Q.setTargetAtTime(targetQ, now, dur * 0.32);
+    }
+    this._applyEnvGain(0.12);
+  }
+
   _ensureContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -43,13 +90,21 @@ export class BGMManager {
       this.duckGain = this.ctx.createGain();
       this.duckGain.gain.value = 1.0;
 
+      const openHz = this._openCutoffHz();
+      const muffledNow = Boolean(this._uiMuffle && this.muffleEnabled);
+      this.filterNode = this.ctx.createBiquadFilter();
+      this.filterNode.type = 'lowpass';
+      this.filterNode.frequency.value = muffledNow ? Math.max(200, Math.min(openHz, this._muffleFreq)) : openHz;
+      this.filterNode.Q.value = muffledNow ? 0.95 : 0.707;
+
       this.envGain = this.ctx.createGain();
-      this.envGain.gain.value = this._voiceDuck ? 0.35 : 1.0;
+      this.envGain.gain.value = this._envTarget();
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = (this.muted || this._paused) ? 0 : this.volume;
 
-      this.duckGain.connect(this.envGain);
+      this.duckGain.connect(this.filterNode);
+      this.filterNode.connect(this.envGain);
       this.envGain.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
     }
@@ -227,11 +282,26 @@ export class BGMManager {
   }
 
   /** Redupkan BGM selama voice chat aktif agar suara pemain tetap jelas */
-  setVoiceDuck(active, factor = 0.35) {
+  setVoiceDuck(active) {
     this._voiceDuck = Boolean(active);
-    if (this.envGain && this.ctx) {
-      this.envGain.gain.setTargetAtTime(this._voiceDuck ? factor : 1.0, this.ctx.currentTime, 0.12);
-    }
+    this._applyEnvGain(0.12);
+  }
+
+  /** Aktifkan / nonaktifkan efek low-pass filter lembut saat panel UI (Chat, Setelan, dll.) terbuka */
+  setUiMuffle(active, { freq = 800, duration = 0.28 } = {}) {
+    const on = Boolean(active);
+    const nextFreq = Math.max(200, Math.min(20000, Number(freq) || 800));
+    const changed = on !== this._uiMuffle || (on && nextFreq !== this._muffleFreq);
+    this._uiMuffle = on;
+    this._muffleFreq = nextFreq;
+    if (changed) this._applyFilter(duration);
+  }
+
+  /** Preferensi pengguna: apakah efek low-pass saat buka panel aktif */
+  setMuffleEnabled(flag) {
+    this.muffleEnabled = Boolean(flag);
+    this._stSet('cardplus_bgm_muffle', String(this.muffleEnabled));
+    this._applyFilter(0.24);
   }
 
   /** Jeda/lanjutkan BGM saat tab pindah ke latar belakang */
