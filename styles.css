@@ -86,7 +86,8 @@ h1.logo span.plus{color:var(--P);font-size:1.12em;margin-left:2px;animation:plus
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes flow{to{stroke-dashoffset:-18}}
 @keyframes bob{to{transform:rotate(6deg) translateY(-2px)}}
-@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+@keyframes sheet{from{transform:translateY(32px) scale(.97);opacity:0}}
+@keyframes pnswap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes dfade{from{opacity:0}}
 @keyframes dpop{from{transform:scale(.8) translateY(20px);opacity:0}}
 @keyframes dshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
@@ -255,10 +256,13 @@ button.ni .dot{position:absolute;top:-2px;left:calc(50% + 10px);margin:0;min-wid
 .ov>div{background:var(--pn);border:3px solid var(--ol);border-radius:26px;box-shadow:0 7px 0 var(--ol),0 20px 44px rgba(0,0,0,.3),var(--bevel);padding:22px;text-align:center;max-width:min(360px,calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));width:100%;max-height:min(90dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;animation:dpop .26s var(--spring)}
 .cp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .cp button{height:72px;border-radius:20px;border:3px solid var(--ol);color:#fff;font-size:17px}.cp button[data-c=Y]{color:#241700}
-#pnl .ov{align-items:end;padding:max(10px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) var(--navh) max(0px,env(safe-area-inset-left));background:rgba(12,16,28,.56);z-index:70}
-#pnl .ov>.pn{text-align:left;max-width:min(560px,calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)));width:100%;padding:16px 16px 14px;border:3px solid var(--ol);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -5px 0 var(--ol),0 -14px 34px rgba(0,0,0,.22),var(--bevel);animation:sheet .28s var(--spring);max-height:min(90dvh,calc(100dvh - var(--navh) - 10px - env(safe-area-inset-top)));display:flex;flex-direction:column;overflow:hidden}
+#pnl .ov{align-items:end;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(var(--navh) + 14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(12,16,28,.56);z-index:70}
+html.ing #pnl .ov{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#pnl .ov>.pn{text-align:left;max-width:min(560px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));width:100%;padding:16px 16px 12px;border:3px solid var(--ol);border-radius:28px;box-shadow:0 6px 0 var(--ol),0 18px 38px rgba(0,0,0,.32),var(--bevel);animation:sheet .28s var(--spring);max-height:min(86dvh,calc(100dvh - var(--navh) - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden}
+html.ing #pnl .ov>.pn{max-height:min(90dvh,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 .pn>.bar{flex:none;margin-bottom:10px;padding-bottom:10px;border-bottom:2px dashed var(--ln)}.pn .bar>b{font-size:19px;min-width:0;overflow-wrap:anywhere}
-.pnb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 6px 24px}
+.pnb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 6px 14px}
+.pnb.swp{animation:pnswap .2s var(--eo)}
 .pn label{display:block;margin:14px 0 6px;font-weight:700}.pn h4{margin:18px 0 8px;font-size:16px}
 .tabs{display:flex;gap:10px;margin-bottom:12px}.tabs button{flex:1}
 .lbl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
@@ -814,7 +818,10 @@ html.nomotion .hand .on:hover,html.nomotion .hand .c.cmb-mate{transform:translat
   .drow{margin-top:10px}.drow button{min-height:40px;padding:7px 12px;font-size:14px}
   .ov>div{padding:14px 16px;border-radius:22px}
   .cp{gap:8px;margin-top:10px}.cp button{height:48px;min-height:44px;border-radius:16px;font-size:15px}
-  #pnl .ov>.pn{padding:12px 14px 10px;border-radius:22px 22px 0 0}
+  #pnl .ov{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:calc(var(--navh) + 10px + env(safe-area-inset-bottom))}
+  html.ing #pnl .ov{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #pnl .ov>.pn{padding:12px 14px 10px;border-radius:22px;max-height:calc(100dvh - var(--navh) - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  html.ing #pnl .ov>.pn{max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   .pn>.bar{margin-bottom:6px;padding-bottom:6px}.pn>.bar button{min-height:36px;padding:6px 12px;font-size:13px}
   .ths{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.th{aspect-ratio:auto;height:44px;min-height:44px;font-size:11px;padding:0 3px 7px}.th.sel::before{width:14px;height:14px;top:3px;right:3px}
   .sw{width:38px;height:38px;min-height:38px}

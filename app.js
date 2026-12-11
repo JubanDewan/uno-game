@@ -3,7 +3,7 @@ import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='86';
+const APP_VER='87';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -3537,7 +3537,20 @@ const PN=()=>$('#pnl');
 const emptyBox=(i,t)=>`<div class="empty"><span class="eic">${ic(i)}</span><span>${t}</span></div>`;
 const loadBox=(t='Memuat…')=>`<div class="ld">${ic('loading mdi-spin')}<span>${t}</span></div>`;
 const stopSubPnl=()=>{if(stUn){stUn();stUn=null}};
-const panel=(t,b)=>{rcOpen=false;stopSubPnl();if(!PN().firstChild)pnlOpener=document.activeElement;PN().innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;const x=$('#pnx');if(x)x.focus()};
+const panel=(t,b)=>{
+  if(activePrevClean){try{activePrevClean()}catch{}activePrevClean=null}
+  rcOpen=false;stopSubPnl();
+  const root=PN(),cur=root&&root.querySelector('.pn'),pt=cur&&cur.querySelector('#pnt'),pb=cur&&cur.querySelector('.pnb');
+  if(cur&&pt&&pb){
+    pt.innerHTML=t;pb.innerHTML=b;pb.scrollTop=0;
+    pb.classList.remove('swp');void pb.offsetWidth;pb.classList.add('swp');
+    bindScrollFades(root);
+    return;
+  }
+  if(!root.firstChild)pnlOpener=document.activeElement;
+  root.innerHTML=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pnt" onclick="if(event.target===this)A.close()"><div class="pn"><div class="bar"><b id="pnt">${t}</b><button id="pnx" onclick="A.close()">${ic('close')} Tutup</button></div><div class="pnb">${b}</div></div></div>`;
+  const x=$('#pnx');if(x)x.focus()
+};
 const relTime=ts=>{const m=Math.max(0,Math.floor((Date.now()-ts)/60000));if(m<1)return'Baru saja';if(m<60)return m+' mnt lalu';const h=Math.floor(m/60);return h+' jam lalu'};
 const remTime=exp=>{const ms=Math.max(0,exp-Date.now()),m=Math.ceil(ms/60000);if(m<60)return'sisa '+m+' mnt';return'sisa '+Math.ceil(m/60)+' jam'};
 const titleOfLv=lv=>lv>=12?'Legenda':lv>=8?'Master':lv>=5?'Jagoan':lv>=3?'Pemain':'Pemula';
@@ -3854,6 +3867,14 @@ const setTab=()=>document.querySelectorAll('.ni').forEach(b=>{
   if(b.dataset.t==='main'){const im=b.querySelector('.nic img');if(im)im.src=`${CA}/nav_icons/${on?'nav_beranda_active':'nav_beranda'}.svg`}
 });
 const navHTML=home=>`<nav class="bnav">${[['main',curTab==='main'?'nav_beranda_active':'nav_beranda',home?'Beranda':'Room'],['lb','nav_peringkat','Peringkat'],['fr','nav_teman','Sosial'],['pf','nav_profil','Profil'],...(home?[['st','nav_setelan','Setelan']]:[])].map(([t,i,l])=>`<button class="ni ${curTab===t?'on':''}" data-t="${t}" onclick="A.tab('${t}')" aria-label="${l}"><span class="nic"><img src="${CA}/nav_icons/${i}.svg" alt="" draggable="false"></span><span>${l}</span>${t==='fr'?`<span class="dot nb" ${NB?'':'hidden'}>${NB}</span>`:''}</button>`).join('')}</nav>`;
+let navMode='';
+const renderNav=mode=>{
+  const box=$('#bnav');if(!box)return;
+  if(mode===navMode){setTab();updBadge();return}
+  navMode=mode;
+  box.innerHTML=mode?navHTML(mode==='home'):'';
+  setTab();updBadge()
+};
 const updBadge=()=>document.querySelectorAll('.nb').forEach(e=>{e.textContent=NB;e.hidden=!NB});
 const hero=()=>`<div class="hero">${[['WW',-22,16,0],['GS',-13,6,.25],['RS',-5,0,.5],['R3',4,0,.75],['B2',12,6,1],['Y3',21,16,1.25]].map(([c,r,y,d])=>`<span class="hc" style="--d:${d}s">${card(c,'','hero-c',`style="--r:${r}deg;--y:${y}px"`,'L','classic')}</span>`).join('')}</div>`;
 const delInbox=k=>deleteDoc(doc(db,'players',pid,'inbox',k)).catch(()=>{});
@@ -3883,8 +3904,8 @@ function checkRoomCd(){if(Date.now()<roomCdUntil){sfx('err');toast('Tunggu 1 det
 function checkDmCd(){if(Date.now()<dmCdUntil){sfx('err');toast('Tunggu 1 detik sebelum mengirim lagi','err');return false}return true}
 const goTo=a=>{
   if(!a)return;
-  if(a==='friends')openFriends();
-  else if(a.startsWith('chat:'))openChat(a.slice(5));
+  if(a==='friends'){curTab='fr';setTab();openFriends()}
+  else if(a.startsWith('chat:')){curTab='fr';setTab();openChat(a.slice(5))}
   else if(a==='rchat'&&room)openRoomChat();
   else if(a==='reload')location.reload()
 };
@@ -4075,6 +4096,7 @@ Object.assign(A,{
     syncGuideScroll()
   },
   panel(n){if(n==='st'&&room)return;
+    chatUn&&chatUn();chatUn=null;chatWith=null;
     curTab=n;setTab();
     n==='lb'?openLB('all'):n==='fr'?openSocial():n==='st'?openSettings():openProfile()},
   rchat:openRoomChat,
@@ -4514,6 +4536,8 @@ function renderNow(){
   prevStage=stageKey;
   if(!game)gameDomCache={};
   el.classList.toggle('g',game);el.classList.toggle('dealing',game&&dealState>0);el.classList.toggle('dealrun',game&&dealState===2);document.documentElement.classList.toggle('ing',game);document.documentElement.classList.toggle('inroom',!!(room&&S));document.documentElement.classList.toggle('inlobby',stageKey==='lobby');
+  if(stageKey==='lobby'&&curTab==='st'&&PN().firstChild)A.close();
+  renderNav(stageKey==='home'?'home':stageKey==='lobby'?'room':'');
   if(entering&&!zt)pulseStageIn();
   else if(game)el.classList.remove('stage-in');
   syncClimax(S);
@@ -4553,7 +4577,7 @@ function renderNow(){
     <button class="p big sheen need" onclick="A.create()">${ic('account-group')} Multiplayer</button>
     <div class="row"><input id="code" placeholder="KODE / LINK" maxlength="240" autocapitalize="characters" autocomplete="off" oninput="A.codeInput(this)" onkeydown="if(event.key==='Enter')A.join()" style="text-align:center;letter-spacing:3px"><button class="ib" onclick="A.paste()" aria-label="Tempel kode atau link room" title="Tempel kode atau link room">${ic('content-paste')}</button><button id="jbtn" class="g need" onclick="A.join(this)">${ic('login')} Gabung</button></div>
     <button id="inst" ${dip&&!inApp()?'':'hidden'} onclick="A.install()">${ic('download')} Pasang aplikasi</button>
-    <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">Card+ v${APP_VER}</div></div></div>${navHTML(1)}`;
+    <div id="stat" class="mut" style="text-align:center"></div><div class="mut" style="font-size:12px;text-align:center">Card+ v${APP_VER}</div></div></div>`;
     stat();return
   }
   const express=isExpress(S),flip=isFlip(S),mercy=isMercy(S),allwild=isAllWild(S),hrOn=isHouseRules(S),scored=express||flip,sd=S.side||'L',maxP=maxPlayersOf(S.mode);
@@ -4601,7 +4625,7 @@ function renderNow(){
       </div>
       <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${p.bot?'bot-pcd':''}" data-u="${p.id}" style="--pd:${(idx*0.18).toFixed(2)}s">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.bot?`<span class="bot-tag">BOT</span><button type="button" class="ib bot-rm" onclick="A.removeBot('${p.id}')" aria-label="Hapus ${esc(p.name)}" title="Hapus ${esc(p.name)}" ${canRemBot?'':'disabled'}>${ic('close')}</button>`:ic('crown')}</div>`).join('')}</div>
       <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)">${ic('play')} Mulai ${modeLabel}</button>
-      <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>${navHTML()}`;
+      <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>`;
       return
     }
     el.innerHTML=`${bar}<div class="lgrid"><div class="card codec"><div class="mut" style="font-size:13px">Kode room</div><div class="code">${room}</div>
@@ -4611,7 +4635,7 @@ function renderNow(){
     <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button><button class="g" onclick="A.shareLink(this)">${ic('share-variant')} Bagikan</button><button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>${!guest&&S.players.length<maxP?`<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>`:''}${host?`<button onclick="A.roomPassModal()">${ic(S.locked?'lock-reset':'lock-plus-outline')} ${S.locked?'Password':'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>`:''}</div></div>
     <div class="lside"><div class="plg">${S.players.map((p,idx)=>`<div class="pcd ${speakers.has(p.id)?'spk':''}" data-u="${p.id}" style="--pd:${(idx*0.28).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')" title="Lihat profil ${esc(p.name)}">${avatar({id:p.id,name:p.name,color:colOf(p)},38)}<span class="pnm">${esc(p.name)}${p.id===pid?' (kamu)':''}</span>${p.id===S.host?ic('crown'):''}${vPeers.has(p.id)?ic('microphone'):''}</div>`).join('')}</div>
     ${host?`${S.players.length<2?`<div class="waitbox">${waitAnim}</div>`:''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Tunggu minimal 2 pemain':ic('play')+' Mulai '+modeLabel}</button>`:`<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}
-    <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>${navHTML()}`;
+    <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan</button></div></div>`;
     return
   }
   const meI=S.players.findIndex(p=>p.id===pid),me=S.players[meI],cur=S.players[S.turn],play=S.status==='playing',mine=play&&cur.id===pid&&!S.needCol&&!S.roul,n=me.hand.length,np=S.players.length;
