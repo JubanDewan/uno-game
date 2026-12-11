@@ -1000,3 +1000,32 @@ html.nomotion .hand .on:hover,html.nomotion .hand .c.cmb-mate{transform:translat
 }
 .fade-x{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--fl,1)) 0%,#000 36px,#000 calc(100% - 36px),rgba(0,0,0,var(--fr,1)) 100%);mask-image:linear-gradient(90deg,rgba(0,0,0,var(--fl,1)) 0%,#000 36px,#000 calc(100% - 36px),rgba(0,0,0,var(--fr,1)) 100%)}
 .fade-y{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,var(--ft,1)) 0%,#000 22px,#000 calc(100% - 36px),rgba(0,0,0,var(--fb,1)) 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,var(--ft,1)) 0%,#000 22px,#000 calc(100% - 36px),rgba(0,0,0,var(--fb,1)) 100%)}
+
+/* ===== Menu Hamburger Dalam Permainan ===== */
+.gm-menu{display:flex;flex-direction:column;gap:11px}
+.gm-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gm-meta .mbadge{margin-top:0;font-size:12px;padding:4px 10px}
+.gm-item{width:100%;justify-content:flex-start;text-align:left;padding:11px 13px;border-radius:20px;background:var(--pn2);gap:12px;min-height:58px}
+.gm-iic{width:40px;height:40px;border-radius:13px;border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol),inset 0 2px 0 rgba(255,255,255,.32);display:grid;place-items:center;font-size:21px;flex:none}
+.gm-iic.gd{background:linear-gradient(180deg,#3b82f6 0%,var(--B) 100%);color:#fff}
+.gm-iic.ds{background:linear-gradient(180deg,#ffd447 0%,var(--Y) 100%);color:#241700}
+.gm-itxt{display:flex;flex-direction:column;min-width:0;flex:1;white-space:normal;overflow-wrap:break-word;text-align:left}
+.gm-itxt b{display:block;font-family:var(--fd);font-size:15.5px;font-weight:700;line-height:1.2;color:var(--fg)}
+.gm-itxt small{display:block;font-family:var(--fb);font-size:12.2px;font-weight:500;line-height:1.35;color:var(--mut);margin-top:2px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.gm-ichev{font-size:22px;color:var(--mut);flex:none}
+.gm-card{padding:12px 13px;border-radius:20px;background:var(--pn2);border:2.5px solid var(--ol);box-shadow:0 4px 0 var(--ol)}
+.gm-ch{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.gm-card .dseg{margin:0}
+.gm-descd{font-size:12px;margin:7px 0 0;line-height:1.38}
+.gm-sep{border-top:2px dashed var(--ln);margin:2px 0}
+.gm-leave{width:100%;min-height:48px;border-radius:18px;font-size:15.5px}
+.gd-back{align-self:flex-start;min-height:36px;padding:5px 12px;margin:0 0 8px;border-radius:999px;font-size:12.5px;background:var(--pn2);color:var(--fg);border-width:2.5px;box-shadow:0 3px 0 var(--ol)}
+@media(orientation:landscape) and (max-height:520px){
+  .gm-menu{gap:8px}
+  .gm-item{padding:8px 11px;min-height:48px;border-radius:16px}
+  .gm-iic{width:34px;height:34px;border-radius:11px;font-size:18px}
+  .gm-card{padding:9px 11px;border-radius:16px}
+  .gm-ch{margin-bottom:6px}
+  .gm-card .gbtn{min-height:36px;padding:5px 4px;font-size:11.5px}
+  .gm-leave{min-height:42px;font-size:14px;border-radius:15px}
+}
