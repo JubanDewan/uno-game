@@ -15,8 +15,8 @@ import {
   isTeamMode,
   targetOf,
   computeDominoBadges
-} from './engine.js?v=89';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=89';
+} from './engine.js?v=90';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=90';
 
 const BASE = 'card_plus_domino_assets';
 
@@ -244,7 +244,22 @@ export function computeBoardLayout(board, anchorIdx, isPortrait, slotOpts = null
   return { tiles, slots, bounds: { minX, maxX: maxX2, minY, maxY: maxY2 } };
 }
 
-export function fitDominoBoard() {
+let domCam = null;
+let domBoardKey = '';
+let domSeenSeqs = new Set();
+let domHadBoard = false;
+let domViewCache = {};
+
+export function resetDominoViewState() {
+  domCam = null;
+  domBoardKey = '';
+  domSeenSeqs.clear();
+  domHadBoard = false;
+  domViewCache = {};
+}
+
+export function fitDominoBoard(opts = {}) {
+  const force = opts === true || !!(opts && opts.force);
   const wrap = document.querySelector('#domBoard');
   const stage = document.querySelector('#domStage');
   if (!wrap || !stage) return;
@@ -253,12 +268,34 @@ export function fitDominoBoard() {
   if (!Number.isFinite(minX) || !Number.isFinite(maxX)) return;
   const bw = wrap.clientWidth, bh = wrap.clientHeight;
   if (bw < 40 || bh < 40) return;
+  const isPort = innerHeight > innerWidth;
   const pad = Math.max(10, Math.min(20, Math.floor(Math.min(bw, bh) * 0.08)));
   const cw = Math.max(80, maxX - minX), ch = Math.max(80, maxY - minY);
-  const sc = Math.min(1.15, Math.max(0.34, Math.min((bw - pad * 2) / cw, (bh - pad * 2) / ch)));
+  const idealSc = Math.min(1.06, Math.max(0.34, Math.min((bw - pad * 2) / cw, (bh - pad * 2) / ch)));
+
+  if (!force && domCam && domCam.bw === bw && domCam.bh === bh && domCam.isPort === isPort) {
+    const l = domCam.tx + minX * domCam.sc;
+    const r = domCam.tx + maxX * domCam.sc;
+    const t = domCam.ty + minY * domCam.sc;
+    const b = domCam.ty + maxY * domCam.sc;
+    if (l >= pad - 1 && r <= bw - pad + 1 && t >= pad - 1 && b <= bh - pad + 1) {
+      stage.style.transform = `translate3d(${domCam.tx.toFixed(1)}px,${domCam.ty.toFixed(1)}px,0) scale(${domCam.sc.toFixed(4)})`;
+      return;
+    }
+    const sc = Math.min(domCam.sc, idealSc);
+    const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+    const tx = (bw / 2) - midX * sc;
+    const ty = (bh / 2) - midY * sc;
+    domCam = { bw, bh, tx, ty, sc, isPort };
+    stage.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+    return;
+  }
+
+  const sc = idealSc;
   const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
   const tx = (bw / 2) - midX * sc;
   const ty = (bh / 2) - midY * sc;
+  domCam = { bw, bh, tx, ty, sc, isPort };
   stage.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
 }
 
@@ -490,44 +527,26 @@ export function renderDominoGame({ el, S, room, pid, barInner, descMode, selIdx,
     </div>`);
   }
 
-  // Board Snake Chain Layout
+  // Board Snake Chain Layout (prepared for in-place DOM patching)
   const board = S.board || [];
-  let boardInnerHtml = '';
-  if (!board.length) {
-    const must = S.mustTile;
-    boardInnerHtml = `<div class="dom-empty">
-      <img src="${tileSvgUrl(must || '66', tileTh)}" alt="" draggable="false">
-      <b>${must ? `Pembuka Wajib: ${tileLabel(must)}` : 'Meja Siap Dibuka!'}</b>
-      <small>${mine ? (must ? `Ketuk kartu ${tileLabel(must)} di tanganmu untuk memulai ronde.` : 'Pilih kartu bebas dari tanganmu sebagai pembuka ronde.') : `Menunggu ${esc(cur.name)} meletakkan kartu pembuka…`}</small>
-    </div>`;
-  } else {
-    const layout = computeBoardLayout(
-      board,
-      S.anchorIdx || 0,
-      isPort,
-      showDualSlots ? { showL: true, showR: true, dbl: isDouble(hand[activeSel]), leftEnd: S.leftEnd, rightEnd: S.rightEnd } : null
-    );
-    const lastSeq = board.reduce((mx, x) => Math.max(mx, x.seq || 0), 0);
-    const tilesHtml = layout.tiles.map((t) => {
-      // Base sprite is vertical (U x L = 38 x 76). When rot is 90 or 270, center stays (cx, cy) and element is U x L rotated!
-      const isFresh = t.seq === lastSeq;
-      const x = t.cx - U / 2, y = t.cy - L / 2;
-      return `<div class="dom-btile ${isFresh ? 'fresh' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${U}px;height:${L}px;transform:rotate(${t.rot}deg)"><div class="dom-sp" style="${spriteCss(t.t, tileTh)}"></div></div>`;
-    }).join('');
-
-    const slotsHtml = layout.slots.map((sl) => {
-      const x = sl.cx - U / 2, y = sl.cy - L / 2;
-      const tf = `rotate(${sl.rot}deg)`;
-      const unrot = `rotate(${-sl.rot}deg)`;
-      const slotImg = sl.dbl ? `${BASE}/ui/svg/slot_drop_double.svg` : `${BASE}/ui/svg/slot_drop_valid.svg`;
-      return `<button type="button" class="dom-slot" onclick="A.domPlace(${activeSel},'${sl.side}')" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${U}px;height:${L}px;--slot-tf:${tf};transform:${tf}" aria-label="Pasang di ujung ${sl.side === 'L' ? 'Kiri' : 'Kanan'}">
-        <img src="${slotImg}" alt="" draggable="false">
-        <span class="dom-slot-lbl" style="--lbl-unrot:${unrot}">${esc(sl.label)}</span>
-      </button>`;
-    }).join('');
-
-    boardInnerHtml = `<div class="dom-stage" id="domStage" data-minx="${layout.bounds.minX}" data-maxx="${layout.bounds.maxX}" data-miny="${layout.bounds.minY}" data-maxy="${layout.bounds.maxY}">${tilesHtml}${slotsHtml}</div>`;
+  const boardKey = `${room || ''}:${S.matchId || ''}:${S.round || 1}`;
+  if (boardKey !== domBoardKey) {
+    domCam = null;
+    domSeenSeqs.clear();
+    domHadBoard = false;
+    domBoardKey = boardKey;
   }
+  const emptyHtml = !board.length ? `<div class="dom-empty">
+      <img src="${tileSvgUrl(S.mustTile || '66', tileTh)}" alt="" draggable="false">
+      <b>${S.mustTile ? `Pembuka Wajib: ${tileLabel(S.mustTile)}` : 'Meja Siap Dibuka!'}</b>
+      <small>${mine ? (S.mustTile ? `Ketuk kartu ${tileLabel(S.mustTile)} di tanganmu untuk memulai ronde.` : 'Pilih kartu bebas dari tanganmu sebagai pembuka ronde.') : `Menunggu ${esc(cur.name)} meletakkan kartu pembuka…`}</small>
+    </div>` : '';
+  const layout = board.length ? computeBoardLayout(
+    board,
+    S.anchorIdx || 0,
+    isPort,
+    showDualSlots ? { showL: true, showR: true, dbl: isDouble(hand[activeSel]), leftEnd: S.leftEnd, rightEnd: S.rightEnd } : null
+  ) : null;
 
   // End indicator pills & boneyard pill
   const endsHtml = board.length ? `<div class="dom-hud-ends">
@@ -568,13 +587,12 @@ export function renderDominoGame({ el, S, room, pid, barInner, descMode, selIdx,
   // Action bar above player's hand
   const myPips = handPips(hand);
   const myScore = (S.scores && S.scores[pid]) || 0;
-  const actsHtml = `<div class="dom-acts">
+  const actsInnerHtml = `
     ${showDualSlots ? `<button type="button" class="dom-act-btn side-btn" onclick="A.domPlace(${activeSel},'L')">${ic('arrow-left-bold')} Kiri (${S.leftEnd})</button><button type="button" class="dom-act-btn side-btn" onclick="A.domPlace(${activeSel},'R')">Kanan (${S.rightEnd}) ${ic('arrow-right-bold')}</button><button type="button" class="dom-act-btn util-btn" onclick="A.domCancel()">Batal</button>` : ''}
     ${needDraw ? `<button type="button" class="dom-act-btn draw-btn" onclick="A.domDraw()"><img src="${BASE}/ui/svg/btn_boneyard_draw.svg" alt="" draggable="false"> Ambil Cadangan (${boneLen})</button>` : ''}
     ${needPass ? `<button type="button" class="dom-act-btn pass-btn" onclick="A.domPass()"><img src="${BASE}/ui/svg/btn_pass_lewat.svg" alt="" draggable="false"> Lewat Giliran</button>` : ''}
     <span class="dom-pip-badge" title="Total bulatan di tanganmu">Titik: <b>${myPips}</b>${target > 0 ? ` · Skor: <b>${myScore}/${target}</b>` : ''}</span>
-    <button type="button" class="dom-act-btn util-btn" onclick="A.domSort()" title="Urutkan kartu di tangan"><img src="${BASE}/ui/svg/btn_sort_pips.svg" alt="" draggable="false"> ${sortMode === 'balak' ? 'Balak' : 'Urut'}</button>
-  </div>`;
+    <button type="button" class="dom-act-btn util-btn" onclick="A.domSort()" title="Urutkan kartu di tangan"><img src="${BASE}/ui/svg/btn_sort_pips.svg" alt="" draggable="false"> ${sortMode === 'balak' ? 'Balak' : 'Urut'}</button>`;
 
   // Player hand tiles
   const handHtml = ordered.map(({ t, idx, dbl }) => {
@@ -650,24 +668,195 @@ export function renderDominoGame({ el, S, room, pid, barInner, descMode, selIdx,
     </div></div>`;
   }
 
-  el.innerHTML = `<div class="dom-gm">
-    <div class="dom-tbg" aria-hidden="true"><img src="${tableBgUrl(tableTh, isPort)}" alt="" draggable="false"></div>
-    <div class="bar" id="gbar">${barInner}</div>
-    <div class="dom-arena" id="domArena">
-      <div class="dom-seats">${oppSeatsHtml.join('')}</div>
-      <div class="dom-board" id="domBoard">${boardInnerHtml}</div>
-      ${endsHtml}
-      ${boneHudHtml}
+  // Mount persistent Domino tabletop skeleton once; patch in-place so existing board tiles NEVER re-animate!
+  let gmEl = el.querySelector('.dom-gm');
+  if (!gmEl) {
+    domViewCache = {};
+    el.innerHTML = `<div class="dom-gm">
+      <div class="dom-tbg" aria-hidden="true"><img id="domBgImg" src="${tableBgUrl(tableTh, isPort)}" alt="" draggable="false"></div>
+      <div class="bar" id="gbar"></div>
+      <div class="dom-arena" id="domArena">
+        <div class="dom-seats" id="domSeats"></div>
+        <div class="dom-board" id="domBoard"></div>
+        <div id="domEndsWrap"></div>
+        <div id="domBoneWrap"></div>
+      </div>
+      <div class="dom-me" id="gme">
+        <div class="dom-mehead" id="domMeHead"></div>
+        <div class="dom-acts" id="domActs"></div>
+        <div class="dom-handw"><div class="dom-hand" id="domHand"></div></div>
+      </div>
     </div>
-    <div class="dom-me ${mine ? 't' : ''} desc-${descMode}" id="gme">
-      <div class="dom-mehead">${bubHtml}${play ? `<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>` : ''}</div>
-      ${actsHtml}
-      <div class="dom-handw"><div class="dom-hand">${handHtml}</div></div>
-    </div>
-  </div>
-  <div id="gmov">${finHtml}</div>`;
+    <div id="gmov"></div>`;
+    gmEl = el.querySelector('.dom-gm');
+    domViewCache.bgUrl = tableBgUrl(tableTh, isPort);
+  }
 
-  requestAnimationFrame(fitDominoBoard);
+  const bgUrl = tableBgUrl(tableTh, isPort);
+  if (domViewCache.bgUrl !== bgUrl) {
+    const bgImg = gmEl.querySelector('#domBgImg');
+    if (bgImg) bgImg.src = bgUrl;
+    domViewCache.bgUrl = bgUrl;
+  }
+  if (domViewCache.bar !== barInner) {
+    const barEl = gmEl.querySelector('#gbar');
+    if (barEl) barEl.innerHTML = barInner;
+    domViewCache.bar = barInner;
+  }
+  const seatsHtml = oppSeatsHtml.join('');
+  if (domViewCache.seats !== seatsHtml) {
+    const seatsEl = gmEl.querySelector('#domSeats');
+    if (seatsEl) seatsEl.innerHTML = seatsHtml;
+    domViewCache.seats = seatsHtml;
+  }
+  if (domViewCache.ends !== endsHtml) {
+    const ew = gmEl.querySelector('#domEndsWrap');
+    if (ew) ew.innerHTML = endsHtml;
+    domViewCache.ends = endsHtml;
+  }
+  if (domViewCache.bone !== boneHudHtml) {
+    const bwEl = gmEl.querySelector('#domBoneWrap');
+    if (bwEl) bwEl.innerHTML = boneHudHtml;
+    domViewCache.bone = boneHudHtml;
+  }
+
+  const gmeEl = gmEl.querySelector('#gme');
+  if (gmeEl) gmeEl.className = `dom-me ${mine ? 't' : ''} desc-${descMode}`;
+  const meHeadHtml = `${bubHtml}${play ? `<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>` : ''}`;
+  if (domViewCache.meHead !== meHeadHtml) {
+    const mhEl = gmEl.querySelector('#domMeHead');
+    if (mhEl) mhEl.innerHTML = meHeadHtml;
+    domViewCache.meHead = meHeadHtml;
+  }
+  if (domViewCache.acts !== actsInnerHtml) {
+    const actsEl = gmEl.querySelector('#domActs');
+    if (actsEl) actsEl.innerHTML = actsInnerHtml;
+    domViewCache.acts = actsInnerHtml;
+  }
+  if (domViewCache.hand !== handHtml) {
+    const handEl = gmEl.querySelector('#domHand');
+    if (handEl) {
+      const prevScroll = handEl.scrollLeft;
+      handEl.innerHTML = handHtml;
+      handEl.scrollLeft = prevScroll;
+    }
+    domViewCache.hand = handHtml;
+  }
+
+  // Patch Domino Board in-place: keep existing .dom-btile nodes untouched, only animate brand-new tile!
+  const boardEl = gmEl.querySelector('#domBoard');
+  if (boardEl) {
+    if (!board.length) {
+      domCam = null;
+      domSeenSeqs.clear();
+      domHadBoard = false;
+      if (domViewCache.empty !== emptyHtml || boardEl.querySelector('#domStage')) {
+        boardEl.innerHTML = emptyHtml;
+        domViewCache.empty = emptyHtml;
+      }
+    } else {
+      domViewCache.empty = null;
+      let stage = boardEl.querySelector('#domStage');
+      if (!stage) {
+        boardEl.innerHTML = '<div class="dom-stage" id="domStage"></div>';
+        stage = boardEl.querySelector('#domStage');
+      }
+      stage.dataset.minx = String(layout.bounds.minX);
+      stage.dataset.maxx = String(layout.bounds.maxX);
+      stage.dataset.miny = String(layout.bounds.minY);
+      stage.dataset.maxy = String(layout.bounds.maxY);
+
+      const existingMap = new Map();
+      stage.querySelectorAll('.dom-btile[data-seq]').forEach((node) => {
+        existingMap.set(node.dataset.seq, node);
+      });
+      stage.querySelectorAll('.dom-slot').forEach((s) => s.remove());
+
+      const wantSeqs = new Set(layout.tiles.map((t) => String(t.seq)));
+      existingMap.forEach((node, seqKey) => {
+        if (!wantSeqs.has(seqKey)) {
+          node.remove();
+          existingMap.delete(seqKey);
+        }
+      });
+
+      const themeObj = DOM_TILE_THEMES[tileTh] || DOM_TILE_THEMES.gaple_indonesia;
+      for (const t of layout.tiles) {
+        const seqKey = String(t.seq);
+        const leftPx = `${(t.cx - U / 2).toFixed(1)}px`;
+        const topPx = `${(t.cy - L / 2).toFixed(1)}px`;
+        const rotTf = `rotate(${t.rot}deg)`;
+        let node = existingMap.get(seqKey);
+        if (node) {
+          if (node.style.left !== leftPx) node.style.left = leftPx;
+          if (node.style.top !== topPx) node.style.top = topPx;
+          if (node.style.transform !== rotTf) node.style.transform = rotTf;
+          if (node.dataset.th !== tileTh || node.dataset.t !== t.t) {
+            const sp = node.firstElementChild;
+            if (sp) {
+              sp.style.backgroundImage = `url('${themeObj.sheet}')`;
+              sp.style.backgroundPosition = SPRITE_POS[t.t] || SPRITE_POS.back;
+            }
+            node.dataset.th = tileTh;
+            node.dataset.t = t.t;
+          }
+        } else {
+          node = document.createElement('div');
+          const shouldAnim = (domHadBoard && !domSeenSeqs.has(seqKey)) || (!domHadBoard && board.length === 1 && !domSeenSeqs.has(seqKey));
+          node.className = shouldAnim ? 'dom-btile fresh' : 'dom-btile';
+          node.dataset.seq = seqKey;
+          node.dataset.t = t.t;
+          node.dataset.th = tileTh;
+          node.style.left = leftPx;
+          node.style.top = topPx;
+          node.style.width = `${U}px`;
+          node.style.height = `${L}px`;
+          node.style.transform = rotTf;
+          const sp = document.createElement('div');
+          sp.className = 'dom-sp';
+          sp.style.backgroundImage = `url('${themeObj.sheet}')`;
+          sp.style.backgroundPosition = SPRITE_POS[t.t] || SPRITE_POS.back;
+          if (shouldAnim) {
+            sp.addEventListener('animationend', () => node.classList.remove('fresh'), { once: true });
+          }
+          node.appendChild(sp);
+          stage.appendChild(node);
+        }
+        domSeenSeqs.add(seqKey);
+      }
+      domHadBoard = true;
+
+      for (const sl of layout.slots) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dom-slot';
+        btn.setAttribute('onclick', `A.domPlace(${activeSel},'${sl.side}')`);
+        btn.setAttribute('aria-label', `Pasang di ujung ${sl.side === 'L' ? 'Kiri' : 'Kanan'}`);
+        const tf = `rotate(${sl.rot}deg)`;
+        const unrot = `rotate(${-sl.rot}deg)`;
+        btn.style.left = `${(sl.cx - U / 2).toFixed(1)}px`;
+        btn.style.top = `${(sl.cy - L / 2).toFixed(1)}px`;
+        btn.style.width = `${U}px`;
+        btn.style.height = `${L}px`;
+        btn.style.setProperty('--slot-tf', tf);
+        btn.style.transform = tf;
+        const slotImg = sl.dbl ? `${BASE}/ui/svg/slot_drop_double.svg` : `${BASE}/ui/svg/slot_drop_valid.svg`;
+        btn.innerHTML = `<img src="${slotImg}" alt="" draggable="false"><span class="dom-slot-lbl" style="--lbl-unrot:${unrot}">${esc(sl.label)}</span>`;
+        stage.appendChild(btn);
+      }
+
+      fitDominoBoard({ force: false });
+      if (boardEl.clientWidth < 40 || boardEl.clientHeight < 40) {
+        requestAnimationFrame(() => fitDominoBoard({ force: false }));
+      }
+    }
+  }
+
+  if (domViewCache.fin !== finHtml) {
+    const movEl = el.querySelector('#gmov');
+    if (movEl) movEl.innerHTML = finHtml;
+    domViewCache.fin = finHtml;
+  }
 }
 
 // ===== Domino In-Game Menu Customizer Snippet (Tile & Table themes) =====

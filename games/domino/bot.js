@@ -16,7 +16,7 @@ import {
   passTurn,
   activeActor,
   isTeamMode
-} from './engine.js?v=89';
+} from './engine.js?v=90';
 
 const BOT_POOL = [
   { name: 'Bang Jali', color: '#e5383b' },

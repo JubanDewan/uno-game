@@ -1,10 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=89';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=90';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='89';
+const APP_VER='90';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -781,7 +781,7 @@ function enter(code,initialState=null,{deferSub=false}={}){
   }
   if(!deferSub)attachRoomSub(code)
 }
-function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();domSelIdx=null;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
+function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();if(domMod&&domMod.ui.resetDominoViewState)domMod.ui.resetDominoViewState();domSelIdx=null;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
 function openGameCatalog(){
@@ -1649,13 +1649,14 @@ if(typeof MutationObserver==='function'){
   const uiMo=new MutationObserver(()=>{syncBgmMuffle();bindScrollFades()});
   ['#pnl','#dlg'].forEach(sel=>{const n=$(sel);if(n)uiMo.observe(n,{childList:true,subtree:true})})
 }
-addEventListener('resize',()=>{bindScrollFades();if(S&&isDomino(S)&&S.status!=='lobby'&&domMod)domMod.ui.fitDominoBoard()},{passive:true});
+let lastDomPort=innerHeight>innerWidth;
+addEventListener('resize',()=>{bindScrollFades();if(S&&isDomino(S)&&S.status!=='lobby'&&domMod){const nowPort=innerHeight>innerWidth;if(nowPort!==lastDomPort){lastDomPort=nowPort;renderNow()}domMod.ui.fitDominoBoard({force:true})}},{passive:true});
 if(typeof requestIdleCallback==='function')requestIdleCallback(()=>SM.preload().catch(()=>{}),{timeout:1500});
 else setTimeout(()=>SM.preload().catch(()=>{}),200);
 let lastHoverCard=null,lastHoverAt=0;
 document.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse')return;
-  const c=e.target&&e.target.closest&&e.target.closest('.hand .c.on,.hand .c.sel');
+  const c=e.target&&e.target.closest&&e.target.closest('.hand .c.on,.hand .c.sel,.dom-hand .dom-htile.on,.dom-hand .dom-htile.sel');
   if(!c){lastHoverCard=null;return}
   if(c===lastHoverCard)return;
   lastHoverCard=c;
