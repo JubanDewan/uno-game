@@ -4,7 +4,7 @@ import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayer
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='90';
+const APP_VER='91';
 let posterModP=null;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -314,7 +314,11 @@ function backSrc(s,forPile=false,anyFlip=false){
 }
 function backCard(s,cls='',at='',forPile=false,anyFlip=false){
   const src=backSrc(s,forPile,anyFlip);
-  if(src){const r=resAttr(src,'card');return `<div class="c img ${cls}" ${at}><img class="ci" src="${r.src}"${r.rk?` data-rk="${r.rk}"`:''} alt="" width="${r.w}" height="${r.h}" draggable="false"></div>`}
+  if(src){
+    const dom=!!(s&&isDomino(s));
+    const r=dom?{src,rk:'',w:120,h:240}:resAttr(src,'card');
+    return `<div class="c img${dom?' dom-back':''} ${cls}" ${at}><img class="ci" src="${r.src}"${r.rk?` data-rk="${r.rk}"`:''} alt="" width="${r.w}" height="${r.h}" draggable="false"></div>`
+  }
   return `<div class="c back ${deckBackCls(s)} ${cls}" ${at}></div>`
 }
 const IG='card_plus_ingame_assets/svg';
