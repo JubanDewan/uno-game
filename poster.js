@@ -8,7 +8,10 @@ const MODE_LABEL = {
   flip: 'Card+ Flip!',
   flip_dark: 'Card+ Flip! Dark',
   mercy: 'Card+ No Mercy',
-  allwild: 'Card+ All Wild'
+  allwild: 'Card+ All Wild',
+  gaple: 'Domino Gaple',
+  team2v2: 'Domino 2v2',
+  quick: 'Domino Cepat'
 };
 const BP = {
   gold:['#ffd447','#261800'], emerald:['#22c58b','#052b1c'], flame:['#d9480f','#ffffff'],
@@ -276,8 +279,10 @@ export async function renderVictoryPoster({
   const badges = (info && info.badges) || [{ label: 'Juara #1', tone: 'gold', icon: 'crown' }];
   const stats = (info && info.stats) || [];
   const finCard = (info && info.finCard) || (state && state.discard && state.discard[state.discard.length - 1]) || '';
-  const scored = m === 'express' || m === 'flip', goal = m === 'express' ? 250 : 500;
-  const champ = scored && state && state.scores && Object.values(state.scores).some(v => v >= goal);
+  const isDom = !!(state && state.game === 'domino');
+  const scored = isDom ? (m === 'gaple' || m === 'team2v2') : (m === 'express' || m === 'flip');
+  const goal = isDom ? 100 : (m === 'express' ? 250 : 500);
+  const champ = isDom ? !!(state && state.matchOver) : (scored && state && state.scores && Object.values(state.scores).some(v => v >= goal));
 
   const [bgImg, cImg, ...avImgs] = await Promise.all([
     loadImg(p.bgUrl),

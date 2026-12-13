@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card+ Online — Complete Domino Assets Playground (28 Batu × 4 Tema + SFX)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      transition: background-image 0.3s ease;
+    }
+    .top {
+      background: rgba(15, 10, 32, 0.86);
+      border-bottom: 1.5px solid rgba(255, 224, 66, 0.35);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.active, button.gold { background: #ffe042; color: #1b0f36; border-color: #fff; }
+    .stage {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+    .chain-zone {
+      min-height: 160px;
+      width: min(1020px, 100%);
+      background: rgba(0, 0, 0, 0.18);
+      border: 2px dashed rgba(255, 224, 66, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tile-btn {
+      width: 58px;
+      height: 116px;
+      border: none;
+      padding: 0;
+      background-color: transparent;
+      background-size: 800% 400%;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .tile-btn:hover { transform: translateY(-6px) scale(1.06); }
+    .tile-board {
+      width: 52px;
+      height: 104px;
+      background-size: 800% 400%;
+      background-repeat: no-repeat;
+      flex-shrink: 0;
+    }
+    .tile-board.horiz {
+      margin: 0 24px;
+      transform: rotate(90deg);
+    }
+    .deck-grid {
+      width: min(1080px, 100%);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+      gap: 8px;
+      background: rgba(12, 8, 28, 0.55);
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    #fxOverlay {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%) scale(0.4);
+      width: min(360px, 80vw);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: transform 0.22s cubic-bezier(0.18,0.89,0.32,1.28), opacity 0.22s ease;
+    }
+    #fxOverlay.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  </style>
+</head>
+<body style="background-image:url('./tables/webp/landscape/table_domino_emerald.webp')">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="./logos/webp/domino_gaple_icon.webp" width="44" height="44" alt="Domino" />
+      <div>
+        <div style="font-weight:900;color:#ffe042;">Card+ Domino — Interactive Playground</div>
+        <div style="font-size:0.78rem;color:#cbd5e1;">Klik batu mana saja di bawah untuk meletakkan ke meja + bunyi klak SFX!</div>
+      </div>
+    </div>
+    <div class="bar" id="themeBtns"></div>
+    <div class="bar" id="tableBtns"></div>
+    <div class="bar">
+      <button onclick="playFx('fx_balak','sfx_domino_place_balak')">🔥 BALAK!</button>
+      <button onclick="playFx('fx_lewat','sfx_domino_pass_lewat')">✊ LEWAT!</button>
+      <button onclick="playFx('fx_gaple','sfx_domino_gaple_lock')">🔒 GAPLE!</button>
+      <button onclick="playFx('fx_qiuqiu','sfx_domino_qiuqiu_sparkle')">✨ QIU QIU!</button>
+      <button class="gold" onclick="shuffleDemo()">🎲 Kocok</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="chain-zone" id="board"></div>
+    <div class="deck-grid" id="deck"></div>
+  </div>
+
+  <img id="fxOverlay" src="./fx/webp/fx_balak.webp" alt="" />
+
+  <script>
+    const THEMES = {"classic_ivory_color": {"name": "Classic Ivory Color-Dot", "description": "Batu domino melamin gading dengan titik warna-warni (mudah dibaca cepat)", "spritesheet_webp": "spritesheets/domino_classic_ivory_color_spritesheet.webp", "spritesheet_json": "spritesheets/domino_classic_ivory_color_spritesheet.json", "tile_count": 28, "tiles": {"domino_0_0": {"a": 0, "b": 0, "total_pips": 0, "is_double": true, "x": 0, "y": 0, "w": 120, "h": 240, "col": 0, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_0.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_0.webp"}, "domino_0_1": {"a": 0, "b": 1, "total_pips": 1, "is_double": false, "x": 120, "y": 0, "w": 120, "h": 240, "col": 1, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_1.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_1.webp"}, "domino_0_2": {"a": 0, "b": 2, "total_pips": 2, "is_double": false, "x": 240, "y": 0, "w": 120, "h": 240, "col": 2, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_2.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_2.webp"}, "domino_0_3": {"a": 0, "b": 3, "total_pips": 3, "is_double": false, "x": 360, "y": 0, "w": 120, "h": 240, "col": 3, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_3.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_3.webp"}, "domino_0_4": {"a": 0, "b": 4, "total_pips": 4, "is_double": false, "x": 480, "y": 0, "w": 120, "h": 240, "col": 4, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_4.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_4.webp"}, "domino_0_5": {"a": 0, "b": 5, "total_pips": 5, "is_double": false, "x": 600, "y": 0, "w": 120, "h": 240, "col": 5, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_5.webp"}, "domino_0_6": {"a": 0, "b": 6, "total_pips": 6, "is_double": false, "x": 720, "y": 0, "w": 120, "h": 240, "col": 6, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_0_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_0_6.webp"}, "domino_1_1": {"a": 1, "b": 1, "total_pips": 2, "is_double": true, "x": 840, "y": 0, "w": 120, "h": 240, "col": 7, "row": 0, "svg": "tiles/classic_ivory_color/svg/domino_1_1.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_1.webp"}, "domino_1_2": {"a": 1, "b": 2, "total_pips": 3, "is_double": false, "x": 0, "y": 240, "w": 120, "h": 240, "col": 0, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_1_2.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_2.webp"}, "domino_1_3": {"a": 1, "b": 3, "total_pips": 4, "is_double": false, "x": 120, "y": 240, "w": 120, "h": 240, "col": 1, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_1_3.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_3.webp"}, "domino_1_4": {"a": 1, "b": 4, "total_pips": 5, "is_double": false, "x": 240, "y": 240, "w": 120, "h": 240, "col": 2, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_1_4.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_4.webp"}, "domino_1_5": {"a": 1, "b": 5, "total_pips": 6, "is_double": false, "x": 360, "y": 240, "w": 120, "h": 240, "col": 3, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_1_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_5.webp"}, "domino_1_6": {"a": 1, "b": 6, "total_pips": 7, "is_double": false, "x": 480, "y": 240, "w": 120, "h": 240, "col": 4, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_1_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_1_6.webp"}, "domino_2_2": {"a": 2, "b": 2, "total_pips": 4, "is_double": true, "x": 600, "y": 240, "w": 120, "h": 240, "col": 5, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_2_2.svg", "webp": "tiles/classic_ivory_color/webp/domino_2_2.webp"}, "domino_2_3": {"a": 2, "b": 3, "total_pips": 5, "is_double": false, "x": 720, "y": 240, "w": 120, "h": 240, "col": 6, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_2_3.svg", "webp": "tiles/classic_ivory_color/webp/domino_2_3.webp"}, "domino_2_4": {"a": 2, "b": 4, "total_pips": 6, "is_double": false, "x": 840, "y": 240, "w": 120, "h": 240, "col": 7, "row": 1, "svg": "tiles/classic_ivory_color/svg/domino_2_4.svg", "webp": "tiles/classic_ivory_color/webp/domino_2_4.webp"}, "domino_2_5": {"a": 2, "b": 5, "total_pips": 7, "is_double": false, "x": 0, "y": 480, "w": 120, "h": 240, "col": 0, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_2_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_2_5.webp"}, "domino_2_6": {"a": 2, "b": 6, "total_pips": 8, "is_double": false, "x": 120, "y": 480, "w": 120, "h": 240, "col": 1, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_2_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_2_6.webp"}, "domino_3_3": {"a": 3, "b": 3, "total_pips": 6, "is_double": true, "x": 240, "y": 480, "w": 120, "h": 240, "col": 2, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_3_3.svg", "webp": "tiles/classic_ivory_color/webp/domino_3_3.webp"}, "domino_3_4": {"a": 3, "b": 4, "total_pips": 7, "is_double": false, "x": 360, "y": 480, "w": 120, "h": 240, "col": 3, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_3_4.svg", "webp": "tiles/classic_ivory_color/webp/domino_3_4.webp"}, "domino_3_5": {"a": 3, "b": 5, "total_pips": 8, "is_double": false, "x": 480, "y": 480, "w": 120, "h": 240, "col": 4, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_3_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_3_5.webp"}, "domino_3_6": {"a": 3, "b": 6, "total_pips": 9, "is_double": false, "x": 600, "y": 480, "w": 120, "h": 240, "col": 5, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_3_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_3_6.webp"}, "domino_4_4": {"a": 4, "b": 4, "total_pips": 8, "is_double": true, "x": 720, "y": 480, "w": 120, "h": 240, "col": 6, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_4_4.svg", "webp": "tiles/classic_ivory_color/webp/domino_4_4.webp"}, "domino_4_5": {"a": 4, "b": 5, "total_pips": 9, "is_double": false, "x": 840, "y": 480, "w": 120, "h": 240, "col": 7, "row": 2, "svg": "tiles/classic_ivory_color/svg/domino_4_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_4_5.webp"}, "domino_4_6": {"a": 4, "b": 6, "total_pips": 10, "is_double": false, "x": 0, "y": 720, "w": 120, "h": 240, "col": 0, "row": 3, "svg": "tiles/classic_ivory_color/svg/domino_4_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_4_6.webp"}, "domino_5_5": {"a": 5, "b": 5, "total_pips": 10, "is_double": true, "x": 120, "y": 720, "w": 120, "h": 240, "col": 1, "row": 3, "svg": "tiles/classic_ivory_color/svg/domino_5_5.svg", "webp": "tiles/classic_ivory_color/webp/domino_5_5.webp"}, "domino_5_6": {"a": 5, "b": 6, "total_pips": 11, "is_double": false, "x": 240, "y": 720, "w": 120, "h": 240, "col": 2, "row": 3, "svg": "tiles/classic_ivory_color/svg/domino_5_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_5_6.webp"}, "domino_6_6": {"a": 6, "b": 6, "total_pips": 12, "is_double": true, "x": 360, "y": 720, "w": 120, "h": 240, "col": 3, "row": 3, "svg": "tiles/classic_ivory_color/svg/domino_6_6.svg", "webp": "tiles/classic_ivory_color/webp/domino_6_6.webp"}, "domino_back": {"a": null, "b": null, "total_pips": null, "is_double": false, "x": 480, "y": 720, "w": 120, "h": 240, "col": 4, "row": 3, "svg": "tiles/classic_ivory_color/svg/domino_back.svg", "webp": "tiles/classic_ivory_color/webp/domino_back.webp"}}}, "gaple_indonesia": {"name": "Kartu Gaple Indonesia", "description": "Gaya kartu gaple Nusantara klasik dengan bulatan merah khas & bingkai emas", "spritesheet_webp": "spritesheets/domino_gaple_indonesia_spritesheet.webp", "spritesheet_json": "spritesheets/domino_gaple_indonesia_spritesheet.json", "tile_count": 28, "tiles": {"domino_0_0": {"a": 0, "b": 0, "total_pips": 0, "is_double": true, "x": 0, "y": 0, "w": 120, "h": 240, "col": 0, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_0.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_0.webp"}, "domino_0_1": {"a": 0, "b": 1, "total_pips": 1, "is_double": false, "x": 120, "y": 0, "w": 120, "h": 240, "col": 1, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_1.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_1.webp"}, "domino_0_2": {"a": 0, "b": 2, "total_pips": 2, "is_double": false, "x": 240, "y": 0, "w": 120, "h": 240, "col": 2, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_2.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_2.webp"}, "domino_0_3": {"a": 0, "b": 3, "total_pips": 3, "is_double": false, "x": 360, "y": 0, "w": 120, "h": 240, "col": 3, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_3.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_3.webp"}, "domino_0_4": {"a": 0, "b": 4, "total_pips": 4, "is_double": false, "x": 480, "y": 0, "w": 120, "h": 240, "col": 4, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_4.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_4.webp"}, "domino_0_5": {"a": 0, "b": 5, "total_pips": 5, "is_double": false, "x": 600, "y": 0, "w": 120, "h": 240, "col": 5, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_5.webp"}, "domino_0_6": {"a": 0, "b": 6, "total_pips": 6, "is_double": false, "x": 720, "y": 0, "w": 120, "h": 240, "col": 6, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_0_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_0_6.webp"}, "domino_1_1": {"a": 1, "b": 1, "total_pips": 2, "is_double": true, "x": 840, "y": 0, "w": 120, "h": 240, "col": 7, "row": 0, "svg": "tiles/gaple_indonesia/svg/domino_1_1.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_1.webp"}, "domino_1_2": {"a": 1, "b": 2, "total_pips": 3, "is_double": false, "x": 0, "y": 240, "w": 120, "h": 240, "col": 0, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_1_2.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_2.webp"}, "domino_1_3": {"a": 1, "b": 3, "total_pips": 4, "is_double": false, "x": 120, "y": 240, "w": 120, "h": 240, "col": 1, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_1_3.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_3.webp"}, "domino_1_4": {"a": 1, "b": 4, "total_pips": 5, "is_double": false, "x": 240, "y": 240, "w": 120, "h": 240, "col": 2, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_1_4.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_4.webp"}, "domino_1_5": {"a": 1, "b": 5, "total_pips": 6, "is_double": false, "x": 360, "y": 240, "w": 120, "h": 240, "col": 3, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_1_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_5.webp"}, "domino_1_6": {"a": 1, "b": 6, "total_pips": 7, "is_double": false, "x": 480, "y": 240, "w": 120, "h": 240, "col": 4, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_1_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_1_6.webp"}, "domino_2_2": {"a": 2, "b": 2, "total_pips": 4, "is_double": true, "x": 600, "y": 240, "w": 120, "h": 240, "col": 5, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_2_2.svg", "webp": "tiles/gaple_indonesia/webp/domino_2_2.webp"}, "domino_2_3": {"a": 2, "b": 3, "total_pips": 5, "is_double": false, "x": 720, "y": 240, "w": 120, "h": 240, "col": 6, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_2_3.svg", "webp": "tiles/gaple_indonesia/webp/domino_2_3.webp"}, "domino_2_4": {"a": 2, "b": 4, "total_pips": 6, "is_double": false, "x": 840, "y": 240, "w": 120, "h": 240, "col": 7, "row": 1, "svg": "tiles/gaple_indonesia/svg/domino_2_4.svg", "webp": "tiles/gaple_indonesia/webp/domino_2_4.webp"}, "domino_2_5": {"a": 2, "b": 5, "total_pips": 7, "is_double": false, "x": 0, "y": 480, "w": 120, "h": 240, "col": 0, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_2_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_2_5.webp"}, "domino_2_6": {"a": 2, "b": 6, "total_pips": 8, "is_double": false, "x": 120, "y": 480, "w": 120, "h": 240, "col": 1, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_2_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_2_6.webp"}, "domino_3_3": {"a": 3, "b": 3, "total_pips": 6, "is_double": true, "x": 240, "y": 480, "w": 120, "h": 240, "col": 2, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_3_3.svg", "webp": "tiles/gaple_indonesia/webp/domino_3_3.webp"}, "domino_3_4": {"a": 3, "b": 4, "total_pips": 7, "is_double": false, "x": 360, "y": 480, "w": 120, "h": 240, "col": 3, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_3_4.svg", "webp": "tiles/gaple_indonesia/webp/domino_3_4.webp"}, "domino_3_5": {"a": 3, "b": 5, "total_pips": 8, "is_double": false, "x": 480, "y": 480, "w": 120, "h": 240, "col": 4, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_3_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_3_5.webp"}, "domino_3_6": {"a": 3, "b": 6, "total_pips": 9, "is_double": false, "x": 600, "y": 480, "w": 120, "h": 240, "col": 5, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_3_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_3_6.webp"}, "domino_4_4": {"a": 4, "b": 4, "total_pips": 8, "is_double": true, "x": 720, "y": 480, "w": 120, "h": 240, "col": 6, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_4_4.svg", "webp": "tiles/gaple_indonesia/webp/domino_4_4.webp"}, "domino_4_5": {"a": 4, "b": 5, "total_pips": 9, "is_double": false, "x": 840, "y": 480, "w": 120, "h": 240, "col": 7, "row": 2, "svg": "tiles/gaple_indonesia/svg/domino_4_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_4_5.webp"}, "domino_4_6": {"a": 4, "b": 6, "total_pips": 10, "is_double": false, "x": 0, "y": 720, "w": 120, "h": 240, "col": 0, "row": 3, "svg": "tiles/gaple_indonesia/svg/domino_4_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_4_6.webp"}, "domino_5_5": {"a": 5, "b": 5, "total_pips": 10, "is_double": true, "x": 120, "y": 720, "w": 120, "h": 240, "col": 1, "row": 3, "svg": "tiles/gaple_indonesia/svg/domino_5_5.svg", "webp": "tiles/gaple_indonesia/webp/domino_5_5.webp"}, "domino_5_6": {"a": 5, "b": 6, "total_pips": 11, "is_double": false, "x": 240, "y": 720, "w": 120, "h": 240, "col": 2, "row": 3, "svg": "tiles/gaple_indonesia/svg/domino_5_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_5_6.webp"}, "domino_6_6": {"a": 6, "b": 6, "total_pips": 12, "is_double": true, "x": 360, "y": 720, "w": 120, "h": 240, "col": 3, "row": 3, "svg": "tiles/gaple_indonesia/svg/domino_6_6.svg", "webp": "tiles/gaple_indonesia/webp/domino_6_6.webp"}, "domino_back": {"a": null, "b": null, "total_pips": null, "is_double": false, "x": 480, "y": 720, "w": 120, "h": 240, "col": 4, "row": 3, "svg": "tiles/gaple_indonesia/svg/domino_back.svg", "webp": "tiles/gaple_indonesia/webp/domino_back.webp"}}}, "royal_dark_neon": {"name": "Card+ Royal Dark Neon", "description": "Batu domino velvet gelap dengan titik neon cerah (adaptif Mode Gelap)", "spritesheet_webp": "spritesheets/domino_royal_dark_neon_spritesheet.webp", "spritesheet_json": "spritesheets/domino_royal_dark_neon_spritesheet.json", "tile_count": 28, "tiles": {"domino_0_0": {"a": 0, "b": 0, "total_pips": 0, "is_double": true, "x": 0, "y": 0, "w": 120, "h": 240, "col": 0, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_0.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_0.webp"}, "domino_0_1": {"a": 0, "b": 1, "total_pips": 1, "is_double": false, "x": 120, "y": 0, "w": 120, "h": 240, "col": 1, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_1.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_1.webp"}, "domino_0_2": {"a": 0, "b": 2, "total_pips": 2, "is_double": false, "x": 240, "y": 0, "w": 120, "h": 240, "col": 2, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_2.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_2.webp"}, "domino_0_3": {"a": 0, "b": 3, "total_pips": 3, "is_double": false, "x": 360, "y": 0, "w": 120, "h": 240, "col": 3, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_3.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_3.webp"}, "domino_0_4": {"a": 0, "b": 4, "total_pips": 4, "is_double": false, "x": 480, "y": 0, "w": 120, "h": 240, "col": 4, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_4.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_4.webp"}, "domino_0_5": {"a": 0, "b": 5, "total_pips": 5, "is_double": false, "x": 600, "y": 0, "w": 120, "h": 240, "col": 5, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_5.webp"}, "domino_0_6": {"a": 0, "b": 6, "total_pips": 6, "is_double": false, "x": 720, "y": 0, "w": 120, "h": 240, "col": 6, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_0_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_0_6.webp"}, "domino_1_1": {"a": 1, "b": 1, "total_pips": 2, "is_double": true, "x": 840, "y": 0, "w": 120, "h": 240, "col": 7, "row": 0, "svg": "tiles/royal_dark_neon/svg/domino_1_1.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_1.webp"}, "domino_1_2": {"a": 1, "b": 2, "total_pips": 3, "is_double": false, "x": 0, "y": 240, "w": 120, "h": 240, "col": 0, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_1_2.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_2.webp"}, "domino_1_3": {"a": 1, "b": 3, "total_pips": 4, "is_double": false, "x": 120, "y": 240, "w": 120, "h": 240, "col": 1, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_1_3.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_3.webp"}, "domino_1_4": {"a": 1, "b": 4, "total_pips": 5, "is_double": false, "x": 240, "y": 240, "w": 120, "h": 240, "col": 2, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_1_4.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_4.webp"}, "domino_1_5": {"a": 1, "b": 5, "total_pips": 6, "is_double": false, "x": 360, "y": 240, "w": 120, "h": 240, "col": 3, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_1_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_5.webp"}, "domino_1_6": {"a": 1, "b": 6, "total_pips": 7, "is_double": false, "x": 480, "y": 240, "w": 120, "h": 240, "col": 4, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_1_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_1_6.webp"}, "domino_2_2": {"a": 2, "b": 2, "total_pips": 4, "is_double": true, "x": 600, "y": 240, "w": 120, "h": 240, "col": 5, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_2_2.svg", "webp": "tiles/royal_dark_neon/webp/domino_2_2.webp"}, "domino_2_3": {"a": 2, "b": 3, "total_pips": 5, "is_double": false, "x": 720, "y": 240, "w": 120, "h": 240, "col": 6, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_2_3.svg", "webp": "tiles/royal_dark_neon/webp/domino_2_3.webp"}, "domino_2_4": {"a": 2, "b": 4, "total_pips": 6, "is_double": false, "x": 840, "y": 240, "w": 120, "h": 240, "col": 7, "row": 1, "svg": "tiles/royal_dark_neon/svg/domino_2_4.svg", "webp": "tiles/royal_dark_neon/webp/domino_2_4.webp"}, "domino_2_5": {"a": 2, "b": 5, "total_pips": 7, "is_double": false, "x": 0, "y": 480, "w": 120, "h": 240, "col": 0, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_2_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_2_5.webp"}, "domino_2_6": {"a": 2, "b": 6, "total_pips": 8, "is_double": false, "x": 120, "y": 480, "w": 120, "h": 240, "col": 1, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_2_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_2_6.webp"}, "domino_3_3": {"a": 3, "b": 3, "total_pips": 6, "is_double": true, "x": 240, "y": 480, "w": 120, "h": 240, "col": 2, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_3_3.svg", "webp": "tiles/royal_dark_neon/webp/domino_3_3.webp"}, "domino_3_4": {"a": 3, "b": 4, "total_pips": 7, "is_double": false, "x": 360, "y": 480, "w": 120, "h": 240, "col": 3, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_3_4.svg", "webp": "tiles/royal_dark_neon/webp/domino_3_4.webp"}, "domino_3_5": {"a": 3, "b": 5, "total_pips": 8, "is_double": false, "x": 480, "y": 480, "w": 120, "h": 240, "col": 4, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_3_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_3_5.webp"}, "domino_3_6": {"a": 3, "b": 6, "total_pips": 9, "is_double": false, "x": 600, "y": 480, "w": 120, "h": 240, "col": 5, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_3_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_3_6.webp"}, "domino_4_4": {"a": 4, "b": 4, "total_pips": 8, "is_double": true, "x": 720, "y": 480, "w": 120, "h": 240, "col": 6, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_4_4.svg", "webp": "tiles/royal_dark_neon/webp/domino_4_4.webp"}, "domino_4_5": {"a": 4, "b": 5, "total_pips": 9, "is_double": false, "x": 840, "y": 480, "w": 120, "h": 240, "col": 7, "row": 2, "svg": "tiles/royal_dark_neon/svg/domino_4_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_4_5.webp"}, "domino_4_6": {"a": 4, "b": 6, "total_pips": 10, "is_double": false, "x": 0, "y": 720, "w": 120, "h": 240, "col": 0, "row": 3, "svg": "tiles/royal_dark_neon/svg/domino_4_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_4_6.webp"}, "domino_5_5": {"a": 5, "b": 5, "total_pips": 10, "is_double": true, "x": 120, "y": 720, "w": 120, "h": 240, "col": 1, "row": 3, "svg": "tiles/royal_dark_neon/svg/domino_5_5.svg", "webp": "tiles/royal_dark_neon/webp/domino_5_5.webp"}, "domino_5_6": {"a": 5, "b": 6, "total_pips": 11, "is_double": false, "x": 240, "y": 720, "w": 120, "h": 240, "col": 2, "row": 3, "svg": "tiles/royal_dark_neon/svg/domino_5_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_5_6.webp"}, "domino_6_6": {"a": 6, "b": 6, "total_pips": 12, "is_double": true, "x": 360, "y": 720, "w": 120, "h": 240, "col": 3, "row": 3, "svg": "tiles/royal_dark_neon/svg/domino_6_6.svg", "webp": "tiles/royal_dark_neon/webp/domino_6_6.webp"}, "domino_back": {"a": null, "b": null, "total_pips": null, "is_double": false, "x": 480, "y": 720, "w": 120, "h": 240, "col": 4, "row": 3, "svg": "tiles/royal_dark_neon/svg/domino_back.svg", "webp": "tiles/royal_dark_neon/webp/domino_back.webp"}}}, "warm_wood_luxury": {"name": "Warm Wood Luxury", "description": "Batu kayu jati hangat dengan ukiran titik krem-emas elegan", "spritesheet_webp": "spritesheets/domino_warm_wood_luxury_spritesheet.webp", "spritesheet_json": "spritesheets/domino_warm_wood_luxury_spritesheet.json", "tile_count": 28, "tiles": {"domino_0_0": {"a": 0, "b": 0, "total_pips": 0, "is_double": true, "x": 0, "y": 0, "w": 120, "h": 240, "col": 0, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_0.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_0.webp"}, "domino_0_1": {"a": 0, "b": 1, "total_pips": 1, "is_double": false, "x": 120, "y": 0, "w": 120, "h": 240, "col": 1, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_1.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_1.webp"}, "domino_0_2": {"a": 0, "b": 2, "total_pips": 2, "is_double": false, "x": 240, "y": 0, "w": 120, "h": 240, "col": 2, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_2.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_2.webp"}, "domino_0_3": {"a": 0, "b": 3, "total_pips": 3, "is_double": false, "x": 360, "y": 0, "w": 120, "h": 240, "col": 3, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_3.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_3.webp"}, "domino_0_4": {"a": 0, "b": 4, "total_pips": 4, "is_double": false, "x": 480, "y": 0, "w": 120, "h": 240, "col": 4, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_4.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_4.webp"}, "domino_0_5": {"a": 0, "b": 5, "total_pips": 5, "is_double": false, "x": 600, "y": 0, "w": 120, "h": 240, "col": 5, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_5.webp"}, "domino_0_6": {"a": 0, "b": 6, "total_pips": 6, "is_double": false, "x": 720, "y": 0, "w": 120, "h": 240, "col": 6, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_0_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_0_6.webp"}, "domino_1_1": {"a": 1, "b": 1, "total_pips": 2, "is_double": true, "x": 840, "y": 0, "w": 120, "h": 240, "col": 7, "row": 0, "svg": "tiles/warm_wood_luxury/svg/domino_1_1.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_1.webp"}, "domino_1_2": {"a": 1, "b": 2, "total_pips": 3, "is_double": false, "x": 0, "y": 240, "w": 120, "h": 240, "col": 0, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_1_2.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_2.webp"}, "domino_1_3": {"a": 1, "b": 3, "total_pips": 4, "is_double": false, "x": 120, "y": 240, "w": 120, "h": 240, "col": 1, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_1_3.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_3.webp"}, "domino_1_4": {"a": 1, "b": 4, "total_pips": 5, "is_double": false, "x": 240, "y": 240, "w": 120, "h": 240, "col": 2, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_1_4.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_4.webp"}, "domino_1_5": {"a": 1, "b": 5, "total_pips": 6, "is_double": false, "x": 360, "y": 240, "w": 120, "h": 240, "col": 3, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_1_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_5.webp"}, "domino_1_6": {"a": 1, "b": 6, "total_pips": 7, "is_double": false, "x": 480, "y": 240, "w": 120, "h": 240, "col": 4, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_1_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_1_6.webp"}, "domino_2_2": {"a": 2, "b": 2, "total_pips": 4, "is_double": true, "x": 600, "y": 240, "w": 120, "h": 240, "col": 5, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_2_2.svg", "webp": "tiles/warm_wood_luxury/webp/domino_2_2.webp"}, "domino_2_3": {"a": 2, "b": 3, "total_pips": 5, "is_double": false, "x": 720, "y": 240, "w": 120, "h": 240, "col": 6, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_2_3.svg", "webp": "tiles/warm_wood_luxury/webp/domino_2_3.webp"}, "domino_2_4": {"a": 2, "b": 4, "total_pips": 6, "is_double": false, "x": 840, "y": 240, "w": 120, "h": 240, "col": 7, "row": 1, "svg": "tiles/warm_wood_luxury/svg/domino_2_4.svg", "webp": "tiles/warm_wood_luxury/webp/domino_2_4.webp"}, "domino_2_5": {"a": 2, "b": 5, "total_pips": 7, "is_double": false, "x": 0, "y": 480, "w": 120, "h": 240, "col": 0, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_2_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_2_5.webp"}, "domino_2_6": {"a": 2, "b": 6, "total_pips": 8, "is_double": false, "x": 120, "y": 480, "w": 120, "h": 240, "col": 1, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_2_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_2_6.webp"}, "domino_3_3": {"a": 3, "b": 3, "total_pips": 6, "is_double": true, "x": 240, "y": 480, "w": 120, "h": 240, "col": 2, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_3_3.svg", "webp": "tiles/warm_wood_luxury/webp/domino_3_3.webp"}, "domino_3_4": {"a": 3, "b": 4, "total_pips": 7, "is_double": false, "x": 360, "y": 480, "w": 120, "h": 240, "col": 3, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_3_4.svg", "webp": "tiles/warm_wood_luxury/webp/domino_3_4.webp"}, "domino_3_5": {"a": 3, "b": 5, "total_pips": 8, "is_double": false, "x": 480, "y": 480, "w": 120, "h": 240, "col": 4, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_3_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_3_5.webp"}, "domino_3_6": {"a": 3, "b": 6, "total_pips": 9, "is_double": false, "x": 600, "y": 480, "w": 120, "h": 240, "col": 5, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_3_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_3_6.webp"}, "domino_4_4": {"a": 4, "b": 4, "total_pips": 8, "is_double": true, "x": 720, "y": 480, "w": 120, "h": 240, "col": 6, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_4_4.svg", "webp": "tiles/warm_wood_luxury/webp/domino_4_4.webp"}, "domino_4_5": {"a": 4, "b": 5, "total_pips": 9, "is_double": false, "x": 840, "y": 480, "w": 120, "h": 240, "col": 7, "row": 2, "svg": "tiles/warm_wood_luxury/svg/domino_4_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_4_5.webp"}, "domino_4_6": {"a": 4, "b": 6, "total_pips": 10, "is_double": false, "x": 0, "y": 720, "w": 120, "h": 240, "col": 0, "row": 3, "svg": "tiles/warm_wood_luxury/svg/domino_4_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_4_6.webp"}, "domino_5_5": {"a": 5, "b": 5, "total_pips": 10, "is_double": true, "x": 120, "y": 720, "w": 120, "h": 240, "col": 1, "row": 3, "svg": "tiles/warm_wood_luxury/svg/domino_5_5.svg", "webp": "tiles/warm_wood_luxury/webp/domino_5_5.webp"}, "domino_5_6": {"a": 5, "b": 6, "total_pips": 11, "is_double": false, "x": 240, "y": 720, "w": 120, "h": 240, "col": 2, "row": 3, "svg": "tiles/warm_wood_luxury/svg/domino_5_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_5_6.webp"}, "domino_6_6": {"a": 6, "b": 6, "total_pips": 12, "is_double": true, "x": 360, "y": 720, "w": 120, "h": 240, "col": 3, "row": 3, "svg": "tiles/warm_wood_luxury/svg/domino_6_6.svg", "webp": "tiles/warm_wood_luxury/webp/domino_6_6.webp"}, "domino_back": {"a": null, "b": null, "total_pips": null, "is_double": false, "x": 480, "y": 720, "w": 120, "h": 240, "col": 4, "row": 3, "svg": "tiles/warm_wood_luxury/svg/domino_back.svg", "webp": "tiles/warm_wood_luxury/webp/domino_back.webp"}}}};
+    const TABLES = [
+      ['table_domino_emerald', 'Meja Emerald'],
+      ['table_domino_teak', 'Meja Kayu Teak'],
+      ['table_domino_royal', 'Meja Card+ Royal'],
+    ];
+    let curTheme = 'classic_ivory_color';
+    let curTable = 'table_domino_emerald';
+    let boardTiles = ['domino_2_5', 'domino_5_5', 'domino_5_6', 'domino_6_6', 'domino_6_3'];
+
+    const boardEl = document.getElementById('board');
+    const deckEl = document.getElementById('deck');
+    const fxEl = document.getElementById('fxOverlay');
+    let fxTimer = null;
+
+    function playSound(id) {
+      const a = new Audio(`./sfx/wav/${id}.wav`);
+      a.volume = 0.85;
+      a.play().catch(() => {});
+    }
+
+    window.playFx = (fxId, sfxId) => {
+      fxEl.src = `./fx/webp/${fxId}.webp`;
+      fxEl.classList.add('show');
+      if (sfxId) playSound(sfxId);
+      clearTimeout(fxTimer);
+      fxTimer = setTimeout(() => fxEl.classList.remove('show'), 950);
+    };
+
+    window.shuffleDemo = () => {
+      playSound('sfx_domino_shuffle');
+      boardTiles = ['domino_6_6'];
+      renderAll();
+    };
+
+    function tileStyle(tid) {
+      const th = THEMES[curTheme];
+      const f = th.tiles[tid];
+      return `background-image:url('./${th.spritesheet_webp}');background-position:${(f.col*100)/7}% ${(f.row*100)/3}%;`;
+    }
+
+    function renderAll() {
+      // Theme buttons
+      const tb = document.getElementById('themeBtns');
+      tb.innerHTML = '';
+      Object.entries(THEMES).forEach(([k, v]) => {
+        const b = document.createElement('button');
+        b.textContent = v.name.split(' ')[0] + ' ' + (v.name.split(' ')[1] || '');
+        if (k === curTheme) b.classList.add('active');
+        b.onclick = () => { curTheme = k; playSound('sfx_domino_select'); renderAll(); };
+        tb.appendChild(b);
+      });
+      // Table buttons
+      const tabB = document.getElementById('tableBtns');
+      tabB.innerHTML = '';
+      TABLES.forEach(([k, lbl]) => {
+        const b = document.createElement('button');
+        b.textContent = lbl;
+        if (k === curTable) b.classList.add('active');
+        b.onclick = () => {
+          curTable = k;
+          document.body.style.backgroundImage = `url('./tables/webp/landscape/${k}.webp')`;
+          renderAll();
+        };
+        tabB.appendChild(b);
+      });
+
+      // Render Board Chain (doubles stand vertical, non-doubles lie horizontal!)
+      boardEl.innerHTML = '';
+      boardTiles.forEach(tid => {
+        const f = THEMES[curTheme].tiles[tid];
+        const div = document.createElement('div');
+        div.className = 'tile-board' + (f.is_double ? '' : ' horiz');
+        div.style = tileStyle(tid);
+        boardEl.appendChild(div);
+      });
+
+      // Render all 28 tiles + back
+      deckEl.innerHTML = '';
+      Object.keys(THEMES[curTheme].tiles).forEach(tid => {
+        const f = THEMES[curTheme].tiles[tid];
+        const btn = document.createElement('button');
+        btn.className = 'tile-btn';
+        btn.style = tileStyle(tid);
+        btn.title = tid === 'domino_back' ? 'Punggung Batu' : `Batu ${f.a}-${f.b} (Total ${f.total_pips})`;
+        btn.onclick = () => {
+          if (tid === 'domino_back') { playSound('sfx_domino_draw'); return; }
+          boardTiles.push(tid);
+          if (boardTiles.length > 9) boardTiles.shift();
+          if (f.is_double) playFx('fx_balak', 'sfx_domino_place_balak');
+          else playSound('sfx_domino_place_normal');
+          renderAll();
+        };
+        deckEl.appendChild(btn);
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

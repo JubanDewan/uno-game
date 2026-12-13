@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" width="120" height="240"><defs>
+    <linearGradient id="db_classic_ivory_color_back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B1D73"/>
+      <stop offset="100%" stop-color="#1D0E3B"/>
+    </linearGradient></defs>
+  <rect x="4" y="12" width="112" height="224" rx="18" fill="#C9BFA9"/>
+  <rect x="4" y="4" width="112" height="222" rx="18" fill="#FFFDF8" stroke="#D8CFC0" stroke-width="2.5"/>
+  <rect x="11" y="11" width="98" height="208" rx="12" fill="url(#db_classic_ivory_color_back)"/>
+  <rect x="17" y="17" width="86" height="196" rx="8" fill="none" stroke="#FFE042" stroke-width="2" opacity="0.72"/>
+  <!-- Symmetrical diamond lattice -->
+  <polygon points="60,30 92,115 60,200 28,115" fill="none" stroke="#FFE042" stroke-width="2.4" opacity="0.82"/>
+  <polygon points="60,52 80,115 60,178 40,115" fill="#FFE042" opacity="0.16"/>
+  <!-- Center medallion -->
+  <circle cx="60" cy="115" r="22" fill="#1D0E3B" stroke="#FFE042" stroke-width="3"/>
+  <polygon points="60.0,102.0 63.1,111.9 73.0,115.0 63.1,118.1 60.0,128.0 56.9,118.1 47.0,115.0 56.9,111.9" fill="#FFE042"/>
+  <circle cx="60" cy="36" r="4.5" fill="#FFE042"/>
+  <circle cx="60" cy="194" r="4.5" fill="#FFE042"/></svg>

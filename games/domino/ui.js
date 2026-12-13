@@ -1,0 +1,685 @@
+// Card+ Domino Gaple — Dedicated Lobby, Tabletop Snake Board, SFX/FX & Pickers
+import {
+  DOMINO_MODES,
+  DOMINO_MODE_ORDER,
+  DEFAULT_DOM_RULES,
+  normalizeDomRules,
+  tileA,
+  tileB,
+  isDouble,
+  tilePips,
+  tileLabel,
+  handPips,
+  legalSides,
+  hasLegalMove,
+  isTeamMode,
+  targetOf,
+  computeDominoBadges
+} from './engine.js?v=89';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=89';
+
+const BASE = 'card_plus_domino_assets';
+
+export const DOM_TILE_THEMES = {
+  gaple_indonesia: { n: 'Gaple ID', sheet: `${BASE}/spritesheets/domino_gaple_indonesia_spritesheet.webp` },
+  classic_ivory_color: { n: 'Gading Warna', sheet: `${BASE}/spritesheets/domino_classic_ivory_color_spritesheet.webp` },
+  royal_dark_neon: { n: 'Royal Neon', sheet: `${BASE}/spritesheets/domino_royal_dark_neon_spritesheet.webp` },
+  warm_wood_luxury: { n: 'Kayu Jati', sheet: `${BASE}/spritesheets/domino_warm_wood_luxury_spritesheet.webp` }
+};
+export const DOM_TILE_ORDER = ['gaple_indonesia', 'classic_ivory_color', 'royal_dark_neon', 'warm_wood_luxury'];
+
+export const DOM_TABLE_THEMES = {
+  table_domino_emerald: { n: 'Emerald' },
+  table_domino_teak: { n: 'Kayu Teak' },
+  table_domino_royal: { n: 'Royal' }
+};
+export const DOM_TABLE_ORDER = ['table_domino_emerald', 'table_domino_teak', 'table_domino_royal'];
+
+// Precompute canonical 8x4 sprite grid coordinates for all 28 tiles + back
+const SPRITE_POS = Object.create(null);
+{
+  let idx = 0;
+  for (let a = 0; a <= 6; a++) {
+    for (let b = a; b <= 6; b++) {
+      const col = idx % 8, row = Math.floor(idx / 8);
+      SPRITE_POS[`${a}${b}`] = `${(col * 100) / 7}% ${(row * 100) / 3}%`;
+      idx++;
+    }
+  }
+  SPRITE_POS.back = `${(4 * 100) / 7}% ${(3 * 100) / 3}%`;
+}
+
+export function getDomTileTheme(st) {
+  const v = st && st.get ? st.get('cardplus_domino_theme') : null;
+  return DOM_TILE_THEMES[v] ? v : 'gaple_indonesia';
+}
+export function setDomTileTheme(th, st) {
+  if (!DOM_TILE_THEMES[th]) return;
+  if (st && st.set) st.set('cardplus_domino_theme', th);
+  const im = new Image(); im.decoding = 'async'; im.src = DOM_TILE_THEMES[th].sheet;
+}
+export function getDomTableTheme(st) {
+  const v = st && st.get ? st.get('cardplus_domino_table') : null;
+  return DOM_TABLE_THEMES[v] ? v : 'table_domino_emerald';
+}
+export function setDomTableTheme(tb, st) {
+  if (!DOM_TABLE_THEMES[tb]) return;
+  if (st && st.set) st.set('cardplus_domino_table', tb);
+}
+
+export function tileSvgUrl(tile, th = 'gaple_indonesia') {
+  const theme = DOM_TILE_THEMES[th] ? th : 'gaple_indonesia';
+  if (!tile || tile === 'back') return `${BASE}/tiles/${theme}/svg/domino_back.svg`;
+  return `${BASE}/tiles/${theme}/svg/domino_${tileA(tile)}_${tileB(tile)}.svg`;
+}
+
+function spriteCss(tile, th) {
+  const theme = DOM_TILE_THEMES[th] || DOM_TILE_THEMES.gaple_indonesia;
+  const pos = SPRITE_POS[tile] || SPRITE_POS.back;
+  return `background-image:url('${theme.sheet}');background-position:${pos}`;
+}
+
+function tableBgUrl(tbId, port = innerHeight > innerWidth) {
+  const id = DOM_TABLE_THEMES[tbId] ? tbId : 'table_domino_emerald';
+  return `${BASE}/tables/webp/${port ? `portrait/${id}_portrait` : `landscape/${id}`}.webp`;
+}
+
+// ===== Domino Foley WAV SFX Player =====
+const sfxBufs = new Map();
+let domAudioCtx = null;
+let sfxPreloaded = false;
+const DOM_SFX_IDS = [
+  'sfx_domino_place_normal', 'sfx_domino_place_balak', 'sfx_domino_draw',
+  'sfx_domino_shuffle', 'sfx_domino_select', 'sfx_domino_pass_lewat',
+  'sfx_domino_gaple_lock', 'sfx_domino_win_fanfare', 'sfx_domino_lose_soft'
+];
+
+export function preloadDominoAssets(tileTheme = 'gaple_indonesia') {
+  const th = DOM_TILE_THEMES[tileTheme] || DOM_TILE_THEMES.gaple_indonesia;
+  const im = new Image(); im.decoding = 'async'; im.src = th.sheet;
+  if (sfxPreloaded || typeof window === 'undefined') return;
+  sfxPreloaded = true;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!domAudioCtx) { try { domAudioCtx = new Ctx(); } catch { return; } }
+  DOM_SFX_IDS.forEach((id) => {
+    fetch(`${BASE}/sfx/wav/${id}.wav`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab && domAudioCtx ? domAudioCtx.decodeAudioData(ab) : null))
+      .then((buf) => { if (buf) sfxBufs.set(id, buf); })
+      .catch(() => {});
+  });
+}
+
+export function playDomSfx(id, { muted = false, volume = 0.85, jitter = 0.04 } = {}) {
+  if (muted || !id) return;
+  const buf = sfxBufs.get(id);
+  if (!buf || !domAudioCtx) return;
+  if (domAudioCtx.state === 'suspended') domAudioCtx.resume().catch(() => {});
+  try {
+    const src = domAudioCtx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * jitter;
+    const g = domAudioCtx.createGain();
+    g.gain.value = Math.max(0, Math.min(1, volume));
+    src.connect(g); g.connect(domAudioCtx.destination);
+    src.start(0);
+  } catch {}
+}
+
+export function showDomFx(fxId, gfxAct = true) {
+  if (!gfxAct || !fxId) return;
+  const host = document.querySelector('#domArena');
+  if (!host) return;
+  const old = host.querySelector('.dom-fx-pop');
+  if (old) old.remove();
+  const d = document.createElement('div');
+  d.className = 'dom-fx-pop';
+  d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = `<img src="${BASE}/fx/webp/${fxId}.webp" alt="" draggable="false">`;
+  host.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+
+// ===== 2D Auto-Fitting Snake Chain Layout =====
+const U = 38;       // Short tile side
+const L = 76;       // Long tile side (2 * U)
+const GAP = 3;      // Spacing between adjacent tiles
+
+function spriteRotFor(tile, inVal, dir, dbl) {
+  if (dbl) return (dir === 'E' || dir === 'W') ? 0 : 90;
+  const a = tileA(tile);
+  if (dir === 'E') return inVal === a ? 270 : 90;
+  if (dir === 'W') return inVal === a ? 90 : 270;
+  if (dir === 'S') return inVal === a ? 0 : 180;
+  // dir === 'N'
+  return inVal === a ? 180 : 0;
+}
+
+function stepArm(items, startEdgeX, startRowY, startPrevH, startDir, turnDir, maxX, isRightArm) {
+  const placed = [];
+  let dir = startDir;          // 'E' or 'W'
+  let edgeX = startEdgeX;      // X coordinate of outer touching face
+  let rowY = startRowY;        // Centerline Y of current horizontal row
+  let prevH = startPrevH;      // Rendered height of previous tile (U or L)
+
+  const placeOne = (tileObj, isSlot = false) => {
+    const dbl = !!tileObj.dbl;
+    const inVal = isRightArm ? tileObj.l : tileObj.r;
+    const bwHoriz = dbl ? U : L;
+    const bhHoriz = dbl ? L : U;
+
+    // Check if continuing horizontally would cross the horizontal turn boundary (never turn ON a double tile)
+    const wouldExceed = dir === 'E'
+      ? (edgeX + GAP + bwHoriz > maxX)
+      : (edgeX - GAP - bwHoriz < -maxX);
+
+    if (wouldExceed && !dbl) {
+      // Place 90-degree vertical elbow connector going turnDir ('S' for right arm, 'N' for left arm)
+      const cx = dir === 'E' ? (edgeX - U / 2) : (edgeX + U / 2);
+      const cy = turnDir === 'S'
+        ? (rowY + prevH / 2 + GAP + L / 2)
+        : (rowY - prevH / 2 - GAP - L / 2);
+      const rot = isSlot ? 0 : spriteRotFor(tileObj.t, inVal, turnDir, false);
+      const item = { ...tileObj, cx, cy, bw: U, bh: L, rot, dir: turnDir, isSlot };
+      placed.push(item);
+
+      // Next horizontal row reverses direction and attaches to the outer bottom/top half of this vertical connector
+      const nextDir = dir === 'E' ? 'W' : 'E';
+      rowY = turnDir === 'S' ? (cy + L / 2 - U / 2) : (cy - L / 2 + U / 2);
+      edgeX = nextDir === 'W' ? (cx - U / 2) : (cx + U / 2);
+      dir = nextDir;
+      prevH = U;
+      return item;
+    }
+
+    // Normal horizontal continuation
+    const cx = dir === 'E' ? (edgeX + GAP + bwHoriz / 2) : (edgeX - GAP - bwHoriz / 2);
+    const cy = rowY;
+    const rot = isSlot ? (dbl ? 0 : 90) : spriteRotFor(tileObj.t, inVal, dir, dbl);
+    const item = { ...tileObj, cx, cy, bw: bwHoriz, bh: bhHoriz, rot, dir, isSlot };
+    placed.push(item);
+    edgeX = dir === 'E' ? (cx + bwHoriz / 2) : (cx - bwHoriz / 2);
+    prevH = bhHoriz;
+    return item;
+  };
+
+  for (const it of items) placeOne(it, false);
+  return { placed, nextSlot: (slotMeta) => placeOne(slotMeta, true) };
+}
+
+export function computeBoardLayout(board, anchorIdx, isPortrait, slotOpts = null) {
+  if (!Array.isArray(board) || !board.length) return { tiles: [], slots: [], bounds: { minX: -60, maxX: 60, minY: -60, maxY: 60 } };
+  const aIdx = Math.max(0, Math.min(board.length - 1, anchorIdx || 0));
+  const anchor = board[aIdx];
+  const maxX = isPortrait ? 142 : 245;
+
+  const aBw = anchor.dbl ? U : L;
+  const aBh = anchor.dbl ? L : U;
+  const aRot = anchor.dbl ? 0 : (anchor.l === tileA(anchor.t) ? 270 : 90);
+  const anchorPlaced = { ...anchor, cx: 0, cy: 0, bw: aBw, bh: aBh, rot: aRot, dir: 'E', idx: aIdx };
+
+  const rightSlice = board.slice(aIdx + 1).map((x, k) => ({ ...x, idx: aIdx + 1 + k }));
+  const leftSlice = board.slice(0, aIdx).reverse().map((x, k) => ({ ...x, idx: aIdx - 1 - k }));
+
+  const rArm = stepArm(rightSlice, aBw / 2, 0, aBh, 'E', 'S', maxX, true);
+  const lArm = stepArm(leftSlice, -aBw / 2, 0, aBh, 'W', 'N', maxX, false);
+
+  const tiles = [anchorPlaced, ...lArm.placed, ...rArm.placed];
+  const slots = [];
+  if (slotOpts && slotOpts.showL) {
+    slots.push(lArm.nextSlot({ side: 'L', dbl: !!slotOpts.dbl, label: `Kiri (${slotOpts.leftEnd})` }));
+  }
+  if (slotOpts && slotOpts.showR) {
+    slots.push(rArm.nextSlot({ side: 'R', dbl: !!slotOpts.dbl, label: `Kanan (${slotOpts.rightEnd})` }));
+  }
+
+  let minX = Infinity, maxX2 = -Infinity, minY = Infinity, maxY2 = -Infinity;
+  for (const it of [...tiles, ...slots]) {
+    minX = Math.min(minX, it.cx - it.bw / 2);
+    maxX2 = Math.max(maxX2, it.cx + it.bw / 2);
+    minY = Math.min(minY, it.cy - it.bh / 2);
+    maxY2 = Math.max(maxY2, it.cy + it.bh / 2);
+  }
+  return { tiles, slots, bounds: { minX, maxX: maxX2, minY, maxY: maxY2 } };
+}
+
+export function fitDominoBoard() {
+  const wrap = document.querySelector('#domBoard');
+  const stage = document.querySelector('#domStage');
+  if (!wrap || !stage) return;
+  const minX = Number(stage.dataset.minx), maxX = Number(stage.dataset.maxx);
+  const minY = Number(stage.dataset.miny), maxY = Number(stage.dataset.maxy);
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX)) return;
+  const bw = wrap.clientWidth, bh = wrap.clientHeight;
+  if (bw < 40 || bh < 40) return;
+  const pad = Math.max(10, Math.min(20, Math.floor(Math.min(bw, bh) * 0.08)));
+  const cw = Math.max(80, maxX - minX), ch = Math.max(80, maxY - minY);
+  const sc = Math.min(1.15, Math.max(0.34, Math.min((bw - pad * 2) / cw, (bh - pad * 2) / ch)));
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+  const tx = (bw / 2) - midX * sc;
+  const ty = (bh / 2) - midY * sc;
+  stage.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+}
+
+// ===== Domino Mode & Rules Picker Modal =====
+export function openDominoModePicker({ forLobby = false, forSolo = false, savedPw = '', opener = null, S = null, onConfirm, ic, esc }) {
+  const d = document.querySelector('#dlg');
+  if (!d || d.firstChild) return;
+  const curMode = forLobby && S ? (S.mode || 'gaple') : 'gaple';
+  const curRules = forLobby && S ? normalizeDomRules(S.domRules) : { ...DEFAULT_DOM_RULES };
+  let selMode = curMode;
+  let opening = curRules.opening;
+  let balakBonus = curRules.balakBonus;
+  const tooMany2v2 = false;
+  const close = () => {
+    document.removeEventListener('keydown', kd);
+    d.innerHTML = '';
+    if (opener && opener.isConnected && opener.focus) opener.focus();
+  };
+  const kd = (e) => { if (e.key === 'Escape') close(); };
+  const pwField = (forLobby || forSolo) ? '' : `<div class="pwbox"><label class="mut" for="rpw">${ic('lock-outline')} Password room <small>(opsional)</small></label><div class="pwrow"><input id="rpw" type="password" maxlength="20" placeholder="Kosongkan jika tanpa password" autocomplete="new-password" value="${esc(savedPw)}"><button type="button" class="ib pwvis" id="rpwv" aria-label="Tampilkan password">${ic('eye')}</button></div><small class="mut">Pemain yang masuk lewat link undangan langsung masuk tanpa password.</small></div>`;
+
+  const renderModal = () => {
+    const modeCards = DOMINO_MODE_ORDER.map((id) => {
+      const m = DOMINO_MODES[id];
+      const cls = id === 'team2v2' ? 'dm-t' : id === 'quick' ? 'dm-q' : 'dm-g';
+      const icon = id === 'team2v2' ? 'account-group' : id === 'quick' ? 'flash' : 'cards-variant';
+      return `<button type="button" class="mopt ${cls} ${selMode === id ? 'cur' : ''}" data-dm-m="${id}" ${tooMany2v2 ? 'disabled' : ''}>
+        <span class="mic" aria-hidden="true">${ic(icon)}</span>
+        <span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span>
+        ${selMode === id ? '<span class="mact">Dipilih</span>' : ''}
+      </button>`;
+    }).join('');
+
+    d.innerHTML = `<div class="dov" role="dialog" aria-modal="true" aria-labelledby="dmt"><div class="dbox mpick">
+      <div class="dic" aria-hidden="true">${ic(forSolo && !forLobby ? 'robot-happy' : 'cards-variant')}</div>
+      <h3 id="dmt">${forLobby ? 'Mode &amp; Aturan Domino' : (forSolo ? 'Singleplayer · Domino Gaple' : 'Buat Room · Domino Gaple')}</h3>
+      <p>${forLobby ? 'Pilih format bermain dan aturan tambahan untuk meja Domino ini.' : 'Pilih format Domino Gaple (28 kartu, 2–4 pemain) serta aturan ronde.'}</p>
+      ${pwField}
+      <div class="mopts">
+        ${modeCards}
+        <div class="dom-theme-bar" style="margin-top:4px">
+          <small>Pembuka Ronde 2+ (Ronde 1 selalu Balak 6|6)</small>
+          <div class="dom-pills">
+            <button type="button" class="dom-pill ${opening === 'winner' ? 'sel' : ''}" data-op="winner">Pemenang Ronde Lalu (Bebas)</button>
+            <button type="button" class="dom-pill ${opening === 'balak6' ? 'sel' : ''}" data-op="balak6">Kembali ke Balak 6|6</button>
+          </div>
+          <small style="margin-top:8px">Bonus Penutup Balak (×2 Poin Ronde)</small>
+          <div class="dom-pills">
+            <button type="button" class="dom-pill ${balakBonus ? 'sel' : ''}" data-bb="1">${ic('star-four-points')} Aktif (Poin ×2)</button>
+            <button type="button" class="dom-pill ${!balakBonus ? 'sel' : ''}" data-bb="0">Normal (×1)</button>
+          </div>
+        </div>
+      </div>
+      <div class="drow">
+        <button type="button" id="dmno">Batal</button>
+        <button type="button" class="p" id="dmgo">${ic('check-bold')} ${forLobby ? 'Simpan' : 'Lanjut'}</button>
+      </div>
+    </div></div>`;
+
+    const rpw = d.querySelector('#rpw'), rpwv = d.querySelector('#rpwv');
+    if (rpw && rpwv) {
+      rpwv.onclick = () => {
+        const show = rpw.type === 'password';
+        rpw.type = show ? 'text' : 'password';
+        rpwv.innerHTML = ic(show ? 'eye-off' : 'eye');
+      };
+    }
+    d.querySelectorAll('[data-dm-m]').forEach((b) => {
+      b.onclick = () => {
+        const pwVal = rpw ? rpw.value : savedPw;
+        savedPw = pwVal;
+        selMode = b.dataset.dmM;
+        renderModal();
+      };
+    });
+    d.querySelectorAll('[data-op]').forEach((b) => {
+      b.onclick = () => {
+        if (rpw) savedPw = rpw.value;
+        opening = b.dataset.op;
+        renderModal();
+      };
+    });
+    d.querySelectorAll('[data-bb]').forEach((b) => {
+      b.onclick = () => {
+        if (rpw) savedPw = rpw.value;
+        balakBonus = b.dataset.bb === '1';
+        renderModal();
+      };
+    });
+    d.querySelector('#dmno').onclick = close;
+    d.querySelector('#dmgo').onclick = () => {
+      const pw = rpw ? rpw.value.trim().slice(0, 20) : '';
+      close();
+      onConfirm({ mode: selMode, domRules: { opening, balakBonus }, pw });
+    };
+    d.querySelector('.dov').onclick = (e) => { if (e.target.classList.contains('dov')) close(); };
+  };
+
+  renderModal();
+  document.addEventListener('keydown', kd);
+  const first = d.querySelector('#dmgo');
+  if (first) first.focus();
+}
+
+// ===== Dedicated Domino Lobby Page Renderer =====
+export function renderDominoLobby({ S, room, pid, bar, guest, speakers, vPeers, avatar, colOf, ic, esc, st }) {
+  const solo = !!S.solo, host = S.host === pid;
+  const meta = DOMINO_MODES[S.mode] || DOMINO_MODES.gaple;
+  const dr = normalizeDomRules(S.domRules);
+  const team = !!meta.team;
+  const modeCls = S.mode === 'team2v2' ? 'dom2v2' : S.mode === 'quick' ? 'domq' : 'dom';
+  const modeIcon = S.mode === 'team2v2' ? 'account-group' : S.mode === 'quick' ? 'flash' : 'cards-variant';
+  const curTileTh = getDomTileTheme(st);
+  const curTableTh = getDomTableTheme(st);
+  const needPlayers = Math.max(meta.minP, 2);
+  const canStart = S.players.length >= needPlayers && S.players.length <= meta.maxP;
+
+  const themePickerHtml = `<div class="dom-theme-bar">
+    <small>Gaya Batu Domino</small>
+    <div class="dom-pills">${DOM_TILE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTileTh === k ? 'sel' : ''}" onclick="A.domTileTheme('${k}')">${DOM_TILE_THEMES[k].n}</button>`).join('')}</div>
+    <small style="margin-top:7px">Meja Domino</small>
+    <div class="dom-pills">${DOM_TABLE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTableTh === k ? 'sel' : ''}" onclick="A.domTableTheme('${k}')">${DOM_TABLE_THEMES[k].n}</button>`).join('')}</div>
+  </div>`;
+
+  const badgesHtml = `<div class="badges">
+    <span class="mbadge ${modeCls}">${ic(modeIcon)} ${esc(meta.name)}</span>
+    <span class="mbadge std">${ic('flag-checkered')} ${meta.target > 0 ? `Target ${meta.target} Poin` : '1 Ronde'}</span>
+    ${dr.balakBonus ? `<span class="mbadge hr">${ic('star-four-points')} Balak ×2</span>` : ''}
+    ${S.locked ? `<span class="mbadge lk">${ic('lock')} Terkunci</span>` : ''}
+  </div>`;
+
+  if (solo) {
+    const botCnt = S.players.filter((p) => p.bot).length;
+    const curDiff = S.diff || 'normal';
+    const canAdd = !team && S.players.length < meta.maxP;
+    const canRem = !team && botCnt > 1;
+    return `${bar}<div class="lgrid"><div class="card codec solo-card">
+      <div class="mut" style="font-size:13px">Lobi Singleplayer · Domino Gaple</div>
+      <div class="solo-cnt"><b>${S.players.length}<span>/${meta.maxP}</span></b><small>${S.players.length === 4 ? '4 pemain · 7 kartu habis (tanpa cadangan)' : `${S.players.length} pemain · 7 kartu + ${28 - S.players.length * 7} cadangan`}</small></div>
+      ${badgesHtml}
+      <div class="solo-diff">
+        <div class="mut" style="font-size:12px;margin-bottom:4px">Tingkat kesulitan Bot Domino</div>
+        <div class="swseg3" role="group" aria-label="Tingkat kesulitan Bot">${BOT_DIFF_ORDER.map((k) => `<button type="button" class="gbtn ${curDiff === k ? 'sel' : ''}" aria-pressed="${curDiff === k}" onclick="A.setSoloDiff('${k}')">${BOT_DIFFS[k].n}</button>`).join('')}</div>
+        <div class="mut" style="font-size:11.5px;margin-top:4px">${esc((BOT_DIFFS[curDiff] && BOT_DIFFS[curDiff].d) || '')}</div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
+        ${!team ? `<button type="button" class="p" onclick="A.addBot()" ${canAdd ? '' : 'disabled'}>${ic('robot-happy-outline')} Tambah bot</button>` : ''}
+        <button type="button" onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>
+      </div>
+      ${themePickerHtml}
+    </div>
+    <div class="lside"><div class="plg">${S.players.map((p, idx) => `<div class="pcd ${p.bot ? 'bot-pcd' : ''}" data-u="${p.id}" style="--pd:${(idx * 0.18).toFixed(2)}s">${avatar({ id: p.id, name: p.name, color: colOf(p) }, 38)}<span class="pnm">${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</span>${team ? `<span class="team-tag t${idx % 2}">${idx % 2 === 0 ? 'Tim A' : 'Tim B'}</span>` : ''}${p.bot ? `<span class="bot-tag">BOT</span><button type="button" class="ib bot-rm" onclick="A.removeBot('${p.id}')" aria-label="Hapus ${esc(p.name)}" ${canRem ? '' : 'disabled'}>${ic('close')}</button>` : ic('crown')}</div>`).join('')}</div>
+    <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${ic('play')} Mulai ${esc(meta.name)}</button>
+    <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan Domino</button></div></div>`;
+  }
+
+  const waitAnim = `<div class="waitcards" aria-hidden="true"><span>6|6</span><span>+</span><span>0|0</span></div>`;
+  return `${bar}<div class="lgrid"><div class="card codec">
+    <div class="mut" style="font-size:13px">Kode room · Domino Gaple</div>
+    <div class="code">${esc(room)}</div>
+    ${badgesHtml}
+    <div class="mut" style="font-size:13px;margin-top:6px">Bagikan link atau kode ke temanmu · ${S.players.length}/${meta.maxP} pemain${team ? ' (butuh 4 pemain)' : ''}</div>
+    ${S.locked ? `<div class="mut" style="font-size:12px;margin-top:3px">${ic('shield-key-outline')} Masuk lewat link undangan tidak perlu password</div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
+      <button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button>
+      <button class="g" onclick="A.shareLink(this)">${ic('share-variant')} Bagikan</button>
+      <button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>
+      ${!guest && S.players.length < meta.maxP ? `<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>` : ''}
+      ${host ? `<button onclick="A.roomPassModal()">${ic(S.locked ? 'lock-reset' : 'lock-plus-outline')} ${S.locked ? 'Password' : 'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>` : ''}
+    </div>
+    ${themePickerHtml}
+  </div>
+  <div class="lside"><div class="plg">${S.players.map((p, idx) => `<div class="pcd ${speakers.has(p.id) ? 'spk' : ''}" data-u="${p.id}" style="--pd:${(idx * 0.25).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')">${avatar({ id: p.id, name: p.name, color: colOf(p) }, 38)}<span class="pnm">${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</span>${team ? `<span class="team-tag t${idx % 2}">${idx % 2 === 0 ? 'Tim A' : 'Tim B'}</span>` : ''}${p.id === S.host ? ic('crown') : ''}${vPeers.has(p.id) ? ic('microphone') : ''}</div>`).join('')}</div>
+  ${host ? `${!canStart ? `<div class="waitbox">${waitAnim}</div>` : ''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${!canStart ? `Tunggu minimal ${needPlayers} pemain` : ic('play') + ' Mulai ' + esc(meta.name)}</button>` : `<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}
+  <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan Domino</button></div></div>`;
+}
+
+// ===== Dedicated Domino Tabletop Game Page Renderer =====
+export function renderDominoGame({ el, S, room, pid, barInner, descMode, selIdx, sortMode, avatarIdOf, colOf, speakers, vPeers, rankBadge, ic, esc, st, IG, CA }) {
+  const tileTh = getDomTileTheme(st);
+  const tableTh = getDomTableTheme(st);
+  const isPort = innerHeight > innerWidth;
+  const team = isTeamMode(S);
+  const target = targetOf(S);
+  const play = S.status === 'playing';
+  const meIdx = Math.max(0, S.players.findIndex((p) => p.id === pid));
+  const me = S.players[meIdx] || S.players[0];
+  const cur = S.players[S.turn] || S.players[0];
+  const mine = play && cur && cur.id === pid && !me.w;
+  const hand = me ? me.hand || [] : [];
+  const canPlayAny = mine && hasLegalMove(S, hand);
+  const boneLen = (S.boneyard && S.boneyard.length) || 0;
+  const needDraw = mine && !canPlayAny && boneLen > 0;
+  const needPass = mine && !canPlayAny && boneLen === 0;
+
+  // Sort hand indices for display (preserve original index for playTile!)
+  const ordered = hand.map((t, idx) => ({ t, idx, pips: tilePips(t), dbl: isDouble(t) }));
+  if (sortMode === 'balak') {
+    ordered.sort((a, b) => (Number(b.dbl) - Number(a.dbl)) || (b.pips - a.pips) || (tileB(b.t) - tileB(a.t)));
+  } else {
+    ordered.sort((a, b) => (a.pips - b.pips) || (tileA(a.t) - tileA(b.t)) || (tileB(a.t) - tileB(b.t)));
+  }
+
+  // Validate selected tile (for choosing Left vs Right when tile fits BOTH ends)
+  let activeSel = selIdx != null && selIdx >= 0 && selIdx < hand.length ? selIdx : null;
+  let selSides = activeSel != null && mine ? legalSides(S, hand[activeSel]) : [];
+  if (selSides.length < 2) { activeSel = null; selSides = []; }
+  const showDualSlots = activeSel != null && selSides.includes('L') && selSides.includes('R');
+
+  // Seat positions for opponents relative to viewer (meIdx)
+  const np = S.players.length;
+  const posMap = np === 2 ? ['top'] : np === 3 ? ['left', 'right'] : ['left', 'top', 'right'];
+  const oppSeatsHtml = [];
+  for (let off = 1; off < np; off++) {
+    const idx = (meIdx + off) % np;
+    const p = S.players[idx];
+    const pos = posMap[off - 1] || 'top';
+    const isTurn = play && idx === S.turn;
+    const aid = avatarIdOf(p);
+    const avBody = aid ? `<img class="sav-av" src="${CA}/avatars/${aid}.svg" alt="" draggable="false">` : esc((p.name || '?')[0].toUpperCase());
+    const sc = (S.scores && S.scores[p.id]) || 0;
+    const isPartner = team && p.team === me.team;
+    oppSeatsHtml.push(`<div class="dom-seat ${pos} ${isTurn ? 't' : ''} ${speakers.has(p.id) ? 'spk' : ''}" data-u="${p.id}">
+      <div class="dom-sav" style="--c:${colOf(p)}">${avBody}<span class="dom-scnt">${p.hand.length}</span>${isTurn ? '<span class="tcd" id="tseat" aria-hidden="true"></span>' : ''}</div>
+      <div class="dom-sinfo">
+        <span class="dom-snm">${esc(p.name)}</span>
+        <span class="dom-smeta">${team ? `<span class="dom-tbadge t${p.team}">${isPartner ? 'REKAN' : (p.team === 0 ? 'Tim A' : 'Tim B')}</span>` : ''}${target > 0 ? `<span class="dom-spts">${sc}/${target}</span>` : `<span>${p.hand.length} kartu</span>`}</span>
+      </div>
+    </div>`);
+  }
+
+  // Board Snake Chain Layout
+  const board = S.board || [];
+  let boardInnerHtml = '';
+  if (!board.length) {
+    const must = S.mustTile;
+    boardInnerHtml = `<div class="dom-empty">
+      <img src="${tileSvgUrl(must || '66', tileTh)}" alt="" draggable="false">
+      <b>${must ? `Pembuka Wajib: ${tileLabel(must)}` : 'Meja Siap Dibuka!'}</b>
+      <small>${mine ? (must ? `Ketuk kartu ${tileLabel(must)} di tanganmu untuk memulai ronde.` : 'Pilih kartu bebas dari tanganmu sebagai pembuka ronde.') : `Menunggu ${esc(cur.name)} meletakkan kartu pembuka…`}</small>
+    </div>`;
+  } else {
+    const layout = computeBoardLayout(
+      board,
+      S.anchorIdx || 0,
+      isPort,
+      showDualSlots ? { showL: true, showR: true, dbl: isDouble(hand[activeSel]), leftEnd: S.leftEnd, rightEnd: S.rightEnd } : null
+    );
+    const lastSeq = board.reduce((mx, x) => Math.max(mx, x.seq || 0), 0);
+    const tilesHtml = layout.tiles.map((t) => {
+      // Base sprite is vertical (U x L = 38 x 76). When rot is 90 or 270, center stays (cx, cy) and element is U x L rotated!
+      const isFresh = t.seq === lastSeq;
+      const x = t.cx - U / 2, y = t.cy - L / 2;
+      return `<div class="dom-btile ${isFresh ? 'fresh' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${U}px;height:${L}px;transform:rotate(${t.rot}deg)"><div class="dom-sp" style="${spriteCss(t.t, tileTh)}"></div></div>`;
+    }).join('');
+
+    const slotsHtml = layout.slots.map((sl) => {
+      const x = sl.cx - U / 2, y = sl.cy - L / 2;
+      const tf = `rotate(${sl.rot}deg)`;
+      const unrot = `rotate(${-sl.rot}deg)`;
+      const slotImg = sl.dbl ? `${BASE}/ui/svg/slot_drop_double.svg` : `${BASE}/ui/svg/slot_drop_valid.svg`;
+      return `<button type="button" class="dom-slot" onclick="A.domPlace(${activeSel},'${sl.side}')" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${U}px;height:${L}px;--slot-tf:${tf};transform:${tf}" aria-label="Pasang di ujung ${sl.side === 'L' ? 'Kiri' : 'Kanan'}">
+        <img src="${slotImg}" alt="" draggable="false">
+        <span class="dom-slot-lbl" style="--lbl-unrot:${unrot}">${esc(sl.label)}</span>
+      </button>`;
+    }).join('');
+
+    boardInnerHtml = `<div class="dom-stage" id="domStage" data-minx="${layout.bounds.minX}" data-maxx="${layout.bounds.maxX}" data-miny="${layout.bounds.minY}" data-maxy="${layout.bounds.maxY}">${tilesHtml}${slotsHtml}</div>`;
+  }
+
+  // End indicator pills & boneyard pill
+  const endsHtml = board.length ? `<div class="dom-hud-ends">
+    <span class="dom-end-chip"><img src="${BASE}/ui/svg/chain_end_left.svg" alt="" draggable="false"> Kiri <b>${S.leftEnd}</b></span>
+    <span class="dom-end-chip">Kanan <b>${S.rightEnd}</b> <img src="${BASE}/ui/svg/chain_end_right.svg" alt="" draggable="false"></span>
+  </div>` : '';
+
+  const boneHudHtml = (S.players.length < 4 || boneLen > 0) ? `<div class="dom-bone-pill ${needDraw ? 'need' : ''}">
+    <img src="${BASE}/ui/svg/boneyard_pile.svg" alt="" draggable="false">
+    <span>Cadangan: ${boneLen}</span>
+  </div>` : '';
+
+  // Status bubble (respects descMode: normal / short / off!)
+  const fullMsg = !play ? '' : mine
+    ? (showDualSlots ? `Kartu ${tileLabel(hand[activeSel])} cocok di kedua ujung! Pilih Pasang Kiri (${S.leftEnd}) atau Kanan (${S.rightEnd}).`
+      : S.mustTile && !board.length ? `Giliranmu! Wajib buka ronde dengan ${tileLabel(S.mustTile)}.`
+      : !board.length ? 'Giliranmu! Pilih kartu bebas untuk membuka ronde.'
+      : canPlayAny ? `Giliranmu! Sambung angka ${S.leftEnd} atau ${S.rightEnd}.`
+      : needDraw ? `Tidak ada kartu cocok · wajib ambil dari tumpukan cadangan (sisa ${boneLen}).`
+      : 'Tidak ada kartu cocok · tekan Lewat giliran.')
+    : `Giliran ${esc(cur.name)}…`;
+
+  const shortMsg = !play ? '' : mine
+    ? (showDualSlots ? `Pilih Kiri (${S.leftEnd}) / Kanan (${S.rightEnd})`
+      : S.mustTile && !board.length ? `Buka ${tileLabel(S.mustTile)}`
+      : canPlayAny ? `Giliranmu (${S.leftEnd} · ${S.rightEnd})`
+      : needDraw ? `Ambil cadangan (${boneLen})`
+      : 'Tekan Lewat')
+    : esc(cur.name);
+
+  const bubHtml = descMode === 'off' ? '' : `<div class="bub ${descMode === 'short' ? 'short' : ''}">
+    ${play ? '<div id="twarn" class="twarn-bar" hidden></div>' : ''}
+    <b>${descMode === 'short' ? shortMsg : fullMsg}</b>
+    ${descMode === 'normal' ? `<small>${esc(S.log || '')}</small>` : ''}
+    ${play ? '<div class="tbar" aria-hidden="true"><i id="tbarf"></i></div>' : ''}
+  </div>`;
+
+  // Action bar above player's hand
+  const myPips = handPips(hand);
+  const myScore = (S.scores && S.scores[pid]) || 0;
+  const actsHtml = `<div class="dom-acts">
+    ${showDualSlots ? `<button type="button" class="dom-act-btn side-btn" onclick="A.domPlace(${activeSel},'L')">${ic('arrow-left-bold')} Kiri (${S.leftEnd})</button><button type="button" class="dom-act-btn side-btn" onclick="A.domPlace(${activeSel},'R')">Kanan (${S.rightEnd}) ${ic('arrow-right-bold')}</button><button type="button" class="dom-act-btn util-btn" onclick="A.domCancel()">Batal</button>` : ''}
+    ${needDraw ? `<button type="button" class="dom-act-btn draw-btn" onclick="A.domDraw()"><img src="${BASE}/ui/svg/btn_boneyard_draw.svg" alt="" draggable="false"> Ambil Cadangan (${boneLen})</button>` : ''}
+    ${needPass ? `<button type="button" class="dom-act-btn pass-btn" onclick="A.domPass()"><img src="${BASE}/ui/svg/btn_pass_lewat.svg" alt="" draggable="false"> Lewat Giliran</button>` : ''}
+    <span class="dom-pip-badge" title="Total bulatan di tanganmu">Titik: <b>${myPips}</b>${target > 0 ? ` · Skor: <b>${myScore}/${target}</b>` : ''}</span>
+    <button type="button" class="dom-act-btn util-btn" onclick="A.domSort()" title="Urutkan kartu di tangan"><img src="${BASE}/ui/svg/btn_sort_pips.svg" alt="" draggable="false"> ${sortMode === 'balak' ? 'Balak' : 'Urut'}</button>
+  </div>`;
+
+  // Player hand tiles
+  const handHtml = ordered.map(({ t, idx, dbl }) => {
+    const sides = mine ? legalSides(S, t) : [];
+    const playable = sides.length > 0;
+    const isMust = playable && S.mustTile === t && !board.length;
+    const isSel = activeSel === idx;
+    const both = playable && sides.length === 2;
+    const cls = !mine ? '' : isSel ? 'on sel' : isMust ? 'on must' : playable ? 'on' : 'off';
+    return `<button type="button" class="dom-htile ${cls}" data-di="${idx}" onclick="A.domTap(${idx},this)" aria-label="Kartu ${tileLabel(t)}${dbl ? ' Balak' : ''}${playable ? ' bisa dimainkan' : ''}">
+      <div class="dom-sp" style="${spriteCss(t, tileTh)}"></div>
+      ${dbl ? `<img class="dom-balak-star" src="${BASE}/ui/svg/badge_balak_star.svg" alt="" draggable="false">` : ''}
+      ${both && !isSel ? '<span class="dom-both-tag">2 Ujung</span>' : ''}
+    </button>`;
+  }).join('');
+
+  // Finished Round / Match Victory Modal
+  let finHtml = '';
+  if (S.status === 'finished') {
+    const info = computeDominoBadges(S, pid);
+    const finBadgeIc = { crown: 'crown', flame: 'fire', bolt: 'flash', shield: 'shield-check', star: 'star' };
+    const badgesHtml = info.badges.length
+      ? `<div class="fbadges">${info.badges.map((b) => `<span class="fbadge ${b.tone}">${ic(finBadgeIc[b.icon] || 'star')} ${esc(b.label)}</span>`).join('')}</div>${info.highlight ? `<p class="fhi">${esc(info.highlight)}</p>` : ''}`
+      : '';
+    const meWon = info.viewerWon;
+    const fxImg = S.endReason === 'gaple' ? `${BASE}/fx/webp/fx_gaple.webp` : (meWon ? `${BASE}/fx/webp/fx_domino_win.webp` : `${IG}/hud_overlays/banner_defeat.svg`);
+    const title = S.matchOver
+      ? (meWon ? (team ? 'Tim Kamu Juara Domino 2v2!' : 'Kamu Juara Domino Gaple!') : `${esc(S.winner)} Juara Domino!`)
+      : (meWon ? `Menang Ronde ${S.round}! (+${S.roundPts} poin)` : `Ronde ${S.round} Dimenangkan ${esc(S.winner)}`);
+
+    const rowsHtml = S.players.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).map((p) => {
+      const pips = handPips(p.hand);
+      const sc = (S.scores && S.scores[p.id]) || 0;
+      const isWin = p.rank === 1;
+      const hasBm = (S.balakMati || []).some((x) => x.id === p.id);
+      const tilesMini = p.hand.length
+        ? p.hand.map((t) => `<span class="dom-mini-tile" style="${spriteCss(t, tileTh)}" title="${tileLabel(t)}"></span>`).join('')
+        : `<span class="mut" style="font-size:12px;font-weight:700;color:var(--G)">${ic('check-circle')} Kartu habis (Domino!)</span>`;
+      return `<li class="dom-fin-row ${isWin ? 'win' : ''}">
+        <div class="dom-fin-top">
+          ${rankBadge(p.rank || 1)}
+          <b>${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</b>
+          ${team ? `<span class="team-tag t${p.team}">${p.team === 0 ? 'Tim A' : 'Tim B'}</span>` : ''}
+          ${hasBm ? '<span class="dom-bm-pill">Balak Mati</span>' : ''}
+          <span class="dom-fin-pts">${pips} titik${target > 0 ? ` · ${sc}/${target}` : ''}</span>
+        </div>
+        <div class="dom-fin-tiles">${tilesMini}</div>
+      </li>`;
+    }).join('');
+
+    const solo = !!S.solo;
+    const isHost = S.host === pid;
+    const acts = isHost
+      ? `<div class="row" style="justify-content:center;flex-wrap:wrap">
+          ${!S.matchOver ? `<button class="p" data-sfx="none" onclick="A.nextRound(this)">${ic('play')} Ronde Berikutnya</button>` : ''}
+          <button class="${!S.matchOver ? '' : 'p'}" onclick="A.again()">${!S.matchOver ? (solo ? 'Atur Bot' : 'Ke Lobi') : 'Main Lagi'}</button>
+          <button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button>
+          <button onclick="A.leave()">${solo ? 'Keluar' : 'Tutup room'}</button>
+        </div>`
+      : `<p class="mut" style="font-size:13px;margin:0 0 8px">Menunggu host melanjutkan…</p>
+        <div class="row" style="justify-content:center;flex-wrap:wrap">
+          <button type="button" class="g" onclick="A.shareResult()">${ic('share-variant')} Bagikan Hasil</button>
+          <button onclick="A.leave()">Keluar</button>
+        </div>`;
+
+    finHtml = `<div class="ov" id="finov"><div>
+      <img class="finban" src="${fxImg}" alt="" draggable="false">
+      <h2 style="margin:0 0 5px">${title}</h2>
+      <p class="mut" style="margin:0 0 8px">${esc(S.log || '')}</p>
+      ${badgesHtml}
+      <ul class="dom-fin-list">${rowsHtml}</ul>
+      <div class="fin-acts">${acts}</div>
+    </div></div>`;
+  }
+
+  el.innerHTML = `<div class="dom-gm">
+    <div class="dom-tbg" aria-hidden="true"><img src="${tableBgUrl(tableTh, isPort)}" alt="" draggable="false"></div>
+    <div class="bar" id="gbar">${barInner}</div>
+    <div class="dom-arena" id="domArena">
+      <div class="dom-seats">${oppSeatsHtml.join('')}</div>
+      <div class="dom-board" id="domBoard">${boardInnerHtml}</div>
+      ${endsHtml}
+      ${boneHudHtml}
+    </div>
+    <div class="dom-me ${mine ? 't' : ''} desc-${descMode}" id="gme">
+      <div class="dom-mehead">${bubHtml}${play ? `<div id="ttimer" class="ttimer" aria-live="polite" title="Sisa waktu giliran">${ic('timer-outline')}<span></span></div>` : ''}</div>
+      ${actsHtml}
+      <div class="dom-handw"><div class="dom-hand">${handHtml}</div></div>
+    </div>
+  </div>
+  <div id="gmov">${finHtml}</div>`;
+
+  requestAnimationFrame(fitDominoBoard);
+}
+
+// ===== Domino In-Game Menu Customizer Snippet (Tile & Table themes) =====
+export function renderDominoMenuExtras(st) {
+  const curTileTh = getDomTileTheme(st);
+  const curTableTh = getDomTableTheme(st);
+  return `<section class="gm-card">
+    <div class="gm-ch">
+      <span class="gm-iic" style="background:linear-gradient(135deg,#0f9d58,#065f46);color:#fff"><i class="mdi mdi-palette-outline" aria-hidden="true"></i></span>
+      <span class="gm-itxt"><b>Tampilan Batu &amp; Meja Domino</b><small>Ganti tema batu &amp; alas meja secara langsung</small></span>
+    </div>
+    <div class="dom-pills" style="margin-bottom:7px">${DOM_TILE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTileTh === k ? 'sel' : ''}" onclick="A.domTileTheme('${k}',true)">${DOM_TILE_THEMES[k].n}</button>`).join('')}</div>
+    <div class="dom-pills">${DOM_TABLE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTableTh === k ? 'sel' : ''}" onclick="A.domTableTheme('${k}',true)">${DOM_TABLE_THEMES[k].n}</button>`).join('')}</div>
+  </section>`;
+}

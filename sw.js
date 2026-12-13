@@ -4,7 +4,7 @@
 // - ASSET_V: persistent static media cache (cards, tables, themes, avatars, icons, audio)
 //   preserved across code updates so images render instantly without re-downloading.
 
-const APP_V = 'uno-app-v88';
+const APP_V = 'uno-app-v89';
 const ASSET_V = 'uno-assets-v1';
 
 const APP_PRECACHE = [
@@ -13,6 +13,7 @@ const APP_PRECACHE = [
   './styles.css',
   './boot.js',
   './app.js',
+  './games/registry.js',
   './singleplayer.js',
   './guide.js',
   './poster.js',
@@ -54,7 +55,14 @@ function isStaticAssetPath(pathname) {
     pathname.endsWith('.wav') ||
     pathname.endsWith('.json')
   );
-  return isCardSvg || isAppIcon || isThemeAsset || isAudioAsset;
+  const isDominoAsset = pathname.includes('/card_plus_domino_assets/') && (
+    pathname.endsWith('.webp') ||
+    pathname.endsWith('.svg') ||
+    pathname.endsWith('.png') ||
+    pathname.endsWith('.wav') ||
+    pathname.endsWith('.json')
+  );
+  return isCardSvg || isAppIcon || isThemeAsset || isAudioAsset || isDominoAsset;
 }
 
 self.addEventListener('install', event => {

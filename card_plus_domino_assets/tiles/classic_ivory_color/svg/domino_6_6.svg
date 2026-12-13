@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" width="120" height="240"><defs>
+    <linearGradient id="df_classic_ivory_color_6_6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#EFE9DC"/>
+    </linearGradient></defs>
+  <!-- Tactile 3D stone thickness bottom edge -->
+  <rect x="4" y="12" width="112" height="224" rx="18" fill="#C9BFA9"/>
+  <!-- Main glossy tile face -->
+  <rect x="4" y="4" width="112" height="222" rx="18" fill="url(#df_classic_ivory_color_6_6)" stroke="#D8CFC0" stroke-width="3"/>
+  <!-- Soft top inner gloss rim -->
+  <path d="M 22 10 H 98" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  
+  <!-- Center divider bar -->
+  <line x1="16" y1="115" x2="104" y2="115" stroke="#B8AE9A" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Iconic brass/gold center spinner rivet -->
+  <circle cx="60" cy="115" r="5.5" fill="#E5B94C" stroke="#C9BFA9" stroke-width="1.2"/>
+  <circle cx="58.8" cy="113.8" r="2.2" fill="#FFF4B8"/>
+  <!-- Top half pips (a) & Bottom half pips (b) -->
+  <circle cx="39.8" cy="37.3" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="36.1" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="33.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="37.3" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="36.1" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="33.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="39.8" cy="62.2" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="61.0" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="58.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="62.2" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="61.0" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="58.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="39.8" cy="87.1" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="85.9" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="83.8" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="87.1" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="85.9" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="83.8" r="2.3" fill="#A78BFA" opacity="0.72"/>
+  <circle cx="39.8" cy="145.3" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="144.1" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="141.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="145.3" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="144.1" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="141.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="39.8" cy="170.2" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="169.0" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="166.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="170.2" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="169.0" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="166.9" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="39.8" cy="195.1" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="39.8" cy="193.9" r="8.2" fill="#2B194D"/><circle cx="37.6" cy="191.8" r="2.3" fill="#A78BFA" opacity="0.72"/><circle cx="80.2" cy="195.1" r="8.2" fill="#FFFFFF" opacity="0.65"/><circle cx="80.2" cy="193.9" r="8.2" fill="#2B194D"/><circle cx="78.1" cy="191.8" r="2.3" fill="#A78BFA" opacity="0.72"/></svg>
