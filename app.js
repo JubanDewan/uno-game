@@ -4,13 +4,13 @@ import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayer
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='91';
-let posterModP=null;
-const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).catch(e=>{posterModP=null;throw e}));
+const APP_VER='92';
+let posterModP=null,posterLoaded=false;
+const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
-const loadGuide=()=>guideModP||(guideModP=import('./guide.js?v='+APP_VER).then(m=>{guideMod=m;return m}).catch(e=>{guideModP=null;throw e}));
+const loadGuide=()=>guideModP||(guideModP=import('./guide.js?v='+APP_VER).then(m=>{guideMod=m;syncLoadModeUI();return m}).catch(e=>{guideModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
-const loadSingleplayer=()=>spModP||(spModP=import('./singleplayer.js?v='+APP_VER).then(m=>{spMod=m;return m}).catch(e=>{spModP=null;throw e}));
+const loadSingleplayer=()=>spModP||(spModP=import('./singleplayer.js?v='+APP_VER).then(m=>{spMod=m;syncLoadModeUI();return m}).catch(e=>{spModP=null;throw e}));
 let unoMod=null,domMod=null,domBotRunner=null,domSelIdx=null,lbGameFilter='all';
 const isDomino=s=>gameOfState(s)==='domino';
 const isSolo=()=>!!(S&&S.solo);
@@ -22,6 +22,7 @@ async function ensureGameMod(gameId){
     domMod=mod;
     mod.ui.preloadDominoAssets(mod.ui.getDomTileTheme(st));
   }
+  syncLoadModeUI();
   return mod
 }
 const soloHelpers=()=>({activeActor,isAlive,ok,face,cardValOf,isStackableFace,canStackOn,isHouseRules,isMercy,isFlip,isAllWild,isExpress,playMulti,drawCard,resolveRoulette,advWithExtra,touchTurn,LCOLS,DCOLS,COL});
@@ -190,6 +191,75 @@ function loadGfx(){
   return{q,amb:g&&g.amb!=null?!!g.amb:!!base.amb,anim:animDef,act:g&&g.act!=null?!!g.act:!!base.act,shad:g&&g.shad!=null?!!g.shad:!!base.shad,av:g&&g.av!=null?!!g.av:!!base.avOn}
 }
 let GFX=loadGfx();
+const LOAD_MODES={
+  all:{n:'Load All',d:'Default. Mengunduh semua modul (UNO, Domino, Bot, Panduan & Poster) otomatis saat pertama kali dibuka agar selalu instan.'},
+  lazy:{n:'Lazy + Preload',d:'Buka awal lebih ringan & hemat kuota. Modul dimuat saat dibutuhkan sambil dipreload diam-diam di latar belakang sesuai game aktif.'}
+};
+const LOAD_MODE_ORDER=['all','lazy'];
+let loadMode=(()=>{const v=st.get('cardplus_load_mode');return LOAD_MODES[v]?v:'all'})();
+let loadAllBusy=false,lazyPreloadId=null,lazyPreloadKind='';
+function countLoadedMods(){
+  let n=0;
+  if(unoMod)n++;
+  if(domMod)n++;
+  if(spMod)n++;
+  if(guideMod)n++;
+  if(posterLoaded)n++;
+  return{done:n,total:5};
+}
+function loadModeStatusText(){
+  const {done,total}=countLoadedMods();
+  if(done>=total)return `Status: Semua modul siap (${done}/${total}) · perpindahan instan.`;
+  if(loadMode==='all')return loadAllBusy?`Status: Mengunduh semua modul (${done}/${total})…`:`Status: ${done}/${total} modul termuat.`;
+  return `Status: ${done}/${total} modul termuat · background preload aktif untuk ${getGameMeta(activeGame).name}.`
+}
+function syncLoadModeUI(){
+  document.querySelectorAll('.lbtn').forEach(b=>{const on=b.dataset.lm===loadMode;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
+  const d=$('#loadd');if(d)d.textContent=LOAD_MODES[loadMode].d;
+  const s=$('#loadst');if(s)s.textContent=loadModeStatusText()
+}
+function cancelLazyPreload(){
+  if(lazyPreloadId==null)return;
+  if(lazyPreloadKind==='ric'&&typeof cancelIdleCallback==='function')cancelIdleCallback(lazyPreloadId);
+  else clearTimeout(lazyPreloadId);
+  lazyPreloadId=null;lazyPreloadKind=''
+}
+function runIdle(fn,timeout=2200,fallbackMs=900){
+  if(typeof requestIdleCallback==='function'){
+    lazyPreloadKind='ric';
+    lazyPreloadId=requestIdleCallback(()=>{lazyPreloadId=null;lazyPreloadKind='';fn()},{timeout})
+  }else{
+    lazyPreloadKind='to';
+    lazyPreloadId=setTimeout(()=>{lazyPreloadId=null;lazyPreloadKind='';fn()},fallbackMs)
+  }
+}
+function loadAllModules(){
+  cancelLazyPreload();
+  loadAllBusy=true;syncLoadModeUI();
+  return Promise.allSettled([
+    ...GAME_ORDER.map(g=>ensureGameMod(g)),
+    loadSingleplayer(),
+    loadGuide(),
+    loadPoster()
+  ]).finally(()=>{loadAllBusy=false;syncLoadModeUI()})
+}
+function scheduleLazyPreload(gameId=activeGame){
+  cancelLazyPreload();
+  if(loadMode!=='lazy')return;
+  const gid=normalizeGameId(gameId);
+  runIdle(()=>{
+    if(loadMode!=='lazy')return;
+    ensureGameMod(gid).then(()=>{
+      if(loadMode==='lazy'&&gid==='uno'&&!spMod){
+        runIdle(()=>{if(loadMode==='lazy')loadSingleplayer().catch(()=>{})},2600,1200)
+      }
+    }).catch(()=>{})
+  },2200,900)
+}
+function startModuleLoading(){
+  if(loadMode==='all')loadAllModules();
+  else scheduleLazyPreload(activeGame)
+}
 const DESC_MODES={
   normal:{n:'Normal',d:'Tampilkan info giliran dan riwayat aksi lengkap seperti saat ini.'},
   short:{n:'Ringkas',d:'Persingkat status bawah menjadi 1 baris tanpa riwayat panjang.'},
@@ -1032,6 +1102,7 @@ const A=window.A={
     const ng=normalizeGameId(g);
     if(ng===activeGame)return;
     activeGame=ng;st.set('cardplus_game',ng);
+    if(loadMode==='lazy')scheduleLazyPreload(ng);
     sfx('select');renderNow()
   },
   openCatalog:openGameCatalog,
@@ -3406,6 +3477,10 @@ function openSettings(){
   <p id="gfxd" class="mut" style="font-size:12px;margin:4px 0 8px">${td}</p>
   <label class="mut">Animasi &amp; elemen visual (hemat performa)</label>
   <div class="gtogs">${[['amb','Latar animasi &amp; kartu terbang'],['anim','Animasi transisi &amp; kartu'],['act','Efek komik, panah &amp; emote'],['shad','Bayangan, blur &amp; kilau UI'],['av','Avatar karakter bergambar']].map(([k,l])=>`<button type="button" class="gtog ${GFX[k]?'on':''}" data-gt="${k}" aria-pressed="${!!GFX[k]}" onclick="A.gfxTog('${k}')"><span>${l}</span><em>${GFX[k]?'Nyala':'Mati'}</em></button>`).join('')}</div>
+  <label class="mut">Mode pemuatan modul game</label>
+  <div class="swseg2" role="group" aria-label="Mode pemuatan modul game">${LOAD_MODE_ORDER.map(k=>`<button type="button" class="gbtn lbtn ${loadMode===k?'sel':''}" data-lm="${k}" aria-pressed="${loadMode===k}" onclick="A.loadMode('${k}')">${LOAD_MODES[k].n}</button>`).join('')}</div>
+  <p id="loadd" class="mut" style="font-size:12px;margin:4px 0 2px">${LOAD_MODES[loadMode].d}</p>
+  <p id="loadst" class="mut" style="font-size:11.5px;margin:0 0 8px;font-weight:700">${loadModeStatusText()}</p>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
   <label class="mut">Deskripsi di bawah layar saat bermain</label>
   <div class="dseg" role="group" aria-label="Tampilan deskripsi bawah layar">${DESC_ORDER.map(k=>`<button type="button" class="gbtn dbtn ${descMode===k?'sel':''}" data-dm="${k}" aria-pressed="${descMode===k}" onclick="A.descMode('${k}')">${DESC_MODES[k].n}</button>`).join('')}</div>
@@ -3587,6 +3662,19 @@ Object.assign(A,{
     document.querySelectorAll('.dbtn').forEach(b=>{const on=b.dataset.dm===m;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))});
     const d=$('#descd');if(d)d.textContent=DESC_MODES[m].d;
     if(room&&S&&S.status==='playing')renderNow()
+  },
+  loadMode(m){
+    if(!LOAD_MODES[m])return;
+    const changed=loadMode!==m;
+    loadMode=m;st.set('cardplus_load_mode',m);
+    syncLoadModeUI();
+    if(m==='all'){
+      loadAllModules();
+      if(changed)toast('Mode Load All aktif · mengunduh semua modul permainan','ok')
+    }else{
+      scheduleLazyPreload(activeGame);
+      if(changed)toast('Mode Lazy + Preload aktif · berlaku penuh saat muat ulang','ok')
+    }
   },
   swapSet(k,v){
     if(k==='swapStyle'&&!SWAP_STYLES[v])return;
@@ -4285,4 +4373,4 @@ async function connect(){
   }
   sdkMsg='Memeriksa login…';stat();startAuth()
 }
-A.retry=connect;connect();
+A.retry=connect;startModuleLoading();connect();
