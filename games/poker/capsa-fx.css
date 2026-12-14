@@ -105,8 +105,10 @@
   border:3px solid rgba(255,244,196,.9);
   pointer-events:none;
   z-index:56;
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.32);
   will-change:transform,opacity;
-  animation:cfxRippleWave var(--rdur,460ms) cubic-bezier(.16,1,.3,1) var(--rdel,0ms) forwards;
+  animation:cfxRippleWave var(--rdur,460ms) cubic-bezier(.16,1,.3,1) var(--rdel,0ms) both;
 }
 .cfx-ripple.gold{
   border-color:rgba(255,212,71,.96);
@@ -119,7 +121,8 @@
   border-width:4px;
 }
 @keyframes cfxRippleWave{
-  0%{transform:translate(-50%,-50%) scale(.32);opacity:.96}
+  0%{transform:translate(-50%,-50%) scale(.32);opacity:0}
+  8%{transform:translate(-50%,-50%) scale(.42);opacity:.96}
   55%{opacity:.68}
   100%{transform:translate(-50%,-50%) scale(2.85);opacity:0}
 }

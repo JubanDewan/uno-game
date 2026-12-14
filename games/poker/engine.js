@@ -319,16 +319,34 @@ export function beats(candidate, tableCombo) {
   return cmpArr(candidate.cmp, tableCombo.cmp) > 0;
 }
 
-export function nextSeatIdx(s, fromIdx = s.turn) {
-  const n = (s && s.players && s.players.length) || 4;
-  const dir = (s && s.dir === -1) ? -1 : 1;
-  return (fromIdx + dir + n) % n;
+export const isActive = (p) => Boolean(p && !p.w && !p.rank);
+
+export function activePlayers(s) {
+  return (s && Array.isArray(s.players)) ? s.players.filter(isActive) : [];
 }
 
-export function isOneCardDanger(s) {
-  if (!s || s.status !== 'playing' || !Array.isArray(s.players) || s.players.length < 2) return false;
-  const nxt = s.players[nextSeatIdx(s, s.turn)];
-  return !!(nxt && !nxt.w && Array.isArray(nxt.hand) && nxt.hand.length === 1);
+function nextRank(s) {
+  return Math.max(0, ...(s && Array.isArray(s.players) ? s.players.map((q) => q.rank || 0) : [0])) + 1;
+}
+
+export function nextSeatIdx(s, fromIdx = s.turn) {
+  const n = (s && s.players && s.players.length) || 0;
+  if (!n) return 0;
+  const dir = (s && s.dir === -1) ? -1 : 1;
+  let i = fromIdx;
+  for (let step = 0; step < n; step++) {
+    i = ((i + dir) % n + n) % n;
+    if (isActive(s.players[i])) return i;
+  }
+  return ((fromIdx + dir) % n + n) % n;
+}
+
+export function passesNeededToClear(s) {
+  const alive = activePlayers(s);
+  if (alive.length <= 1) return 1;
+  const owner = s && s.table ? s.players.find((x) => x.id === s.table.by) : null;
+  const ownerAlive = owner ? isActive(owner) : false;
+  return ownerAlive ? Math.max(1, alive.length - 1) : alive.length;
 }
 
 export function highestCardInHand(hand) {
@@ -371,16 +389,6 @@ export function validatePlay(s, playerHand, selectedCards) {
     }
     if (!beats(combo, s.table.combo)) {
       return { ok: false, reason: `${combo.shortLabel} belum cukup kuat mengalahkan ${s.table.combo.shortLabel} di meja.` };
-    }
-  }
-  // Aturan Peringatan Satu Kartu: jika pemain tepat berikutnya sisa 1 kartu & main Single -> wajib kartu tunggal tertinggi!
-  if (combo.size === 1 && isOneCardDanger(s)) {
-    const top = highestCardInHand(playerHand);
-    if (top && selectedCards[0] !== top) {
-      return {
-        ok: false,
-        reason: `Peringatan 1 Kartu! Lawan berikutnya sisa 1 kartu — jika main Single, wajib keluarkan kartu tertinggimu (${cardLabel(top)})!`
-      };
     }
   }
   return { ok: true, combo };
@@ -520,7 +528,7 @@ export function deal(s, keepScores = false, seed = null, actorId = null) {
 export function playCards(s, selectedCards, actorId = null) {
   if (!s || s.status !== 'playing') return false;
   const p = s.players[s.turn];
-  if (!p) return false;
+  if (!p || !isActive(p)) return false;
   if (actorId && p.id !== actorId) throw 'Bukan giliranmu';
 
   const check = validatePlay(s, p.hand, selectedCards);
@@ -547,20 +555,58 @@ export function playCards(s, selectedCards, actorId = null) {
   if (combo.type === 'fourofakind') ps.four++;
   if (combo.cards.includes('2S')) ps.played2S++;
 
-  const isWin = p.hand.length === 0;
-  s.lastMove = { type: 'play', by: p.id, byName: p.name, cards: combo.cards, comboType: combo.type, cat: combo.cat || 0, label: combo.shortLabel, isWin, seq: nextSeq };
+  // Check if player emptied hand: assign rank; continue round while >= 2 active players remain!
+  if (p.hand.length === 0) {
+    p.rank = nextRank(s);
+    p.l = 0;
+    const rest = activePlayers(s);
+    const endsRound = rest.length <= 1;
+    s.lastMove = {
+      type: 'play',
+      by: p.id,
+      byName: p.name,
+      cards: combo.cards,
+      comboType: combo.type,
+      cat: combo.cat || 0,
+      label: combo.shortLabel,
+      isWin: endsRound,
+      finishedRank: p.rank,
+      seq: nextSeq
+    };
+    if (endsRound) {
+      finishRound(s);
+      return true;
+    }
+    s.lastFx = {
+      type: 'rank',
+      label: p.rank === 1 ? 'JUARA #1!' : `SELESAI #${p.rank}!`,
+      by: p.id,
+      rank: p.rank,
+      seq: nextSeq
+    };
+    s.log = `${p.name} HABIS KARTU dan selesai di Peringkat #${p.rank}! Permainan berlanjut (${rest.length} pemain tersisa).`;
+    s.turn = nextSeatIdx(s, s.turn);
+    touchTurn(s);
+    return true;
+  }
+
+  s.lastMove = {
+    type: 'play',
+    by: p.id,
+    byName: p.name,
+    cards: combo.cards,
+    comboType: combo.type,
+    cat: combo.cat || 0,
+    label: combo.shortLabel,
+    isWin: false,
+    finishedRank: 0,
+    seq: nextSeq
+  };
   s.lastFx = (combo.type === 'royalflush' || combo.type === 'straightflush' || combo.type === 'fourofakind' || combo.type === 'fullhouse')
     ? { type: combo.type, label: combo.shortLabel, by: p.id, seq: nextSeq }
     : null;
 
-  // Check win condition (hand empty!)
-  if (p.hand.length === 0) {
-    finishRound(s, p);
-    return true;
-  }
-
-  const warnOne = p.hand.length === 1 ? ' · SISA 1 KARTU!' : '';
-  s.log = `${p.name} membanting ${combo.label}${warnOne}`;
+  s.log = `${p.name} membanting ${combo.label}`;
   s.turn = nextSeatIdx(s, s.turn);
   touchTurn(s);
   return true;
@@ -569,10 +615,11 @@ export function playCards(s, selectedCards, actorId = null) {
 export function passTurn(s, actorId = null) {
   if (!s || s.status !== 'playing') return false;
   const p = s.players[s.turn];
-  if (!p) return false;
+  if (!p || !isActive(p)) return false;
   if (actorId && p.id !== actorId) throw 'Bukan giliranmu';
   if (!s.table || s.must3D) throw 'Kamu sedang memegang kontrol meja — tidak bisa Pass!';
 
+  const need = passesNeededToClear(s);
   s.passCount = (s.passCount || 0) + 1;
   if (!Array.isArray(s.passedIds)) s.passedIds = [];
   if (!s.passedIds.includes(p.id)) s.passedIds.push(p.id);
@@ -580,71 +627,88 @@ export function passTurn(s, actorId = null) {
 
   const ownerId = s.table.by;
   const ownerIdx = s.players.findIndex((x) => x.id === ownerId);
+  const ownerAlive = ownerIdx >= 0 && isActive(s.players[ownerIdx]);
 
-  // 3 players passed consecutively -> New Table Control!
-  if (s.passCount >= s.players.length - 1) {
-    const owner = s.players[ownerIdx >= 0 ? ownerIdx : nextSeatIdx(s, s.turn)];
+  // All remaining active opponents passed -> New Table Control!
+  if (s.passCount >= need) {
+    const nextCtrlIdx = ownerAlive ? ownerIdx : nextSeatIdx(s, ownerIdx >= 0 ? ownerIdx : s.turn);
+    const owner = s.players[nextCtrlIdx] || s.players[0];
     const prevPile = (s.history && s.history.length) ? s.history.slice(-6) : (s.table ? [s.table] : []);
     s.table = null;
     s.history = [];
     s.passCount = 0;
     s.passedIds = [];
-    s.turn = ownerIdx >= 0 ? ownerIdx : nextSeatIdx(s, s.turn);
+    s.turn = nextCtrlIdx;
     s.lastMove = { type: 'clear', by: p.id, nextBy: owner.id, nextByName: owner.name, clearedCount: prevPile.length, seq: (s.tSeq || 0) + 1 };
     s.lastFx = { type: 'clear', label: 'KONTROL MEJA BARU', by: owner.id, seq: (s.tSeq || 0) + 1 };
-    s.log = `Semua lawan Pass! ${owner.name} memegang kontrol meja baru (bebas keluar kartu).`;
+    s.log = `Semua lawan aktif Pass! ${owner.name} memegang kontrol meja baru (bebas keluar kartu).`;
     touchTurn(s);
     return true;
   }
 
   s.lastMove = { type: 'pass', by: p.id, seq: (s.tSeq || 0) + 1 };
   s.lastFx = { type: 'pass', label: 'PASS', by: p.id, seq: (s.tSeq || 0) + 1 };
-  s.log = `${p.name} memilih Pass (${s.passCount}/${s.players.length - 1})`;
+  s.log = `${p.name} memilih Pass (${s.passCount}/${need})`;
   s.turn = nextSeatIdx(s, s.turn);
   touchTurn(s);
   return true;
 }
 
-function finishRound(s, winner) {
-  s.status = 'finished';
-  s.winner = winner.name;
-  s.penalties = {};
-  let totalPen = 0;
-
-  const losers = s.players.filter((x) => x.id !== winner.id);
-  losers.forEach((p) => {
-    const pen = calcPenalty(p.hand.length);
-    s.penalties[p.id] = { rem: p.hand.length, mult: pen.mult, pts: pen.pts };
-    totalPen += pen.pts;
-  });
-  s.penalties[winner.id] = { rem: 0, mult: 0, pts: 0, gain: totalPen };
-  s.roundPts = totalPen;
-
-  if (!s.scores) s.scores = {};
-  s.scores[winner.id] = (s.scores[winner.id] || 0) + totalPen;
-  losers.forEach((p) => {
-    const pen = s.penalties[p.id].pts;
-    s.scores[p.id] = (s.scores[p.id] || 0) - pen;
-  });
-
-  // Assign ranks 1..4 (winner = 1; losers sorted by fewest remaining cards, then lowest top card)
-  winner.rank = 1;
-  winner.l = 0;
-  losers.sort((a, b) => {
+function finishRound(s) {
+  // Rank any remaining active player(s) at the end (sorted by fewest cards, then lowest top card)
+  const rest = activePlayers(s).sort((a, b) => {
     if (a.hand.length !== b.hand.length) return a.hand.length - b.hand.length;
     const ha = highestCardInHand(a.hand), hb = highestCardInHand(b.hand);
     return (ha ? cardVal(ha) : 0) - (hb ? cardVal(hb) : 0);
   });
-  losers.forEach((p, idx) => {
-    p.rank = idx + 2;
+  rest.forEach((p) => {
+    p.rank = nextRank(s);
     p.l = 1;
   });
 
-  const tripleVictims = losers.filter((p) => p.hand.length >= 13).length;
-  const doubleVictims = losers.filter((p) => p.hand.length >= 10 && p.hand.length <= 12).length;
-  const extraTxt = tripleVictims > 0 ? ` · ${tripleVictims} lawan kena ×3!` : doubleVictims > 0 ? ` · ${doubleVictims} lawan kena ×2!` : '';
-  s.log = `${winner.name} HABIS KARTU dan menang Ronde ${s.round}! (+${totalPen} poin${extraTxt})`;
-  s.lastFx = { type: 'win', label: 'MENANG!', by: winner.id, seq: (s.tSeq || 0) + 1 };
+  const ranked = s.players.filter((x) => !x.w && x.rank).sort((a, b) => a.rank - b.rank);
+  const winner = ranked[0] || s.players[0];
+  if (winner) {
+    winner.rank = 1;
+    winner.l = 0;
+  }
+
+  s.status = 'finished';
+  s.winner = winner ? winner.name : '';
+  s.penalties = {};
+  let totalPen = 0;
+
+  s.players.forEach((p) => {
+    if (winner && p.id === winner.id) return;
+    if (p.hand.length > 0) {
+      const pen = calcPenalty(p.hand.length);
+      s.penalties[p.id] = { rem: p.hand.length, mult: pen.mult, pts: pen.pts };
+      totalPen += pen.pts;
+      p.l = 1;
+    } else {
+      s.penalties[p.id] = { rem: 0, mult: 0, pts: 0, safe: true };
+      p.l = 0;
+    }
+  });
+  if (winner) {
+    s.penalties[winner.id] = { rem: 0, mult: 0, pts: 0, gain: totalPen };
+  }
+  s.roundPts = totalPen;
+
+  if (!s.scores) s.scores = {};
+  if (winner) s.scores[winner.id] = (s.scores[winner.id] || 0) + totalPen;
+  s.players.forEach((p) => {
+    if (winner && p.id === winner.id) return;
+    const pen = (s.penalties[p.id] && s.penalties[p.id].pts) || 0;
+    if (pen > 0) s.scores[p.id] = (s.scores[p.id] || 0) - pen;
+  });
+
+  const lastLosers = s.players.filter((p) => p.hand.length > 0);
+  const tripleVictims = lastLosers.filter((p) => p.hand.length >= 13).length;
+  const doubleVictims = lastLosers.filter((p) => p.hand.length >= 10 && p.hand.length <= 12).length;
+  const extraTxt = tripleVictims > 0 ? ` · ${tripleVictims} kena ×3!` : doubleVictims > 0 ? ` · ${doubleVictims} kena ×2!` : '';
+  s.log = `${s.winner} JUARA #1 Ronde ${s.round}! (+${totalPen} poin${extraTxt})`;
+  s.lastFx = { type: 'win', label: 'RONDE SELESAI!', by: winner ? winner.id : '', seq: (s.tSeq || 0) + 1 };
   touchTurn(s);
 }
 
@@ -835,11 +899,23 @@ export function removeP(s, id) {
     return true;
   }
   if (s.status === 'playing') {
-    // Capsa Banting requires 4 players — if someone quits mid-round, end round gracefully
-    s.status = 'finished';
-    s.winner = s.players.length ? s.players[0].name : nm;
-    s.log = `${nm} keluar dari meja · ronde Capsa Banting dihentikan.`;
-    s.players.forEach((p, idx) => { p.rank = idx + 1; });
+    if (s.host === id && s.players.length) s.host = s.players[0].id;
+    const rest = activePlayers(s);
+    if (rest.length <= 1) {
+      finishRound(s);
+      s.log = `${nm} keluar dari meja · ronde Capsa Banting selesai.`;
+    } else {
+      if (s.turn >= s.players.length) s.turn = 0;
+      if (!isActive(s.players[s.turn])) s.turn = nextSeatIdx(s, s.turn);
+      if (s.table && s.passCount >= passesNeededToClear(s)) {
+        s.table = null;
+        s.history = [];
+        s.passCount = 0;
+        s.passedIds = [];
+      }
+      s.log = `${nm} keluar dari meja · permainan berlanjut (${rest.length} pemain aktif).`;
+      touchTurn(s);
+    }
   }
   return true;
 }
@@ -865,7 +941,9 @@ export function computePokerBadges(s, viewerId) {
   else if (st.passes === 0 && viewerWon) badges.push({ label: 'Tanpa Pass!', icon: 'shield', tone: 'green' });
 
   const hi = viewerWon
-    ? `Kamu menang Ronde ${s.round} dan meraih +${s.roundPts || 0} poin!`
-    : `${s.winner || 'Pemenang'} menghabiskan seluruh ${s.cardsPerPlayer || 13} kartu terlebih dahulu.`;
+    ? `Kamu Juara #1 Ronde ${s.round} dan meraih +${s.roundPts || 0} poin!`
+    : me && me.rank > 1 && !me.l
+      ? `Kamu selesai aman di Peringkat #${me.rank} tanpa penalti!`
+      : `${s.winner || 'Pemenang'} menjadi Juara #1 Ronde ${s.round}.`;
   return { badges: badges.slice(0, 3), highlight: hi, viewerWon };
 }

@@ -34,7 +34,8 @@
 .pk-seat{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;background:rgba(16,22,38,.8);border:2.5px solid var(--ol);box-shadow:0 3px 0 var(--ol),0 6px 14px rgba(0,0,0,.32);color:#fff;max-width:176px;transition:transform .22s var(--spring),border-color .18s}
 .pk-seat.t{border-color:var(--Y);background:rgba(36,24,0,.92);transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,212,71,.36),0 4px 0 var(--ol)}
 .pk-seat.passed{opacity:.68}
-.pk-seat.one-warn{border-color:#ff4d4f;box-shadow:0 0 0 3px rgba(255,77,79,.45),0 4px 0 var(--ol)}
+.pk-seat.done{opacity:.82;border-color:#ffd447;background:rgba(28,36,24,.88)}
+.pk-seat.done .pk-scnt{background:#ffd447;color:#241700}
 .pk-seat.opener-glow{border-color:#ffd447!important;box-shadow:0 0 0 4px rgba(255,212,71,.58),0 0 22px rgba(255,212,71,.65),0 4px 0 var(--ol)!important}
 .pk-seat.throwing{border-color:#5dff98!important;box-shadow:0 0 0 4px rgba(93,255,152,.55),0 0 20px rgba(93,255,152,.5),0 4px 0 var(--ol)!important}
 .pk-seat.throwing .pk-sav{animation:pkSeatThrow .46s var(--spring)}
@@ -51,14 +52,13 @@
 .pk-sav img.sav-av{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .pk-seat.t .pk-sav::after{content:'';position:absolute;inset:-6px;border-radius:50%;background:url(../../card_plus_ingame_assets/svg/table_zones/turn_timer_ring.svg) center/contain no-repeat;animation:spin 2.2s linear infinite;z-index:-1}
 .pk-scnt{position:absolute;top:-6px;right:-7px;min-width:21px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:#182038;border:2px solid var(--ol);font:800 11px/1 var(--fd);display:grid;place-items:center}
-.pk-seat.one-warn .pk-scnt{background:#ef3b3f;color:#fff;animation:pkPulse .85s ease-in-out infinite alternate}
 .pk-sinfo{min-width:0;display:flex;flex-direction:column;line-height:1.15}
 .pk-snm{font:700 11.5px/1.15 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .pk-seat.left .pk-snm,.pk-seat.right .pk-snm{max-width:62px;font-size:10.5px}
 .pk-smeta{display:flex;align-items:center;gap:4px;font:700 10px/1.1 var(--fb);color:rgba(255,255,255,.8);margin-top:2px;justify-content:center;flex-wrap:wrap}
 .pk-spts{color:#ffd447;font-weight:800}
 .pk-pass-tag{padding:1px 6px;border-radius:999px;background:#475569;color:#fff;border:1.5px solid var(--ol);font:800 9px/1.1 var(--fd)}
-.pk-1c-tag{padding:1px 6px;border-radius:999px;background:#ef3b3f;color:#fff;border:1.5px solid var(--ol);font:800 9px/1.1 var(--fd);animation:pkPulse .85s ease-in-out infinite alternate}
+.pk-done-tag{padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#ffd447,#f59e0b);color:#241700;border:1.5px solid var(--ol);font:800 9px/1.1 var(--fd)}
 @keyframes pkPulse{from{transform:scale(1)}to{transform:scale(1.09)}}
 
 /* Center Trick Stack (Cards Pile Up During Active Trick & Sweep Clear On Reset) */
@@ -99,7 +99,9 @@
 .pk-peek-cap{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pk-peek-cap b{font:800 13px/1.2 var(--fd);color:#ffd447}
 .pk-peek-cap small{font:500 10.8px/1.3 var(--fb);color:rgba(255,255,255,.8)}
-.pk-danger-ban{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:2px solid var(--ol);font:800 11px/1.15 var(--fd);box-shadow:0 2px 0 var(--ol);animation:pkPulse .9s ease-in-out infinite alternate}
+.pk-done-banner{margin:auto;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:16px;background:rgba(16,22,38,.88);border:2.5px solid var(--Y);color:#fff;font:600 13px/1.25 var(--fb);box-shadow:0 4px 0 var(--ol)}
+.pk-done-banner .mdi{font-size:20px;color:#ffd447;flex:none}
+.pk-done-banner b{font-family:var(--fd);color:#ffd447}
 
 /* Combo FX Banner Pop */
 .pk-fx-pop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:18;pointer-events:none;padding:9px 20px;border-radius:999px;border:3px solid var(--ol);background:linear-gradient(135deg,#ffd447 0%,#ff7b00 100%);color:#241400;font:900 20px/1 var(--fd);letter-spacing:.6px;box-shadow:0 6px 0 var(--ol),0 14px 28px rgba(0,0,0,.45);white-space:nowrap;animation:afxPop 1.15s var(--eo) forwards}
@@ -156,6 +158,7 @@
 .pk-pen-pill.m1{background:#475569;color:#fff}
 .pk-pen-pill.m2{background:#f59e0b;color:#241700}
 .pk-pen-pill.m3{background:#dc2626;color:#fff}
+.pk-pen-pill.safe{background:#0ea5e9;color:#fff}
 .pk-pen-pill.w{background:#16a34a;color:#fff}
 .pk-fin-cards{display:flex;align-items:center;overflow-x:auto;padding:2px 0}
 .pk-fin-cards img{width:28px;height:42px;margin-left:-8px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));flex:none}

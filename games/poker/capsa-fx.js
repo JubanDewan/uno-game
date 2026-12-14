@@ -1,20 +1,20 @@
 // Card+ Poker (Capsa Banting) — 4-Tier 3D Luxury Throw Choreography & Single-Canvas 2D Particle Engine
 // Zero external URLs. Pure GPU transforms/opacity + capped DPR Canvas 2D with zero idle CPU/GPU usage.
-import { cardRank, cardLabel, cardSvgUrl } from './engine.js?v=99';
-import { capsaAudio } from './capsa-sfx-local.js?v=99';
+import { cardRank, cardLabel, cardSvgUrl } from './engine.js?v=100';
+import { capsaAudio } from './capsa-sfx-local.js?v=100';
 
 // ===== 1. Tier Detection (normal | fan | heavy | legendary) =====
-export function detectCapsaTier({ cards = [], comboType = '', cat = 0, isWin = false } = {}) {
+export function detectCapsaTier({ cards = [], comboType = '', cat = 0, isWin = false, finishedRank = 0 } = {}) {
   const safeCards = Array.isArray(cards) ? cards : [];
   const type = String(comboType || '').toLowerCase();
   const hasTwo = safeCards.some((c) => cardRank(c) === '2');
 
-  if (isWin || type === 'royalflush' || type === 'straightflush') {
-    let bannerText = 'MENANG RONDE!';
+  if (isWin || finishedRank > 0 || type === 'royalflush' || type === 'straightflush') {
+    let bannerText = finishedRank === 1 ? 'JUARA #1!' : finishedRank > 1 ? `SELESAI #${finishedRank}!` : 'MENANG RONDE!';
     if (type === 'royalflush') bannerText = 'ROYAL FLUSH!';
     else if (type === 'straightflush') bannerText = 'STRAIGHT FLUSH!';
-    else if (type === 'fourofakind') bannerText = 'FOUR OF A KIND · MENANG!';
-    else if (type === 'fullhouse') bannerText = 'FULL HOUSE · MENANG!';
+    else if (type === 'fourofakind') bannerText = finishedRank === 1 ? 'FOUR OF A KIND · #1!' : 'FOUR OF A KIND · SELESAI!';
+    else if (type === 'fullhouse') bannerText = finishedRank === 1 ? 'FULL HOUSE · #1!' : 'FULL HOUSE · SELESAI!';
     return { tier: 'legendary', bannerText, isSpecialGold: true };
   }
 
@@ -328,6 +328,7 @@ export function playCapsaThrowFX({
   comboType = '',
   cat = 0,
   isWin = false,
+  finishedRank = 0,
   pid = '',
   localRects = null,
   localFallback = null,
@@ -339,7 +340,7 @@ export function playCapsaThrowFX({
   if (!byId || !Array.isArray(cards) || !cards.length) return null;
 
   capsaAudio.sync(audioMuted, audioVolume);
-  const { tier, bannerText, isSpecialGold } = detectCapsaTier({ cards, comboType, cat, isWin });
+  const { tier, bannerText, isSpecialGold } = detectCapsaTier({ cards, comboType, cat, isWin, finishedRank });
   const isMe = byId === pid;
   const reduced = !animOn || prefersReducedMotion();
 

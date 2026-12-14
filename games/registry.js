@@ -57,7 +57,7 @@ export const GAMES = {
     shortName: 'Poker',
     badge: '2–4 Pemain',
     tagline: '52 kartu remi klasik · Capsa Banting (2–4 pemain, 13/17 kartu)',
-    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Mode Capsa Banting mendukung 2–4 pemain (standar 13 kartu + intip sisa tertutup, atau variasi 17 kartu khusus 3 pemain), pembuka kartu terendah, 5 kombinasi lima kartu, peringatan 1 kartu, dan penalti ×2/×3.',
+    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Mode Capsa Banting mendukung 2–4 pemain (standar 13 kartu + intip sisa tertutup, atau variasi 17 kartu khusus 3 pemain), pembuka kartu terendah, 5 kombinasi lima kartu, permainan berlanjut multi-peringkat, dan penalti ×2/×3.',
     icon: 'cards-spade',
     thumb: 'poker_cards_assets/svg/spades_A.svg',
     accent: 'poker',
@@ -128,7 +128,7 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '99') {
+export function loadGameModule(gameId, ver = '100') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {

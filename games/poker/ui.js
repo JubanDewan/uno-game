@@ -10,12 +10,12 @@ import {
   cardFullName,
   sortCards,
   validatePlay,
-  isOneCardDanger,
-  highestCardInHand,
+  activePlayers,
+  passesNeededToClear,
   computePokerBadges
-} from './engine.js?v=99';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=99';
-import { playCapsaThrowFX, showCapsaStatusBanner, cleanupCapsaFX, detectCapsaTier } from './capsa-fx.js?v=99';
+} from './engine.js?v=100';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=100';
+import { playCapsaThrowFX, showCapsaStatusBanner, cleanupCapsaFX, detectCapsaTier } from './capsa-fx.js?v=100';
 
 export const POKER_BACKS = {
   back_red: { n: 'Merah Kasino', url: 'poker_cards_assets/svg/back_red.svg' },
@@ -381,6 +381,7 @@ export function playPokerThrowAnim({
   comboType = '',
   cat = 0,
   isWin = false,
+  finishedRank = 0,
   pid = '',
   animOn = true,
   fxAct = true,
@@ -398,6 +399,7 @@ export function playPokerThrowAnim({
     comboType,
     cat,
     isWin,
+    finishedRank,
     pid,
     localRects,
     localFallback,
@@ -444,14 +446,13 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
   const meIdx = Math.max(0, S.players.findIndex((p) => p.id === pid));
   const me = S.players[meIdx] || S.players[0];
   const cur = S.players[S.turn] || S.players[0];
-  const mine = play && cur && cur.id === pid && !me.w;
+  const meDone = play && me && me.rank > 0;
+  const mine = play && cur && cur.id === pid && !me.w && !meDone;
   const rawHand = me ? me.hand || [] : [];
   const ordered = sortCards(rawHand, sortMode || 'rank');
   const selSet = new Set((selCards || []).filter((c) => rawHand.includes(c)));
   const cleanSel = ordered.filter((c) => selSet.has(c));
 
-  const danger1 = mine && isOneCardDanger(S);
-  const topCard = danger1 ? highestCardInHand(rawHand) : null;
   const valCheck = mine && cleanSel.length ? validatePlay(S, rawHand, cleanSel) : null;
   const canPlaySel = !!(valCheck && valCheck.ok);
   const canPass = !!(mine && S.table && !S.must3D);
@@ -459,7 +460,8 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
   // Opponent seats (2p: top | 3p: left & right | 4p: left, top, right)
   const np = S.players.length;
   const posMap = np === 2 ? ['top'] : np === 3 ? ['left', 'right'] : ['left', 'top', 'right'];
-  const needPass = Math.max(1, np - 1);
+  const needPass = passesNeededToClear(S);
+  const aliveCount = activePlayers(S).length;
   const reqCard = S.mustCard || '3D';
   const reqLbl = cardLabel(reqCard);
   const pr = normalizePokerRules(S.pokerRules);
@@ -472,18 +474,24 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     const idx = (meIdx + off) % np;
     const p = S.players[idx];
     const pos = posMap[off - 1] || 'top';
-    const isTurn = play && idx === S.turn;
-    const isPass = play && passedSet.has(p.id);
-    const isOne = play && p.hand.length === 1;
+    const isDone = play && p.rank > 0;
+    const isTurn = play && !isDone && idx === S.turn;
+    const isPass = play && !isDone && passedSet.has(p.id);
     const aid = avatarIdOf(p);
     const avBody = aid ? `<img class="sav-av" src="${CA}/avatars/${aid}.svg" alt="" draggable="false">` : esc((p.name || '?')[0].toUpperCase());
     const sc = (S.scores && S.scores[p.id]) || 0;
     const scTxt = sc > 0 ? `+${sc}` : String(sc);
-    oppSeatsHtml.push(`<div class="pk-seat ${pos} ${isTurn ? 't' : ''} ${isPass ? 'passed' : ''} ${isOne ? 'one-warn' : ''} ${speakers.has(p.id) ? 'spk' : ''}" data-u="${p.id}">
-      <div class="pk-sav" style="--c:${colOf(p)}">${avBody}<span class="pk-scnt">${p.hand.length}</span>${isTurn ? '<span class="tcd" id="tseat" aria-hidden="true"></span>' : ''}</div>
+    const cntLbl = isDone ? `#${p.rank}` : String(p.hand.length);
+    const metaTag = isDone
+      ? `<span class="pk-done-tag">${p.rank === 1 ? 'JUARA #1' : `SELESAI #${p.rank}`}</span>`
+      : isPass
+        ? '<span class="pk-pass-tag">PASS</span>'
+        : `<span class="pk-spts">${scTxt} pt</span>`;
+    oppSeatsHtml.push(`<div class="pk-seat ${pos} ${isTurn ? 't' : ''} ${isPass ? 'passed' : ''} ${isDone ? 'done' : ''} ${speakers.has(p.id) ? 'spk' : ''}" data-u="${p.id}">
+      <div class="pk-sav" style="--c:${colOf(p)}">${avBody}<span class="pk-scnt">${cntLbl}</span>${isTurn ? '<span class="tcd" id="tseat" aria-hidden="true"></span>' : ''}</div>
       <div class="pk-sinfo">
         <span class="pk-snm">${esc(p.name)}</span>
-        <span class="pk-smeta">${isOne ? '<span class="pk-1c-tag">1 KARTU!</span>' : isPass ? '<span class="pk-pass-tag">PASS</span>' : `<span class="pk-spts">${scTxt} pt</span>`}</span>
+        <span class="pk-smeta">${metaTag}</span>
       </div>
     </div>`);
   }
@@ -499,8 +507,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     <img src="${cardSvgUrl(S.must3D ? reqCard : '2S')}" alt="" draggable="false">
     <div><b>${S.must3D ? `Pembuka Wajib: ${cardFullName(reqCard)} (${reqLbl})` : 'Kontrol Meja Bebas!'}</b>
     <small style="display:block;margin-top:2px">${mine ? (S.must3D ? `Keluarkan ${reqLbl} sendiri atau dalam kombinasi sah (Pair, Threes, 5 Kartu).` : 'Pilih 1, 2, 3, atau 5 kartu kombinasi sah untuk memulai putaran baru.') : `Menunggu ${esc(cur.name)} membuka giliran…`}</small></div>
-  </div>
-  ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
+  </div>`;
   if (trickSeq > 0) pkLastTrickSeq = trickSeq;
 
   // Closed reserve deck on side of table (2-3 players) with optional top-card peek!
@@ -551,28 +558,33 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     } else {
       selHintTxt = 'Pilih 1, 2, 3, atau 5 kartu lalu tekan Banting!';
     }
+  } else if (play && meDone) {
+    selHintCls = 'ok';
+    selHintTxt = `Kamu sudah selesai di Peringkat #${me.rank} · ${aliveCount} pemain masih bertanding`;
   } else if (play) {
     const mySc = (S.scores && S.scores[pid]) || 0;
     selHintTxt = `Kartu di tangan: ${rawHand.length} · Skor kamu: ${mySc > 0 ? '+' + mySc : mySc}`;
   }
 
   // Action buttons above hand
-  const actsInnerHtml = `
+  const actsInnerHtml = meDone ? '' : `
     ${mine ? `<button type="button" class="pk-act-btn play-btn" id="pkPlayBtn" onclick="A.pokerPlay()" ${canPlaySel ? '' : 'disabled'}>${ic('cards-playing-outline')} Banting${cleanSel.length ? ` (${cleanSel.length})` : ''}</button>` : ''}
     ${mine ? `<button type="button" class="pk-act-btn pass-btn" id="pkPassBtn" onclick="A.pokerPass()" ${canPass ? '' : 'disabled'}>${ic('skip-next')} Pass</button>` : ''}
     ${mine ? `<button type="button" class="pk-act-btn hint-btn" id="pkHintBtn" onclick="A.pokerHint()" title="Cari kombinasi sah otomatis">${ic('lightbulb-on-outline')} Petunjuk</button>` : ''}
     ${cleanSel.length ? `<button type="button" class="pk-act-btn util-btn" onclick="A.pokerClear()">${ic('close')} Reset</button>` : ''}
     <button type="button" class="pk-act-btn util-btn" onclick="A.pokerSort()" title="Ganti urutan kartu">${ic('sort-variant')} ${sortMode === 'suit' ? 'Kembang' : 'Angka'}</button>`;
 
-  // Hand cards (13 or 17 crisp unstacked SVGs)
-  const handHtml = ordered.map((c) => {
-    const isSel = selSet.has(c);
-    const isMust = mine && S.must3D && c === reqCard;
-    return `<button type="button" class="pk-hcard ${isSel ? 'sel' : ''} ${isMust ? 'must3d' : ''}" data-pc="${c}" onclick="A.pokerToggle('${c}')" aria-pressed="${isSel}" aria-label="Kartu ${cardLabel(c)}">
-      <img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false">
-      ${isMust && !isSel ? `<span class="pk-3d-tag">Wajib ${reqLbl}</span>` : ''}
-    </button>`;
-  }).join('');
+  // Hand cards (13 or 17 crisp unstacked SVGs, or celebratory spectator banner once finished!)
+  const handHtml = meDone
+    ? `<div class="pk-done-banner">${ic('trophy')} <span><b>${me.rank === 1 ? 'Juara #1!' : `Selesai Peringkat #${me.rank}!`}</b> Menyaksikan ${aliveCount} pemain menyelesaikan ronde…</span></div>`
+    : ordered.map((c) => {
+      const isSel = selSet.has(c);
+      const isMust = mine && S.must3D && c === reqCard;
+      return `<button type="button" class="pk-hcard ${isSel ? 'sel' : ''} ${isMust ? 'must3d' : ''}" data-pc="${c}" onclick="A.pokerToggle('${c}')" aria-pressed="${isSel}" aria-label="Kartu ${cardLabel(c)}">
+        <img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false">
+        ${isMust && !isSel ? `<span class="pk-3d-tag">Wajib ${reqLbl}</span>` : ''}
+      </button>`;
+    }).join('');
 
   // Finished Round Overlay with Exact Penalty Multiplier Breakdown (x1 / x2 / x3)
   let finHtml = '';
@@ -583,16 +595,24 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
       ? `<div class="fbadges">${info.badges.map((b) => `<span class="fbadge ${b.tone}">${ic(finBadgeIc[b.icon] || 'star')} ${esc(b.label)}</span>`).join('')}</div>${info.highlight ? `<p class="fhi">${esc(info.highlight)}</p>` : ''}`
       : '';
     const meWon = info.viewerWon;
-    const fxImg = `${IG}/hud_overlays/${meWon ? 'banner_victory' : 'banner_defeat'}.svg`;
-    const title = meWon ? `Kamu Juara Ronde ${S.round}! (+${S.roundPts || 0} poin)` : `${esc(S.winner)} Menang Ronde ${S.round}!`;
+    const meSafe = !!(me && me.rank > 1 && !me.l);
+    const fxImg = `${IG}/hud_overlays/${(meWon || meSafe) ? 'banner_victory' : 'banner_defeat'}.svg`;
+    const title = meWon
+      ? `Kamu Juara #1 Ronde ${S.round}! (+${S.roundPts || 0} poin)`
+      : meSafe
+        ? `Kamu Selesai Peringkat #${me.rank}! (Aman)`
+        : `${esc(S.winner)} Juara #1 Ronde ${S.round}!`;
 
     const rowsHtml = S.players.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).map((p) => {
       const pen = (S.penalties && S.penalties[p.id]) || { rem: p.hand.length, mult: 0, pts: 0 };
       const sc = (S.scores && S.scores[p.id]) || 0;
       const isWin = p.rank === 1;
+      const isSafe = !isWin && (pen.safe || p.hand.length === 0);
       const pill = isWin
         ? `<span class="pk-pen-pill w">+${pen.gain || S.roundPts || 0} pt</span>`
-        : `<span class="pk-pen-pill m${pen.mult || 1}">-${pen.pts} pt (×${pen.mult || 1})</span>`;
+        : isSafe
+          ? '<span class="pk-pen-pill safe">Aman · 0 pt</span>'
+          : `<span class="pk-pen-pill m${pen.mult || 1}">-${pen.pts} pt (×${pen.mult || 1})</span>`;
       const cardsMini = p.hand.length
         ? sortCards(p.hand, 'rank').map((c) => `<img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" title="${cardLabel(c)}" draggable="false">`).join('')
         : `<span class="mut" style="font-size:12px;font-weight:700;color:var(--G)">${ic('check-circle')} Habis 0 kartu!</span>`;
@@ -688,7 +708,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     if (rEl) rEl.innerHTML = reserveHtml;
     pkViewCache.reserve = reserveHtml;
   }
-  const tableKey = `${trickSeq}|${rawPile.length}|${S.passCount}|${S.must3D ? 1 : 0}|${reqCard}|${danger1 ? 1 : 0}|${mine ? 1 : 0}|${cur && cur.id}|${S.status}`;
+  const tableKey = `${trickSeq}|${rawPile.length}|${S.passCount}|${needPass}|${S.must3D ? 1 : 0}|${reqCard}|${mine ? 1 : 0}|${cur && cur.id}|${S.status}`;
   if (pkViewCache.tableKey !== tableKey) {
     const tEl = gmEl.querySelector('#pkTable');
     if (tEl) {
@@ -697,7 +717,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
       } else {
         let pileEl = tEl.querySelector('#pkPile');
         if (!pileEl) {
-          tEl.innerHTML = '<div class="pk-pile-stage" id="pkPile"></div><div class="pk-tbadge" id="pkTbadge"></div><div id="pkDangerWrap"></div>';
+          tEl.innerHTML = '<div class="pk-pile-stage" id="pkPile"></div><div class="pk-tbadge" id="pkTbadge"></div>';
           pileEl = tEl.querySelector('#pkPile');
         }
         // Patch 3D layers in-place: previous active layer smoothly recedes (.top -> .under), older 2nd-behind pruned from DOM!
@@ -719,7 +739,8 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
               cards: rCards,
               comboType: rec.combo && rec.combo.type,
               cat: rec.combo && rec.combo.cat,
-              isWin: isTop && S.status === 'finished'
+              isWin: isTop && S.status === 'finished',
+              finishedRank: isTop && S.lastMove && S.lastMove.seq === rec.seq ? (S.lastMove.finishedRank || 0) : 0
             });
             const cardsHtml = rCards.map((c, idx) => {
               const ang = ((idx - mid) * 5.6).toFixed(1);
@@ -741,10 +762,6 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
         if (bdgEl) {
           bdgEl.className = `pk-tbadge ${isBomb ? 'bomb' : ''}`;
           bdgEl.innerHTML = `<span>${esc(S.table.byName)}:</span> <b>${esc(S.table.combo ? S.table.combo.label : '')}</b>${stkBadge}${passInfo ? `<small>${passInfo}</small>` : ''}`;
-        }
-        const dWrap = tEl.querySelector('#pkDangerWrap');
-        if (dWrap) {
-          dWrap.innerHTML = danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : '';
         }
       }
     }

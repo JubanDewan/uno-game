@@ -6,17 +6,17 @@ import {
   cardVal,
   rankIdx,
   activeActor,
-  isOneCardDanger,
+  isActive,
   generateLegalMoves,
   createPokerRoom,
   playCards,
   passTurn
-} from './engine.js?v=99';
+} from './engine.js?v=100';
 
 export const BOT_DIFFS = {
   easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kombinasi Capsa.' },
   normal: { n: 'Normal', d: 'Menghabiskan kombinasi 5 kartu lebih awal dan menyimpan kartu 2.' },
-  smart: { n: 'Pintar', d: 'Menjaga kontrol meja, menghemat bom & kartu 2, serta menjaga lawan sisa 1 kartu.' }
+  smart: { n: 'Pintar', d: 'Menjaga kontrol meja, membaca ritme lawan, dan menghemat bom serta kartu 2.' }
 };
 export const BOT_DIFF_ORDER = ['easy', 'normal', 'smart'];
 
@@ -102,10 +102,10 @@ function chooseBotMove(s, p) {
   }
 
   const freeLead = !s.table;
-  const danger1 = isOneCardDanger(s);
-  const minOppCards = Math.min(...s.players.filter((x) => x.id !== p.id).map((x) => x.hand.length));
+  const activeOpps = s.players.filter((x) => x.id !== p.id && isActive(x));
+  const minOppCards = activeOpps.length ? Math.min(...activeOpps.map((x) => x.hand.length)) : 13;
 
-  // Leading a free table (or opening with 3D): prefer 5-card combos, then Threes, then Pairs, then Singles!
+  // Leading a free table (or opening with lowest card): prefer 5-card combos, then Threes, then Pairs, then Singles!
   if (freeLead) {
     const fives = legal.filter((m) => m.size === 5);
     if (fives.length) {
@@ -117,8 +117,7 @@ function chooseBotMove(s, p) {
     const threes = legal.filter((m) => m.size === 3 && m.cmp[0] < 11);
     if (threes.length) return { action: 'play', cards: threes[0].cards };
     const pairs = legal.filter((m) => m.size === 2 && m.cmp[0] < 11);
-    if (pairs.length && (danger1 || p.hand.length >= 4)) return { action: 'play', cards: pairs[0].cards };
-    // Avoid giving cheap single when next player has 1 card — engine already enforces highest single if single chosen
+    if (pairs.length && p.hand.length >= 4) return { action: 'play', cards: pairs[0].cards };
     const singles = legal.filter((m) => m.size === 1);
     if (singles.length) return { action: 'play', cards: singles[0].cards };
     return { action: 'play', cards: legal[0].cards };

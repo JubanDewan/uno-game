@@ -1,10 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=99';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=100';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='99';
+const APP_VER='100';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -3173,6 +3173,7 @@ function fx(a,b){
     if(newMove){
       if(mv.type==='play'){
         const isWinPlay=Boolean(mv.isWin||b.status==='finished');
+        const finRank=Number(mv.finishedRank)||0;
         if(pokerMod.ui.playPokerThrowAnim){
           pokerMod.ui.playPokerThrowAnim({
             byId:mv.by,
@@ -3181,6 +3182,7 @@ function fx(a,b){
             comboType:mv.comboType||'',
             cat:mv.cat||0,
             isWin:isWinPlay,
+            finishedRank:finRank,
             pid,
             animOn:GFX.anim,
             fxAct:GFX.act,
@@ -3188,6 +3190,7 @@ function fx(a,b){
             audioVolume:pkAudioVol
           })
         }
+        if(finRank>0&&b.status==='playing'&&mv.by===pid)pkSfx('roundWin',{delay:.42});
         if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.42})
       }else if(mv.type==='clear'){
         pkSfx('tableClear');
@@ -3200,18 +3203,18 @@ function fx(a,b){
         if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act);
         if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.32})
       }
-      const droppedOne=b.players.some((p,i)=>p.hand.length===1&&a.players[i]&&a.players[i].hand.length>1);
-      if(droppedOne&&b.status==='playing')pkSfx('oneCardWarning',{delay:.28})
     }
     if(a.status==='playing'&&b.status==='finished'){
       const me=b.players.find(p=>p.id===pid);
-      pkSfx(me&&me.rank===1?'roundWin':'roundLose',{delay:.44});
+      const meWonOrSafe=Boolean(me&&!me.l);
+      pkSfx(meWonOrSafe?'roundWin':'roundLose',{delay:.44});
       const finOv=$('#finov');
       if(finOv&&GFX.anim){
         finOv.style.opacity='0';
         finOv.style.pointerEvents='none';
         finOv.style.transition='opacity .28s ease';
         setTimeout(()=>{
+          document.querySelectorAll('.cfx-banner').forEach(n=>n.remove());
           if(finOv.isConnected){finOv.style.opacity='';finOv.style.pointerEvents=''}
         },640)
       }

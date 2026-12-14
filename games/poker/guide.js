@@ -1,5 +1,5 @@
 // Card+ Poker — Visual Rulebook & Card Combinations Guide for Capsa Banting
-import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=99';
+import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=100';
 
 function fanStrip(cards) {
   return `<div class="pk-gfan">${cards.map((c) => `<img src="${cardSvgUrl(c)}" alt="${c}" draggable="false">`).join('')}</div>`;
@@ -80,19 +80,20 @@ export function renderPokerGuide({ mode = 'capsa', pokerRules = null } = {}) {
         <li><b>Urutan Kembang (Terendah → Tertinggi):</b> <b>♦ Wajik</b> &lt; <b>♣ Keriting</b> &lt; <b>♥ Hati</b> &lt; <b>♠ Sekop</b>.</li>
         <li><b>Pembagian 2–4 Pemain:</b> <b>Standar 13 Kartu</b> membagi 13 kartu per orang (sisa 26 kartu di 2P atau 13 kartu di 3P diletakkan tertutup di samping meja, dan kartu teratas bisa diintip). <b>Variasi 17 Kartu (khusus 3P)</b> membagi 51 kartu (17/orang) + 1 sisa tertutup.</li>
         <li><b>Langkah Pembuka Dinamis:</b> Pemegang <b>3♦</b> wajib membuka ronde. Jika 3♦ berada di tumpukan sisa tertutup, giliran pertama otomatis jatuh ke pemegang kartu terendah yang beredar (<b>3♣ → 3♥ → 3♠ → 4♦…</b>) dan wajib menyertakannya.</li>
-        <li><b>Syarat Reset Meja (Kontrol Baru):</b> Setelah seluruh lawan <b>Pass</b> berurutan (<b>3× Pass</b> pada 4P, <b>2× Pass</b> pada 3P, atau <b>1× Pass</b> pada 2P), tumpukan meja dibersihkan dan pemain terakhir bebas memulai kombinasi baru.</li>
+        <li><b>Syarat Reset Meja (Kontrol Baru):</b> Setelah seluruh lawan yang masih aktif <b>Pass</b> berurutan (<b>3× Pass</b> pada 4P, <b>2× Pass</b> pada 3P, atau <b>1× Pass</b> pada 2P), tumpukan meja dibersihkan dan pemain terakhir bebas memulai kombinasi baru (jika pemegang meja sudah habis kartu, kontrol otomatis berpindah ke pemain aktif berikutnya).</li>
+        <li><b>Permainan Berlanjut (3–4 Pemain):</b> Jika masih ada lebih dari 2 pemain di meja, ronde <b>belum selesai</b> saat pemain pertama habis kartu! Pemain yang habis duluan langsung meraih peringkat (#1, #2, #3) dan aman dari penalti, sementara pemain tersisa terus bertanding hingga tinggal 1 pemain terakhir.</li>
         <li><b>Catatan Penting:</b> <b>Two Pairs</b> tidak berlaku di Capsa Banting, dan 4 kartu kembar wajib membawa 1 kartu pelengkap (total 5 kartu).</li>
       </ul>
     </div>
 
     <div class="pk-gbox">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-        <i class="mdi mdi-alert-decagram" style="color:var(--R);font-size:20px" aria-hidden="true"></i>
-        <b>Aturan Peringatan Satu Kartu &amp; Penalti Akhir</b>
+        <i class="mdi mdi-trophy-award" style="color:var(--Y);font-size:20px" aria-hidden="true"></i>
+        <b>Aturan Meja &amp; Perhitungan Penalti Akhir</b>
       </div>
       <ul class="gd-ul" style="margin:0">
         <li><b>Aturan Meja Ini:</b> ${pr.dealMode === 'deal17' ? 'Variasi 17 Kartu (khusus 3P)' : 'Standar 13 Kartu'} · ${pr.peekReserve ? 'Intip sisa aktif' : 'Sisa tertutup penuh'} · ${pr.dir === -1 ? 'Berlawanan jarum jam (↺)' : 'Searah jarum jam (↻)'}.</li>
-        <li><b>Peringatan 1 Kartu:</b> Jika pemain tepat setelahmu (atau lawan langsung pada 2P) tinggal <b>1 kartu</b>, dan kamu memilih bermain <b>Single</b>, kamu <b>wajib mengeluarkan kartu tunggal tertinggimu</b>!</li>
+        <li><b>Bebas Main Saat Lawan Sisa 1 Kartu:</b> Tidak ada paksaan mengeluarkan kartu tertinggi saat lawan tersisa 1 kartu — kamu bebas menentukan strategi kombinasi atau single apa pun yang sah.</li>
         <li><b>Penalti 1–9 kartu sisa:</b> <b>1 poin</b> penalti per kartu (×1).</li>
         <li><b>Penalti 10–12 kartu sisa:</b> Digandakan menjadi <b>2 poin</b> per kartu (×2).</li>
         <li><b>Penalti 13+ kartu sisa:</b> Dilipatgandakan menjadi <b>3 poin</b> per kartu (×3; misal 13 kartu = 39 poin).</li>
