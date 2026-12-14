@@ -4,7 +4,7 @@
 // - ASSET_V: persistent static media cache (cards, tables, themes, avatars, icons, audio)
 //   preserved across code updates so images render instantly without re-downloading.
 
-const APP_V = 'uno-app-v98';
+const APP_V = 'uno-app-v99';
 const ASSET_V = 'uno-assets-v1';
 
 const APP_PRECACHE = [
@@ -50,9 +50,11 @@ function isStaticAssetPath(pathname) {
   );
   const isAudioAsset = (
     pathname.includes('/card_plus_sfx_assets/') ||
-    pathname.includes('/card_plus_bgm_assets/')
+    pathname.includes('/card_plus_bgm_assets/') ||
+    pathname.includes('/assets_sfx_capsa/')
   ) && (
     pathname.endsWith('.wav') ||
+    pathname.endsWith('.mp3') ||
     pathname.endsWith('.json')
   );
   const isDominoAsset = pathname.includes('/card_plus_domino_assets/') && (

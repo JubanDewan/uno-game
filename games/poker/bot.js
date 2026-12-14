@@ -11,7 +11,7 @@ import {
   createPokerRoom,
   playCards,
   passTurn
-} from './engine.js?v=98';
+} from './engine.js?v=99';
 
 export const BOT_DIFFS = {
   easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kombinasi Capsa.' },

@@ -1,10 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=98';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=99';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='98';
+const APP_VER='99';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -24,6 +24,10 @@ async function ensureGameMod(gameId){
     mod.ui.preloadDominoAssets(mod.ui.getDomTileTheme(st));
   }else if(g==='poker'){
     pokerMod=mod;
+    if(mod.sfx&&mod.sfx.capsaAudio){
+      mod.sfx.capsaAudio.sync(mute,SM?SM.masterVolume:.85);
+      mod.sfx.capsaAudio.preloadAll()
+    }
   }
   syncLoadModeUI();
   return mod
@@ -1813,23 +1817,23 @@ const A=window.A={
     const me=S.players.find(p=>p.id===pid);
     if(!me||!me.hand||!me.hand.includes(card))return;
     const idx=pokerSel.indexOf(card);
-    if(idx>=0){pokerSel.splice(idx,1);sfx('tick')}
+    if(idx>=0){pokerSel.splice(idx,1);pkSfx('deselect')}
     else{
-      if(pokerSel.length>=5){toast('Maksimal pilih 5 kartu sekaligus','err');sfx('err');return}
-      pokerSel.push(card);sfx('select')
+      if(pokerSel.length>=5){toast('Maksimal pilih 5 kartu sekaligus','err');pkSfx('invalidMove');return}
+      pokerSel.push(card);pkSfx('select')
     }
     pokerHintIdx=0;
     renderNow()
   },
   pokerClear(){
     if(dealState>0||!pokerSel.length)return;
-    pokerSel=[];pokerHintIdx=0;sfx('tick');renderNow()
+    pokerSel=[];pokerHintIdx=0;pkSfx('deselect');renderNow()
   },
   pokerSort(){
     if(dealState>0)return;
     pokerSortMode=pokerSortMode==='suit'?'rank':'suit';
     st.set('cardplus_poker_sort',pokerSortMode);
-    sfx('select');renderNow()
+    pkSfx('select');renderNow()
   },
   pokerHint(){
     if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
@@ -1837,23 +1841,23 @@ const A=window.A={
     if(!cur||cur.id!==pid)return;
     const moves=pokerMod.engine.generateLegalMoves(S,cur.hand);
     if(!moves.length){
-      pokerSel=[];sfx('err');
+      pokerSel=[];pkSfx('invalidMove');
       toast('Tidak ada kombinasi lebih kuat, tekan Pass!','err');
       renderNow();return
     }
     const mv=moves[pokerHintIdx%moves.length];
     pokerHintIdx=(pokerHintIdx+1)%moves.length;
     pokerSel=mv.cards.slice();
-    sfx('select');
+    pkSfx('select');
     renderNow();
     if(pokerSel.length&&pokerMod.ui.scrollPokerCardIntoView)pokerMod.ui.scrollPokerCardIntoView(pokerSel[0])
   },
   pokerPlay(){
     if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const cur=S.players[S.turn];
-    if(!cur||cur.id!==pid){sfx('err');return}
+    if(!cur||cur.id!==pid){pkSfx('invalidMove');return}
     const check=pokerMod.engine.validatePlay(S,cur.hand,pokerSel);
-    if(!check.ok){toast(check.reason||'Kombinasi tidak sah','err');sfx('err');return}
+    if(!check.ok){toast(check.reason||'Kombinasi tidak sah','err');pkSfx('invalidMove');return}
     const chosen=pokerSel.slice();
     if(pokerMod.ui.captureLocalPokerThrowRects)pokerMod.ui.captureLocalPokerThrowRects(chosen);
     pokerSel=[];pokerHintIdx=0;
@@ -1862,25 +1866,25 @@ const A=window.A={
   pokerPass(){
     if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const cur=S.players[S.turn];
-    if(!cur||cur.id!==pid){sfx('err');return}
+    if(!cur||cur.id!==pid){pkSfx('invalidMove');return}
     pokerSel=[];pokerHintIdx=0;
     actOpt(s=>pokerMod.engine.passTurn(s,pid))
   },
   pokerBack(id,inMenu=false){
     if(!pokerMod)return;
     pokerMod.ui.setPokerBack(id,st);
-    sfx('select');renderNow();
+    pkSfx('select');renderNow();
     if(inMenu)openGameMenu()
   },
   pokerTable(id,inMenu=false){
     if(!pokerMod)return;
     pokerMod.ui.setPokerTable(id,st);
-    sfx('select');renderNow();
+    pkSfx('select');renderNow();
     if(inMenu)openGameMenu()
   },
   pokerPeek(){
     if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
-    if(pokerMod.ui.togglePokerReservePeek&&pokerMod.ui.togglePokerReservePeek(S,st))sfx('select')
+    if(pokerMod.ui.togglePokerReservePeek&&pokerMod.ui.togglePokerReservePeek(S,st))pkSfx('select')
   }
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){const ep=$('#emopop');if(ep&&!ep.hidden)ep.hidden=true;else if(PN().firstChild)A.close();else if(pokerSel.length)A.pokerClear();else if(pick!==null||swapPick!==null||selCards.length)A.cancel()}});
@@ -1891,6 +1895,15 @@ const SM=new SoundManager('./card_plus_sfx_assets');
 const BGM=new BGMManager('./card_plus_bgm_assets');
 let mute=st.get('mute')==='1',bgmPref=st.get('bgm_pref')||'auto';
 SM.setMuted(mute);
+function pkSfx(key,opts){
+  if(pokerMod&&pokerMod.sfx&&pokerMod.sfx.capsaAudio){
+    pokerMod.sfx.capsaAudio.sync(mute,SM?SM.masterVolume:.85);
+    pokerMod.sfx.capsaAudio.play(key,opts);
+    return
+  }
+  const fb={select:'select',deselect:'tick',invalidMove:'err',pass:'tick',tableClear:'turn',shuffle:'shuffle',deal:'deal',oneCardWarning:'urgent',roundWin:'win',roundLose:'lose',turnNotify:'turn'};
+  sfx(fb[key]||'click')
+}
 const BGM_TRACKS=[
   ['auto','Otomatis (sesuai layar & mode)'],
   ['bgm_lobby_chill','Lobby & Beranda (Lo-Fi Fun)'],
@@ -3140,40 +3153,68 @@ function fx(a,b){
   }
   if(isPoker(b)){
     if(!pokerMod)return;
+    const pkAudioVol=SM?SM.masterVolume:.85;
+    if(pokerMod.sfx&&pokerMod.sfx.capsaAudio){
+      pokerMod.sfx.capsaAudio.sync(mute,pkAudioVol);
+      pokerMod.sfx.capsaAudio.preloadAll()
+    }
     if(a.status!=='playing'&&b.status==='playing'){
       if(zoomOn()&&!b.table&&b.players.some(p=>p.id===pid&&!p.w)){
         dealState=1;
         if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}
       }else{
-        sfx('shuffle')
+        pkSfx('shuffle')
       }
       return
     }
     const mv=b.lastMove;
     const newMove=mv&&(!a.lastMove||a.lastMove.seq!==mv.seq);
+    const isNowMyTurn=b.status==='playing'&&b.players[b.turn]&&b.players[b.turn].id===pid;
     if(newMove){
       if(mv.type==='play'){
-        sfx('play');
-        if((mv.cat||0)>=4)setTimeout(()=>sfx('plus_heavy'),90);
+        const isWinPlay=Boolean(mv.isWin||b.status==='finished');
         if(pokerMod.ui.playPokerThrowAnim){
-          pokerMod.ui.playPokerThrowAnim({byId:mv.by,byName:mv.byName||'',cards:mv.cards||[],pid,animOn:GFX.anim})
+          pokerMod.ui.playPokerThrowAnim({
+            byId:mv.by,
+            byName:mv.byName||'',
+            cards:mv.cards||[],
+            comboType:mv.comboType||'',
+            cat:mv.cat||0,
+            isWin:isWinPlay,
+            pid,
+            animOn:GFX.anim,
+            fxAct:GFX.act,
+            audioMuted:mute,
+            audioVolume:pkAudioVol
+          })
         }
-        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+        if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.42})
       }else if(mv.type==='clear'){
-        sfx('turn');
+        pkSfx('tableClear');
         const prevHist=(a.history&&a.history.length)?a.history:(a.table?[a.table]:[]);
         if(pokerMod.ui.playPokerSweepAnim)pokerMod.ui.playPokerSweepAnim(prevHist,GFX.anim);
-        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act);
+        if(isNowMyTurn)pkSfx('turnNotify',{delay:.34})
       }else if(mv.type==='pass'){
-        sfx('tick');
-        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+        pkSfx('pass');
+        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act);
+        if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.32})
       }
       const droppedOne=b.players.some((p,i)=>p.hand.length===1&&a.players[i]&&a.players[i].hand.length>1);
-      if(droppedOne&&b.status==='playing')setTimeout(()=>sfx('urgent'),160)
+      if(droppedOne&&b.status==='playing')pkSfx('oneCardWarning',{delay:.28})
     }
     if(a.status==='playing'&&b.status==='finished'){
       const me=b.players.find(p=>p.id===pid);
-      setTimeout(()=>sfx(me&&me.rank===1?'win':'lose'),220)
+      pkSfx(me&&me.rank===1?'roundWin':'roundLose',{delay:.44});
+      const finOv=$('#finov');
+      if(finOv&&GFX.anim){
+        finOv.style.opacity='0';
+        finOv.style.pointerEvents='none';
+        finOv.style.transition='opacity .28s ease';
+        setTimeout(()=>{
+          if(finOv.isConnected){finOv.style.opacity='';finOv.style.pointerEvents=''}
+        },640)
+      }
     }
     return
   }
@@ -4366,8 +4407,8 @@ Object.assign(A,{
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   zoom(){A.gfxTog('anim')},
   theme(id){THEME=id;C.set('theme',id);applyTheme(id);document.querySelectorAll('.ths .th').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})},
-  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${ic(mute?'volume-off':'volume-high')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
-  vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
+  snd2(){mute=!mute;st.set('mute',mute?'1':'0');SM.setMuted(mute);if(pokerMod&&pokerMod.sfx&&pokerMod.sfx.capsaAudio)pokerMod.sfx.capsaAudio.setMuted(mute);const b=$('#sb');if(b)b.innerHTML=`${ic(mute?'volume-off':'volume-high')} ${mute?'Efek suara: mati':'Efek suara: menyala'}`;const sl=$('#svol');if(sl)sl.disabled=mute;if(!mute)sfx('turn')},
+  vol(v){const p=Math.max(0,Math.min(100,Number(v)||0));SM.setVolume(p/100);if(pokerMod&&pokerMod.sfx&&pokerMod.sfx.capsaAudio)pokerMod.sfx.capsaAudio.setVolume(p/100);const l=$('#svolv');if(l)l.textContent=p+'%'},
   bgmMute(){
     BGM.unlock();BGM.setMuted(!BGM.muted);
     const b=$('#bgmb');if(b)b.innerHTML=`${ic(BGM.muted?'volume-off':'volume-high')} ${BGM.muted?'Musik latar: mati':'Musik latar: menyala'}`;
@@ -4707,7 +4748,7 @@ function maybeDeal(){
     if(!pokerMod){dealState=0;renderNow();return}
     dealState=2;$('#app').classList.add('dealing','dealrun');
     pokerMod.ui.playPokerDealAnim({
-      S,pid,st,playSfx:k=>sfx(k),
+      S,pid,st,playSfx:k=>pkSfx(k==='deal'?'deal':'shuffle'),
       onDone:()=>{
         dealState=0;
         const el=$('#app');if(el)el.classList.remove('dealing','dealrun');

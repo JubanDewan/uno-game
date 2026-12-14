@@ -67,15 +67,12 @@
 .pk-empty img{width:54px;height:81px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .pk-empty b{font-family:var(--fd);font-size:15px}
 .pk-empty small{font-size:12px;color:rgba(255,255,255,.84)}
-.pk-pile-stage{position:relative;display:grid;place-items:center;min-width:150px;min-height:114px;padding:8px 14px;perspective:620px}
-.pk-trick-layer{grid-area:1/1;display:flex;align-items:center;justify-content:center;transform:translate3d(var(--lx,0px),var(--ly,0px),0) rotate(var(--lr,0deg)) scale(var(--ls,1));pointer-events:none;will-change:transform,opacity}
-.pk-trick-layer.under{filter:brightness(var(--lb,.76)) saturate(.84)}
+.pk-pile-stage{position:relative;display:grid;place-items:center;min-width:150px;min-height:114px;padding:8px 14px;perspective:950px;transform-style:preserve-3d}
+.pk-trick-layer{grid-area:1/1;display:flex;align-items:center;justify-content:center;pointer-events:none;will-change:transform,opacity}
 .pk-trick-layer.top{position:relative;z-index:20}
-.pk-tcard{width:68px;height:102px;margin-left:-18px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform:rotate(var(--tr,0deg)) translateY(var(--ty,0px));will-change:transform}
+.pk-tcard{position:relative;width:68px;height:102px;margin-left:-18px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform:rotate(var(--tr,0deg)) translateY(var(--ty,0px));will-change:transform}
 .pk-tcard:first-child{margin-left:0}
 .pk-tcard img{width:100%;height:100%;display:block;object-fit:contain}
-.pk-throw-fly{position:fixed;left:0;top:0;pointer-events:none;z-index:54;will-change:transform,opacity;filter:drop-shadow(0 12px 16px rgba(0,0,0,.48))}
-.pk-throw-fly img{width:100%;height:100%;display:block;object-fit:contain}
 .pk-sweep-ghost{position:fixed;pointer-events:none;z-index:48;will-change:transform,opacity}
 .pk-tbadge{position:relative;z-index:25;margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(16,22,38,.9);border:2px solid var(--Y);color:#fff;font:700 12.5px/1.15 var(--fd);box-shadow:0 3px 0 var(--ol);flex-wrap:wrap;justify-content:center}
 .pk-tbadge b{color:#ffd447}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soundboard Lokal — Capsa Banting SFX Pack</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #132c24 0%, #091117 65%);
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 1px solid rgba(245, 196, 66, 0.22);
+    }
+    h1 { font-size: 22px; color: #f7cb4d; letter-spacing: 0.4px; }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    .controls label { font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }
+    .btn-mute {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(245, 196, 66, 0.45);
+      background: #1a232e; color: #f8fafc; font-weight: 600; cursor: pointer;
+    }
+    .section-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+      color: #eab308; margin: 22px 0 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .sfx-btn {
+      text-align: left; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, #16202b 0%, #0f161f 100%);
+      color: #f8fafc; cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sfx-btn:hover { border-color: rgba(245, 196, 66, 0.55); }
+    .sfx-btn:active { transform: scale(0.97); box-shadow: 0 0 18px rgba(245, 196, 66, 0.28); }
+    .sfx-btn.tier-btn {
+      border-color: rgba(245, 196, 66, 0.35);
+      background: linear-gradient(180deg, #272112 0%, #16130b 100%);
+    }
+    .sfx-name { font-size: 14px; font-weight: 700; color: #fef08a; }
+    .sfx-file { font-size: 11px; color: #64748b; font-family: monospace; margin: 3px 0 5px; }
+    .sfx-desc { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Capsa Banting — Local SFX Soundboard</h1>
+        <p class="subtitle">16 file WAV stereo lokal (100% offline) + modul LocalCapsaAudio siap pakai</p>
+      </div>
+      <div class="controls">
+        <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9" /></label>
+        <button id="muteBtn" class="btn-mute">Mute: OFF</button>
+      </div>
+    </header>
+
+    <div class="section-title">Uji Kombinasi Tier Otomatis (playForTier)</div>
+    <div class="grid">
+      <button class="sfx-btn tier-btn" onclick="sfx.playForTier('normal', false)">
+        <div class="sfx-name">Tier 1: Normal</div>
+        <div class="sfx-file">playForTier('normal')</div>
+        <div class="sfx-desc">Single / Pair biasa dengan variasi pitch alami</div>
+      </button>
+      <button class="sfx-btn tier-btn" onclick="sfx.playForTier('fan', true)">
+        <div class="sfx-name">Tier 2: Fan + Banner</div>
+        <div class="sfx-file">playForTier('fan', true)</div>
+        <div class="sfx-desc">Kipas 5 kartu + denting kristal kombo</div>
+      </button>
+      <button class="sfx-btn tier-btn" onclick="sfx.playForTier('heavy', true)">
+        <div class="sfx-name">Tier 3: Heavy + Banner</div>
+        <div class="sfx-file">playForTier('heavy', true)</div>
+        <div class="sfx-desc">Banting kartu 2 / Bom + bas meja + chime</div>
+      </button>
+      <button class="sfx-btn tier-btn" onclick="sfx.playForTier('legendary', true)">
+        <div class="sfx-name">Tier 4: Legendary</div>
+        <div class="sfx-file">playForTier('legendary', true)</div>
+        <div class="sfx-desc">Royal/Straight Flush pamungkas + gemerlap emas</div>
+      </button>
+    </div>
+
+    <div class="section-title">Semua 16 Aset Audio Individual</div>
+    <div id="all-grid" class="grid"></div>
+  </div>
+
+  <script src="./capsa-sfx-local.js"></script>
+  <script>
+    const sfx = new LocalCapsaAudio({ basePath: './' });
+
+    const items = [
+      ['slide', 'card-slide.wav', 'Single / Pair biasa'],
+      ['fan', 'card-fan.wav', 'Kipas mekar 3-5 kartu'],
+      ['slamHeavy', 'card-slam-heavy.wav', 'Banting kartu 2 / Bom'],
+      ['slamLegendary', 'card-slam-legendary.wav', 'Straight Flush / Royal Flush'],
+      ['chime', 'combo-chime.wav', 'Denting Banner Kombo'],
+      ['select', 'card-select.wav', 'Pilih / angkat kartu di tangan'],
+      ['deselect', 'card-deselect.wav', 'Batal pilih / turunkan kartu'],
+      ['deal', 'card-deal.wav', 'Bagikan 1 kartu'],
+      ['shuffle', 'card-shuffle.wav', 'Kocok dek (riffle shuffle)'],
+      ['pass', 'turn-pass.wav', 'Ketuk meja saat Pass'],
+      ['turnNotify', 'turn-notify.wav', 'Notifikasi giliran Anda'],
+      ['oneCardWarning', 'one-card-warning.wav', 'Peringatan sisa 1 kartu'],
+      ['tableClear', 'table-clear.wav', 'Sapu meja (kontrol baru)'],
+      ['invalidMove', 'invalid-move.wav', 'Langkah tidak sah'],
+      ['roundWin', 'round-win.wav', 'Fanfare menang ronde'],
+      ['roundLose', 'round-lose.wav', 'Nada penutup kalah ronde']
+    ];
+
+    const grid = document.getElementById('all-grid');
+    items.forEach(([key, file, desc]) => {
+      const btn = document.createElement('button');
+      btn.className = 'sfx-btn';
+      btn.onclick = () => sfx.play(key);
+      btn.innerHTML = `<div class="sfx-name">${key}</div><div class="sfx-file">${file}</div><div class="sfx-desc">${desc}</div>`;
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('vol').addEventListener('input', (e) => sfx.setVolume(e.target.value));
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.addEventListener('click', () => {
+      const m = sfx.toggleMute();
+      muteBtn.textContent = m ? 'Mute: ON' : 'Mute: OFF';
+    });
+  </script>
+</body>
+</html>

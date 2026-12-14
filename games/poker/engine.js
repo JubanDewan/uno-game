@@ -547,7 +547,8 @@ export function playCards(s, selectedCards, actorId = null) {
   if (combo.type === 'fourofakind') ps.four++;
   if (combo.cards.includes('2S')) ps.played2S++;
 
-  s.lastMove = { type: 'play', by: p.id, byName: p.name, cards: combo.cards, comboType: combo.type, cat: combo.cat || 0, label: combo.shortLabel, seq: nextSeq };
+  const isWin = p.hand.length === 0;
+  s.lastMove = { type: 'play', by: p.id, byName: p.name, cards: combo.cards, comboType: combo.type, cat: combo.cat || 0, label: combo.shortLabel, isWin, seq: nextSeq };
   s.lastFx = (combo.type === 'royalflush' || combo.type === 'straightflush' || combo.type === 'fourofakind' || combo.type === 'fullhouse')
     ? { type: combo.type, label: combo.shortLabel, by: p.id, seq: nextSeq }
     : null;

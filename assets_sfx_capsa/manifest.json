@@ -1,0 +1,137 @@
+{
+  "name": "Capsa Banting Luxury Local SFX Pack",
+  "version": "1.0.0",
+  "format": "WAV 16-bit PCM 44.1kHz Stereo",
+  "offlineOnly": true,
+  "basePath": "./assets/sfx/capsa/",
+  "sounds": {
+    "slide": {
+      "file": "card-slide.wav",
+      "tier": "normal",
+      "volume": 0.85,
+      "desc": "Lempar kartu Single / Pair biasa (Tebas Cepat)",
+      "durationMs": 200,
+      "sizeBytes": 35324
+    },
+    "fan": {
+      "file": "card-fan.wav",
+      "tier": "fan",
+      "volume": 0.9,
+      "desc": "Banting Threes, Straight, Flush, Full House (Kipas Mekar)",
+      "durationMs": 420,
+      "sizeBytes": 74132
+    },
+    "slamHeavy": {
+      "file": "card-slam-heavy.wav",
+      "tier": "heavy",
+      "volume": 0.95,
+      "desc": "Banting kartu angka 2 atau Four of a Kind / Bom",
+      "durationMs": 500,
+      "sizeBytes": 88244
+    },
+    "slamLegendary": {
+      "file": "card-slam-legendary.wav",
+      "tier": "legendary",
+      "volume": 1.0,
+      "desc": "Banting Straight Flush, Royal Flush, atau penutup ronde",
+      "durationMs": 920,
+      "sizeBytes": 162332
+    },
+    "chime": {
+      "file": "combo-chime.wav",
+      "tier": "banner",
+      "volume": 0.78,
+      "desc": "Denting kristal emas saat Banner Kombo muncul",
+      "durationMs": 720,
+      "sizeBytes": 127052
+    },
+    "select": {
+      "file": "card-select.wav",
+      "tier": "ui",
+      "volume": 0.65,
+      "desc": "Memilih / mengangkat kartu di tangan",
+      "durationMs": 90,
+      "sizeBytes": 15920
+    },
+    "deselect": {
+      "file": "card-deselect.wav",
+      "tier": "ui",
+      "volume": 0.6,
+      "desc": "Membatalkan pilihan / menurunkan kartu di tangan",
+      "durationMs": 90,
+      "sizeBytes": 15920
+    },
+    "deal": {
+      "file": "card-deal.wav",
+      "tier": "gameplay",
+      "volume": 0.75,
+      "desc": "Membagikan satu kartu ke pemain",
+      "durationMs": 150,
+      "sizeBytes": 26504
+    },
+    "shuffle": {
+      "file": "card-shuffle.wav",
+      "tier": "gameplay",
+      "volume": 0.85,
+      "desc": "Mengocok dek di awal ronde",
+      "durationMs": 880,
+      "sizeBytes": 155276
+    },
+    "pass": {
+      "file": "turn-pass.wav",
+      "tier": "gameplay",
+      "volume": 0.8,
+      "desc": "Ketukan meja halus saat pemain memilih Pass",
+      "durationMs": 260,
+      "sizeBytes": 45908
+    },
+    "turnNotify": {
+      "file": "turn-notify.wav",
+      "tier": "ui",
+      "volume": 0.75,
+      "desc": "Isyarat lembut saat giliran Anda tiba",
+      "durationMs": 360,
+      "sizeBytes": 63548
+    },
+    "oneCardWarning": {
+      "file": "one-card-warning.wav",
+      "tier": "gameplay",
+      "volume": 0.88,
+      "desc": "Peringatan aturan sisa 1 kartu di tangan",
+      "durationMs": 580,
+      "sizeBytes": 102356
+    },
+    "tableClear": {
+      "file": "table-clear.wav",
+      "tier": "gameplay",
+      "volume": 0.8,
+      "desc": "Menyapu tumpukan meja saat semua lawan Pass",
+      "durationMs": 380,
+      "sizeBytes": 67076
+    },
+    "invalidMove": {
+      "file": "invalid-move.wav",
+      "tier": "ui",
+      "volume": 0.75,
+      "desc": "Kombinasi kartu tidak sah atau kalah nilai",
+      "durationMs": 240,
+      "sizeBytes": 42380
+    },
+    "roundWin": {
+      "file": "round-win.wav",
+      "tier": "result",
+      "volume": 0.92,
+      "desc": "Fanfare emas saat memenangkan ronde",
+      "durationMs": 1650,
+      "sizeBytes": 291104
+    },
+    "roundLose": {
+      "file": "round-lose.wav",
+      "tier": "result",
+      "volume": 0.82,
+      "desc": "Nada halus penutup saat kalah ronde",
+      "durationMs": 1150,
+      "sizeBytes": 202900
+    }
+  }
+}

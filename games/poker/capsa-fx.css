@@ -1,0 +1,251 @@
+/* ===== Card+ Capsa Banting — Luxury 3D Throw FX, Gold Aura, Foil Gloss & Isolated Table Shake ===== */
+/* Strictly GPU-composited animations (transform & opacity only). Zero external URLs. */
+
+/* Isolated Table Surface Shake Containers (HUD buttons, seats, topbar & hand stay completely stable!) */
+.pk-tbg-inner{position:absolute;inset:-12px;will-change:transform}
+.pk-tbg-inner img{width:100%;height:100%;object-fit:cover;display:block}
+.pk-board-shake{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;will-change:transform}
+
+.pk-board-shake.shake-heavy,.pk-tbg-inner.shake-heavy{animation:cfxShakeHeavy 200ms cubic-bezier(.36,.07,.19,.97) both}
+.pk-board-shake.shake-legendary,.pk-tbg-inner.shake-legendary{animation:cfxShakeLegendary 300ms cubic-bezier(.36,.07,.19,.97) both}
+
+@keyframes cfxShakeHeavy{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  18%{transform:translate3d(-4px,3px,0) rotate(-.35deg)}
+  40%{transform:translate3d(4px,-2.5px,0) rotate(.32deg)}
+  64%{transform:translate3d(-2.5px,2px,0) rotate(-.2deg)}
+  84%{transform:translate3d(1.6px,-1px,0) rotate(.12deg)}
+}
+@keyframes cfxShakeLegendary{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  12%{transform:translate3d(-7px,5px,0) rotate(-.65deg)}
+  26%{transform:translate3d(7px,-4.5px,0) rotate(.6deg)}
+  42%{transform:translate3d(-5.5px,3.5px,0) rotate(-.45deg)}
+  58%{transform:translate3d(4.5px,-3px,0) rotate(.35deg)}
+  74%{transform:translate3d(-2.5px,1.8px,0) rotate(-.2deg)}
+  88%{transform:translate3d(1.5px,-1px,0) rotate(.1deg)}
+}
+
+/* 3D Perspective Play Zone & Smooth Previous Stack Recession */
+.pk-pile-stage{perspective:950px;transform-style:preserve-3d}
+.pk-trick-layer{transform-style:preserve-3d;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .28s ease,filter .28s ease}
+.pk-trick-layer.top{transform:translate3d(0,0,0) scale(1);opacity:1;filter:none;z-index:20}
+.pk-trick-layer.under{transform:translate3d(0,-14px,-30px) scale(.82);opacity:.48;filter:brightness(.65);z-index:5}
+
+/* Card Surface: 3D Ready + Foil Gloss Sweep (::after) */
+.pk-tcard{position:relative;overflow:hidden;border-radius:7px;transform-style:preserve-3d}
+.pk-tcard::after{
+  content:'';
+  position:absolute;
+  inset:-18% -35%;
+  pointer-events:none;
+  background:linear-gradient(108deg,transparent 24%,rgba(255,255,255,.16) 38%,rgba(255,250,224,.82) 50%,rgba(255,255,255,.16) 62%,transparent 76%);
+  transform:translate3d(-150%,0,0) skewX(-22deg);
+  opacity:0;
+  will-change:transform,opacity;
+}
+.pk-tcard.gloss-run::after{animation:cfxGlossSweep 500ms cubic-bezier(.22,.85,.32,1) var(--gloss-delay,0ms) both}
+
+@keyframes cfxGlossSweep{
+  0%{transform:translate3d(-155%,0,0) skewX(-22deg);opacity:0}
+  16%{opacity:.95}
+  78%{opacity:.88}
+  100%{transform:translate3d(165%,0,0) skewX(-22deg);opacity:0}
+}
+
+/* Special Gold Card Material (Card Rank 2, Four of a Kind, Straight/Royal Flush, Winning Slam) */
+.pk-tcard.special-gold,.pk-throw-fly.special-gold{
+  border-radius:8px;
+  outline:2px solid #ffd447;
+  outline-offset:-1px;
+  box-shadow:0 0 12px rgba(255,212,71,.78),0 0 24px rgba(255,153,0,.42),0 6px 12px rgba(0,0,0,.46);
+}
+.pk-tcard.special-gold::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:7px;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 20%,rgba(255,238,153,.36) 0%,rgba(255,196,38,.14) 52%,transparent 80%);
+  opacity:.72;
+  animation:cfxGoldAura 1.35s ease-in-out infinite alternate;
+  will-change:opacity;
+  z-index:2;
+}
+.pk-tcard.special-gold::after{
+  background:linear-gradient(108deg,transparent 20%,rgba(255,224,102,.32) 38%,rgba(255,255,235,.95) 50%,rgba(255,212,71,.34) 62%,transparent 80%);
+}
+@keyframes cfxGoldAura{
+  from{opacity:.42}
+  to{opacity:.95}
+}
+
+/* 3D Flight Proxy Card */
+.pk-throw-fly{
+  position:fixed;
+  left:0;
+  top:0;
+  pointer-events:none;
+  z-index:58;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.5));
+}
+.pk-throw-fly img{width:100%;height:100%;display:block;object-fit:contain;border-radius:7px}
+
+/* Double Impact Light Ripples & Legendary Flash Core */
+.cfx-ripple{
+  position:fixed;
+  left:0;
+  top:0;
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  border:3px solid rgba(255,244,196,.9);
+  pointer-events:none;
+  z-index:56;
+  will-change:transform,opacity;
+  animation:cfxRippleWave var(--rdur,460ms) cubic-bezier(.16,1,.3,1) var(--rdel,0ms) forwards;
+}
+.cfx-ripple.gold{
+  border-color:rgba(255,212,71,.96);
+  border-width:3.5px;
+}
+.cfx-ripple.legendary{
+  width:116px;
+  height:116px;
+  border-color:#ffe57f;
+  border-width:4px;
+}
+@keyframes cfxRippleWave{
+  0%{transform:translate(-50%,-50%) scale(.32);opacity:.96}
+  55%{opacity:.68}
+  100%{transform:translate(-50%,-50%) scale(2.85);opacity:0}
+}
+
+.cfx-impact-flash{
+  position:fixed;
+  left:0;
+  top:0;
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:55;
+  background:radial-gradient(circle,rgba(255,253,225,.92) 0%,rgba(255,212,71,.58) 34%,rgba(255,136,0,.18) 62%,transparent 78%);
+  will-change:transform,opacity;
+  animation:cfxImpactFlash 420ms cubic-bezier(.18,.9,.3,1) forwards;
+}
+@keyframes cfxImpactFlash{
+  0%{transform:translate(-50%,-50%) scale(.28);opacity:1}
+  38%{transform:translate(-50%,-50%) scale(1.25);opacity:.85}
+  100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}
+}
+
+/* Luxury Metallic Combo Banner */
+.cfx-banner{
+  position:fixed;
+  left:50%;
+  top:42%;
+  z-index:64;
+  pointer-events:none;
+  overflow:hidden;
+  padding:8px 22px;
+  border-radius:999px;
+  border:2.5px solid #2b1a00;
+  font:900 19px/1.05 var(--fd,'Fredoka',sans-serif);
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  white-space:nowrap;
+  will-change:transform,opacity;
+  animation:cfxBannerPop var(--bdur,1220ms) cubic-bezier(.2,1.1,.3,1) forwards;
+}
+.cfx-banner::after{
+  content:'';
+  position:absolute;
+  inset:-20% -35%;
+  pointer-events:none;
+  background:linear-gradient(108deg,transparent 28%,rgba(255,255,255,.68) 50%,transparent 72%);
+  transform:translate3d(-140%,0,0) skewX(-22deg);
+  animation:cfxGlossSweep 620ms ease-out 90ms both;
+}
+.cfx-banner.tier-fan{
+  background:linear-gradient(180deg,#fff3c4 0%,#f6c445 52%,#c98a18 100%);
+  color:#2b1900;
+  box-shadow:0 5px 0 #2b1a00,0 12px 24px rgba(0,0,0,.44);
+}
+.cfx-banner.tier-heavy{
+  background:linear-gradient(180deg,#fff6cc 0%,#ffcb3b 42%,#e67e00 100%);
+  color:#241100;
+  border-color:#fff2b2;
+  font-size:21px;
+  padding:9px 25px;
+  box-shadow:0 5px 0 #3a1a00,0 0 24px rgba(255,196,38,.72),0 14px 28px rgba(0,0,0,.5);
+}
+.cfx-banner.tier-legendary{
+  background:linear-gradient(135deg,#fff5bf 0%,#ffd447 28%,#f97316 62%,#a21caf 100%);
+  color:#fff;
+  border-color:#fff3b0;
+  font-size:23px;
+  padding:10px 28px;
+  text-shadow:0 2px 0 #2d0a31,0 0 12px rgba(255,232,128,.8);
+  box-shadow:0 6px 0 #2d0a31,0 0 32px rgba(255,212,71,.85),0 16px 34px rgba(0,0,0,.56);
+}
+.cfx-banner.status-pass{
+  background:linear-gradient(180deg,#64748b 0%,#334155 100%);
+  color:#fff;
+  font-size:15.5px;
+  padding:7px 18px;
+  border-color:#0f172a;
+  box-shadow:0 4px 0 #0f172a,0 10px 20px rgba(0,0,0,.38);
+}
+.cfx-banner.status-clear{
+  background:linear-gradient(180deg,#4ade80 0%,#15803d 100%);
+  color:#042411;
+  font-size:16px;
+  padding:7px 18px;
+  border-color:#052e16;
+  box-shadow:0 4px 0 #052e16,0 10px 20px rgba(0,0,0,.38);
+}
+@keyframes cfxBannerPop{
+  0%{opacity:0;transform:translate3d(-50%,-36%,0) scale(.58)}
+  16%{opacity:1;transform:translate3d(-50%,-56%,0) scale(1.08)}
+  28%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}
+  78%{opacity:1;transform:translate3d(-50%,-52%,0) scale(1)}
+  100%{opacity:0;transform:translate3d(-50%,-72%,0) scale(.92)}
+}
+
+/* Single Fixed Canvas 2D Particle Overlay */
+#fx-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:62;
+}
+
+/* Landscape Compact Adjustments */
+@media(orientation:landscape) and (max-height:520px){
+  .cfx-banner{font-size:14px;padding:4px 14px;border-width:2px}
+  .cfx-banner.tier-heavy{font-size:15.5px;padding:5px 16px}
+  .cfx-banner.tier-legendary{font-size:17px;padding:6px 18px}
+}
+
+/* Reduced Motion / Low Performance Mode Support */
+@media(prefers-reduced-motion:reduce){
+  .pk-tcard.special-gold::before{animation:none!important}
+  :root.gfx-low .pk-board-shake.shake-heavy,:root.gfx-low .pk-board-shake.shake-legendary,
+  :root.gfx-superlow .pk-board-shake.shake-heavy,:root.gfx-superlow .pk-board-shake.shake-legendary,
+  :root.gfx-low .pk-tbg-inner.shake-heavy,:root.gfx-low .pk-tbg-inner.shake-legendary,
+  :root.gfx-superlow .pk-tbg-inner.shake-heavy,:root.gfx-superlow .pk-tbg-inner.shake-legendary{animation:none!important}
+}
+:root.nomotion .pk-board-shake.shake-heavy,
+:root.nomotion .pk-board-shake.shake-legendary,
+:root.nomotion .pk-tbg-inner.shake-heavy,
+:root.nomotion .pk-tbg-inner.shake-legendary,
+:root.nomotion .pk-tcard.gloss-run::after,
+:root.nomotion .pk-tcard.special-gold::before{animation:none!important}
+:root.nomotion .cfx-ripple,:root.nomotion .cfx-impact-flash{display:none!important}
+:root.nomotion .pk-trick-layer{transition:none!important}

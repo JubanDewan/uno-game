@@ -1,5 +1,5 @@
 // Card+ Poker — Visual Rulebook & Card Combinations Guide for Capsa Banting
-import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=98';
+import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=99';
 
 function fanStrip(cards) {
   return `<div class="pk-gfan">${cards.map((c) => `<img src="${cardSvgUrl(c)}" alt="${c}" draggable="false">`).join('')}</div>`;

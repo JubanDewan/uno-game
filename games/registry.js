@@ -128,7 +128,7 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '98') {
+export function loadGameModule(gameId, ver = '99') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {
@@ -138,7 +138,10 @@ export function loadGameModule(gameId, ver = '98') {
       return mod.default || mod;
     }
     if (id === 'poker') {
-      await ensureGameCss(`games/poker/style.css?v=${ver}`);
+      await Promise.all([
+        ensureGameCss(`games/poker/style.css?v=${ver}`),
+        ensureGameCss(`games/poker/capsa-fx.css?v=${ver}`)
+      ]);
       const mod = await import(`./poker/index.js?v=${ver}`);
       return mod.default || mod;
     }

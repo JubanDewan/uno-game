@@ -13,8 +13,9 @@ import {
   isOneCardDanger,
   highestCardInHand,
   computePokerBadges
-} from './engine.js?v=98';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=98';
+} from './engine.js?v=99';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=99';
+import { playCapsaThrowFX, showCapsaStatusBanner, cleanupCapsaFX, detectCapsaTier } from './capsa-fx.js?v=99';
 
 export const POKER_BACKS = {
   back_red: { n: 'Merah Kasino', url: 'poker_cards_assets/svg/back_red.svg' },
@@ -256,7 +257,7 @@ export function resetPokerViewState() {
   pkLocalThrowRects = null;
   pkLocalThrowCenter = null;
   if (pkHsRO) { try { pkHsRO.disconnect(); } catch {} pkHsROEl = null; }
-  document.querySelectorAll('.pk-throw-fly,.pk-sweep-ghost,.pk-throw-who').forEach((n) => n.remove());
+  cleanupCapsaFX();
 }
 
 export function captureLocalPokerThrowRects(cards) {
@@ -373,88 +374,37 @@ export function scrollPokerCardIntoView(card) {
   if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
 
-export function playPokerThrowAnim({ byId, byName = '', cards = [], pid = '', animOn = true } = {}) {
-  if (!byId || !Array.isArray(cards) || !cards.length) return;
-  const isMe = byId === pid;
-  const seatEl = !isMe ? document.querySelector(`.pk-seat[data-u="${byId}"]`) : null;
-  if (seatEl) {
-    seatEl.classList.remove('throwing');
-    void seatEl.offsetWidth;
-    seatEl.classList.add('throwing');
-    seatEl.querySelectorAll('.pk-throw-who').forEach((x) => x.remove());
-    const tag = document.createElement('span');
-    tag.className = 'pk-throw-who';
-    tag.textContent = cards.length > 1 ? `Banting ×${cards.length}!` : 'Banting!';
-    seatEl.appendChild(tag);
-    setTimeout(() => {
-      if (seatEl.isConnected) seatEl.classList.remove('throwing');
-      if (tag.isConnected) tag.remove();
-    }, 840);
-  }
-
-  const localMap = isMe ? pkLocalThrowRects : null;
-  const localFallback = isMe ? pkLocalThrowCenter : null;
+export function playPokerThrowAnim({
+  byId,
+  byName = '',
+  cards = [],
+  comboType = '',
+  cat = 0,
+  isWin = false,
+  pid = '',
+  animOn = true,
+  fxAct = true,
+  audioMuted,
+  audioVolume
+} = {}) {
+  const localRects = byId === pid ? pkLocalThrowRects : null;
+  const localFallback = byId === pid ? pkLocalThrowCenter : null;
   pkLocalThrowRects = null;
   pkLocalThrowCenter = null;
-
-  if (!animOn) return;
-  const topLayer = document.querySelector('#pkTable .pk-trick-layer.top');
-  if (!topLayer) return;
-  const destNodes = [...topLayer.querySelectorAll('.pk-tcard')];
-  if (!destNodes.length) return;
-
-  let originRect = null;
-  if (!isMe && seatEl) {
-    const sav = seatEl.querySelector('.pk-sav') || seatEl;
-    originRect = sav.getBoundingClientRect();
-  } else if (isMe) {
-    const h = document.querySelector('#pkHand');
-    originRect = localFallback || (h && h.getBoundingClientRect());
-  }
-  if (!originRect || !originRect.width) return;
-
-  const badge = document.querySelector('#pkTable .pk-tbadge');
-  destNodes.forEach((node, idx) => {
-    const cCode = cards[idx] || node.dataset.tc || '';
-    const dst = node.getBoundingClientRect();
-    if (!dst.width) return;
-    const src = (isMe && localMap && localMap.get(cCode)) || originRect;
-    const startCx = src.left + src.width / 2;
-    const startCy = src.top + src.height / 2;
-    const endCx = dst.left + dst.width / 2;
-    const endCy = dst.top + dst.height / 2;
-    const dx = startCx - endCx;
-    const dy = startCy - endCy;
-    const startScale = Math.max(0.45, Math.min(1.05, (src.width / dst.width) || 0.65));
-    const endRot = node.style.getPropertyValue('--tr') || '0deg';
-    const startRot = dx > 25 ? 24 : dx < -25 ? -24 : (isMe ? -10 : 12);
-
-    node.style.visibility = 'hidden';
-    const fly = document.createElement('div');
-    fly.className = 'pk-throw-fly';
-    fly.style.left = `${dst.left.toFixed(1)}px`;
-    fly.style.top = `${dst.top.toFixed(1)}px`;
-    fly.style.width = `${dst.width.toFixed(1)}px`;
-    fly.style.height = `${dst.height.toFixed(1)}px`;
-    fly.innerHTML = `<img src="${cardSvgUrl(cCode)}" alt="" draggable="false">`;
-    document.body.appendChild(fly);
-
-    const delay = idx * 36;
-    const dur = 300;
-    const anim = fly.animate([
-      { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${startScale.toFixed(2)}) rotateZ(${startRot}deg)`, opacity: 0.9 },
-      { transform: `translate3d(${(dx * 0.34).toFixed(1)}px,${(dy * 0.34 - 28).toFixed(1)}px,0) scale(1.13) rotateZ(${(startRot * 0.35).toFixed(1)}deg)`, opacity: 1, offset: 0.54 },
-      { transform: `translate3d(0,0,0) scale(1) rotateZ(${endRot})`, opacity: 1 }
-    ], { duration: dur, delay, easing: 'cubic-bezier(0.18, 0.88, 0.24, 1)', fill: 'both' });
-
-    const done = () => {
-      fly.remove();
-      if (node.isConnected) node.style.visibility = '';
-      if (idx === destNodes.length - 1 && badge && badge.isConnected && badge.animate) {
-        badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' });
-      }
-    };
-    anim.finished.then(done).catch(done);
+  return playCapsaThrowFX({
+    byId,
+    byName,
+    cards,
+    comboType,
+    cat,
+    isWin,
+    pid,
+    localRects,
+    localFallback,
+    animOn,
+    fxAct,
+    audioMuted,
+    audioVolume
   });
 }
 
@@ -483,17 +433,7 @@ export function playPokerSweepAnim(prevHistory = [], animOn = true) {
 
 export function showPokerFx(fx, gfxAct = true) {
   if (!gfxAct || !fx || !fx.label) return;
-  const host = document.querySelector('#pkArena');
-  if (!host) return;
-  const old = host.querySelector('.pk-fx-pop');
-  if (old) old.remove();
-  const d = document.createElement('div');
-  const cls = fx.type === 'royalflush' || fx.type === 'straightflush' ? 'royal' : fx.type === 'pass' ? 'pass' : fx.type === 'clear' ? 'clear' : '';
-  d.className = `pk-fx-pop ${cls}`;
-  d.setAttribute('aria-hidden', 'true');
-  d.textContent = fx.label;
-  host.appendChild(d);
-  setTimeout(() => d.remove(), 1200);
+  showCapsaStatusBanner(fx, gfxAct);
 }
 
 // ===== Dedicated Poker Tabletop Renderer (In-Place Patching!) =====
@@ -548,46 +488,19 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     </div>`);
   }
 
-  // Center Trick Stack Display (Cards visibly pile up during an active trick, cleared when trick resets!)
-  let tableHtml = '';
+  // Center Trick Stack Display (At most 2 layers in DOM: previous recedes in 3D, older pruned for clean memory!)
   const trickSeq = (S.lastMove && S.lastMove.type === 'play' && S.lastMove.seq) || 0;
-  const pile = (Array.isArray(S.history) && S.history.length)
+  const rawPile = (Array.isArray(S.history) && S.history.length)
     ? S.history
     : (S.table && S.table.cards && S.table.cards.length ? [S.table] : []);
-  if (pile.length && S.table && S.table.cards && S.table.cards.length) {
-    const layersHtml = pile.map((rec, lIdx) => {
-      const isTop = lIdx === pile.length - 1;
-      const depth = pile.length - 1 - lIdx;
-      const seed = (rec.seq || (lIdx + 1) * 7) * 2654435761;
-      const side = (lIdx % 2 === 0 ? -1 : 1);
-      const lx = isTop ? 0 : side * (9 + ((seed >>> 4) % 9));
-      const ly = isTop ? 0 : ((((seed >>> 9) % 9) - 4) + Math.min(7, depth * 2));
-      const lr = isTop ? 0 : side * (7 + ((seed >>> 14) % 9));
-      const ls = isTop ? 1 : Math.max(0.84, 0.96 - depth * 0.022);
-      const lb = isTop ? 1 : Math.max(0.58, 0.84 - depth * 0.055);
-      const rCards = rec.cards || [];
-      const mid = (rCards.length - 1) / 2;
-      const cardsHtml = rCards.map((c, idx) => {
-        const ang = ((idx - mid) * 5.2).toFixed(1);
-        const dy = (Math.abs(idx - mid) * 2.4).toFixed(1);
-        return `<div class="pk-tcard" data-tc="${c}" style="--tr:${ang}deg;--ty:${dy}px"><img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false"></div>`;
-      }).join('');
-      return `<div class="pk-trick-layer ${isTop ? 'top' : 'under'}" data-lseq="${rec.seq || lIdx}" style="--lx:${lx}px;--ly:${ly}px;--lr:${lr}deg;--ls:${ls.toFixed(3)};--lb:${lb.toFixed(2)};z-index:${isTop ? 20 : lIdx + 1}">${cardsHtml}</div>`;
-    }).join('');
-    const isBomb = S.table.combo && S.table.combo.cat >= 4;
-    const passInfo = S.passCount > 0 ? ` · Pass ${S.passCount}/${needPass}` : '';
-    const stkBadge = pile.length > 1 ? `<span class="pk-stk-cnt">Tumpukan ×${pile.length}</span>` : '';
-    tableHtml = `<div class="pk-pile-stage" id="pkPile">${layersHtml}</div>
-      <div class="pk-tbadge ${isBomb ? 'bomb' : ''}"><span>${esc(S.table.byName)}:</span> <b>${esc(S.table.combo ? S.table.combo.label : '')}</b>${stkBadge}${passInfo ? `<small>${passInfo}</small>` : ''}</div>
-      ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
-  } else {
-    tableHtml = `<div class="pk-empty">
-      <img src="${cardSvgUrl(S.must3D ? reqCard : '2S')}" alt="" draggable="false">
-      <div><b>${S.must3D ? `Pembuka Wajib: ${cardFullName(reqCard)} (${reqLbl})` : 'Kontrol Meja Bebas!'}</b>
-      <small style="display:block;margin-top:2px">${mine ? (S.must3D ? `Keluarkan ${reqLbl} sendiri atau dalam kombinasi sah (Pair, Threes, 5 Kartu).` : 'Pilih 1, 2, 3, atau 5 kartu kombinasi sah untuk memulai putaran baru.') : `Menunggu ${esc(cur.name)} membuka giliran…`}</small></div>
-    </div>
-    ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
-  }
+  const visiblePile = rawPile.slice(-2);
+  const hasTableCards = !!(visiblePile.length && S.table && S.table.cards && S.table.cards.length);
+  const emptyTableHtml = `<div class="pk-empty">
+    <img src="${cardSvgUrl(S.must3D ? reqCard : '2S')}" alt="" draggable="false">
+    <div><b>${S.must3D ? `Pembuka Wajib: ${cardFullName(reqCard)} (${reqLbl})` : 'Kontrol Meja Bebas!'}</b>
+    <small style="display:block;margin-top:2px">${mine ? (S.must3D ? `Keluarkan ${reqLbl} sendiri atau dalam kombinasi sah (Pair, Threes, 5 Kartu).` : 'Pilih 1, 2, 3, atau 5 kartu kombinasi sah untuk memulai putaran baru.') : `Menunggu ${esc(cur.name)} membuka giliran…`}</small></div>
+  </div>
+  ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
   if (trickSeq > 0) pkLastTrickSeq = trickSeq;
 
   // Closed reserve deck on side of table (2-3 players) with optional top-card peek!
@@ -719,16 +632,18 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     </div></div>`;
   }
 
-  // Mount persistent skeleton once; patch in-place so trick cards never re-animate on hand selection!
+  // Mount persistent skeleton once; isolate shaking table board from stable HUD containers!
   let gmEl = el.querySelector('.pk-gm');
   if (!gmEl) {
     pkViewCache = {};
     el.innerHTML = `<div class="pk-gm">
-      <div class="pk-tbg" aria-hidden="true"><img id="pkBgImg" src="${tableBgUrl(tableTh, isPort)}" alt="" draggable="false"></div>
+      <div class="pk-tbg" aria-hidden="true"><div class="pk-tbg-inner" id="pkBgInner"><img id="pkBgImg" src="${tableBgUrl(tableTh, isPort)}" alt="" draggable="false"></div></div>
       <div class="bar" id="gbar"></div>
       <div class="pk-arena" id="pkArena">
         <div class="pk-seats" id="pkSeats"></div>
-        <div class="pk-table" id="pkTable"></div>
+        <div class="pk-board-shake" id="pkBoardShake">
+          <div class="pk-table" id="pkTable"></div>
+        </div>
         <div id="pkReserveWrap"></div>
         <div class="pk-dir-pill" id="pkDirPill"></div>
       </div>
@@ -773,10 +688,66 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     if (rEl) rEl.innerHTML = reserveHtml;
     pkViewCache.reserve = reserveHtml;
   }
-  const tableKey = `${trickSeq}|${pile.length}|${S.passCount}|${S.must3D ? 1 : 0}|${reqCard}|${danger1 ? 1 : 0}|${mine ? 1 : 0}|${cur && cur.id}`;
+  const tableKey = `${trickSeq}|${rawPile.length}|${S.passCount}|${S.must3D ? 1 : 0}|${reqCard}|${danger1 ? 1 : 0}|${mine ? 1 : 0}|${cur && cur.id}|${S.status}`;
   if (pkViewCache.tableKey !== tableKey) {
     const tEl = gmEl.querySelector('#pkTable');
-    if (tEl) tEl.innerHTML = tableHtml;
+    if (tEl) {
+      if (!hasTableCards) {
+        tEl.innerHTML = emptyTableHtml;
+      } else {
+        let pileEl = tEl.querySelector('#pkPile');
+        if (!pileEl) {
+          tEl.innerHTML = '<div class="pk-pile-stage" id="pkPile"></div><div class="pk-tbadge" id="pkTbadge"></div><div id="pkDangerWrap"></div>';
+          pileEl = tEl.querySelector('#pkPile');
+        }
+        // Patch 3D layers in-place: previous active layer smoothly recedes (.top -> .under), older 2nd-behind pruned from DOM!
+        const keepSeqs = new Set(visiblePile.map((rec, lIdx) => String(rec.seq || lIdx)));
+        pileEl.querySelectorAll('.pk-trick-layer').forEach((node) => {
+          if (!keepSeqs.has(node.dataset.lseq)) node.remove();
+        });
+        visiblePile.forEach((rec, lIdx) => {
+          const seqStr = String(rec.seq || lIdx);
+          const isTop = lIdx === visiblePile.length - 1;
+          let layerNode = pileEl.querySelector(`.pk-trick-layer[data-lseq="${seqStr}"]`);
+          if (layerNode) {
+            layerNode.classList.toggle('top', isTop);
+            layerNode.classList.toggle('under', !isTop);
+          } else {
+            const rCards = rec.cards || [];
+            const mid = (rCards.length - 1) / 2;
+            const tierMeta = detectCapsaTier({
+              cards: rCards,
+              comboType: rec.combo && rec.combo.type,
+              cat: rec.combo && rec.combo.cat,
+              isWin: isTop && S.status === 'finished'
+            });
+            const cardsHtml = rCards.map((c, idx) => {
+              const ang = ((idx - mid) * 5.6).toFixed(1);
+              const dy = (Math.abs(idx - mid) * 2.6).toFixed(1);
+              return `<div class="pk-tcard${tierMeta.isSpecialGold ? ' special-gold' : ''}" data-tc="${c}" style="--tr:${ang}deg;--ty:${dy}px"><img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false"></div>`;
+            }).join('');
+            layerNode = document.createElement('div');
+            layerNode.className = `pk-trick-layer ${isTop ? 'top' : 'under'}`;
+            layerNode.dataset.lseq = seqStr;
+            layerNode.innerHTML = cardsHtml;
+            pileEl.appendChild(layerNode);
+          }
+        });
+
+        const isBomb = S.table.combo && S.table.combo.cat >= 4;
+        const passInfo = S.passCount > 0 ? ` · Pass ${S.passCount}/${needPass}` : '';
+        const stkBadge = rawPile.length > 1 ? `<span class="pk-stk-cnt">Tumpukan ×${rawPile.length}</span>` : '';
+        const bdgEl = tEl.querySelector('#pkTbadge');
+        if (bdgEl) {
+          bdgEl.className = `pk-tbadge ${isBomb ? 'bomb' : ''}`;
+          bdgEl.innerHTML = `<span>${esc(S.table.byName)}:</span> <b>${esc(S.table.combo ? S.table.combo.label : '')}</b>${stkBadge}${passInfo ? `<small>${passInfo}</small>` : ''}`;
+        }
+        const dWrap = tEl.querySelector('#pkDangerWrap');
+        if (dWrap) {
+          dWrap.innerHTML = danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : '';
+        }
+      }
+    }
     pkViewCache.tableKey = tableKey;
   }
 
