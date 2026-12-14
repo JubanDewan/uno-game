@@ -55,21 +55,22 @@ export const GAMES = {
     id: 'poker',
     name: 'Kartu Poker',
     shortName: 'Poker',
-    badge: '2–4 Pemain',
-    tagline: '52 kartu remi klasik · Capsa Banting (2–4 pemain, 13/17 kartu)',
-    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Mode Capsa Banting mendukung 2–4 pemain (standar 13 kartu + intip sisa tertutup, atau variasi 17 kartu khusus 3 pemain), pembuka kartu terendah, 5 kombinasi lima kartu, permainan berlanjut multi-peringkat, dan penalti ×2/×3.',
+    badge: '2 Mode · 2–6P',
+    tagline: '52 kartu remi · Capsa Banting (2–4P) & Cangkulan (2–6P)',
+    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan 2 mode seru: Capsa Banting (2–4 pemain, 13/17 kartu, hierarki 3♦–2♠) dan Cangkulan tradisional Indonesia (2–6 pemain, ikut simbol, cangkul stok, tanpa truf).',
     icon: 'cards-spade',
     thumb: 'poker_cards_assets/svg/spades_A.svg',
     accent: 'poker',
     minPlayers: 2,
-    maxPlayers: 4,
+    maxPlayers: 6,
     soloLabel: 'Main Poker · Singleplayer',
     multiLabel: 'Buat Room Poker',
     pickerTitleSolo: 'Mode Singleplayer · Kartu Poker',
     pickerTitleMulti: 'Buat Room Kartu Poker',
-    highlights: ['52 Kartu Remi', 'Capsa Banting', '2–4 Pemain'],
+    highlights: ['52 Kartu Remi', 'Capsa & Cangkulan', '2–6 Pemain'],
     modes: [
-      { id: 'capsa', name: 'Capsa Banting', maxP: 4 }
+      { id: 'capsa', name: 'Capsa Banting', maxP: 4 },
+      { id: 'cangkulan', name: 'Cangkulan', maxP: 6 }
     ]
   }
 };
@@ -102,7 +103,7 @@ export function gameModeLabel(gameId, mode, rules, domRules) {
     return extras.length ? `${base} · ${extras.join(' · ')}` : base;
   }
   if (g === 'poker') {
-    const base = mode === 'capsa' ? 'Capsa Banting' : 'Kartu Poker';
+    const base = mode === 'cangkulan' ? 'Cangkulan' : mode === 'capsa' ? 'Capsa Banting' : 'Kartu Poker';
     return base;
   }
   const base = mode === 'express' ? 'Card+ Express' : mode === 'flip' ? 'Card+ Flip!' : mode === 'mercy' ? 'Card+ No Mercy' : mode === 'allwild' ? 'Card+ All Wild' : 'Card+ Klasik';
@@ -128,7 +129,7 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '100') {
+export function loadGameModule(gameId, ver = '101') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {

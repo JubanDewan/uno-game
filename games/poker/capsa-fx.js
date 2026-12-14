@@ -1,7 +1,7 @@
 // Card+ Poker (Capsa Banting) — 4-Tier 3D Luxury Throw Choreography & Single-Canvas 2D Particle Engine
 // Zero external URLs. Pure GPU transforms/opacity + capped DPR Canvas 2D with zero idle CPU/GPU usage.
-import { cardRank, cardLabel, cardSvgUrl } from './engine.js?v=100';
-import { capsaAudio } from './capsa-sfx-local.js?v=100';
+import { cardRank, cardLabel, cardSvgUrl } from './engine.js?v=101';
+import { capsaAudio } from './capsa-sfx-local.js?v=101';
 
 // ===== 1. Tier Detection (normal | fan | heavy | legendary) =====
 export function detectCapsaTier({ cards = [], comboType = '', cat = 0, isWin = false, finishedRank = 0 } = {}) {
@@ -316,8 +316,157 @@ export function showCapsaStatusBanner(fx, fxAct = true) {
   if (fx.type === 'pass') {
     showCapsaBanner(fx.label, 'status-pass', 920);
   } else if (fx.type === 'clear') {
-    showCapsaBanner(fx.label, 'status-clear', 1050);
+    showCapsaBanner(fx.label, 'status-clear', 1080);
+  } else if (fx.type === 'take') {
+    showCapsaBanner(fx.label, 'tier-heavy', 1120);
+  } else if (fx.type === 'rank') {
+    showCapsaBanner(fx.label, 'tier-legendary', 1320);
   }
+}
+
+export function playCangkulanDrawAnim({ byId, pid = '', backUrl = 'poker_cards_assets/svg/back_red.svg', animOn = true } = {}) {
+  if (!animOn || prefersReducedMotion() || typeof document === 'undefined') return;
+  const stockEl = document.getElementById('ckStockBtn') || document.getElementById('pkTable');
+  if (!stockEl) return;
+  const sr = stockEl.getBoundingClientRect();
+  if (!sr.width) return;
+
+  const isMe = byId === pid;
+  const dstEl = isMe
+    ? document.getElementById('pkHand')
+    : (document.querySelector(`.pk-seat[data-u="${byId}"] .pk-sav`) || document.querySelector(`.pk-seat[data-u="${byId}"]`));
+  if (!dstEl) return;
+  const dr = dstEl.getBoundingClientRect();
+  if (!dr.width) return;
+
+  const w = 48, h = 72;
+  const sx = sr.left + sr.width / 2 - w / 2;
+  const sy = sr.top + sr.height / 2 - h / 2;
+  const ex = dr.left + dr.width / 2 - w / 2;
+  const ey = dr.top + dr.height / 2 - h / 2;
+  const mx = (sx + ex) / 2;
+  const my = Math.min(sy, ey) - 24;
+
+  const fly = document.createElement('div');
+  fly.className = 'pk-throw-fly';
+  fly.style.left = `${ex.toFixed(1)}px`;
+  fly.style.top = `${ey.toFixed(1)}px`;
+  fly.style.width = `${w}px`;
+  fly.style.height = `${h}px`;
+  fly.innerHTML = `<img src="${backUrl}" alt="" draggable="false">`;
+  document.body.appendChild(fly);
+
+  const dx = sx - ex, dy = sy - ey;
+  const anim = fly.animate([
+    { transform: `perspective(950px) translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,30px) rotateX(20deg) scale(0.86)`, opacity: 0.96 },
+    { transform: `perspective(950px) translate3d(${(mx - ex).toFixed(1)}px,${(my - ey).toFixed(1)}px,60px) rotateX(10deg) scale(1.06)`, opacity: 1, offset: 0.5 },
+    { transform: 'perspective(950px) translate3d(0,0,0) rotateX(0deg) scale(0.84)', opacity: 0.85 }
+  ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+  anim.finished.then(() => fly.remove()).catch(() => fly.remove());
+}
+
+export function playCangkulanPlayAnim({
+  byId,
+  card,
+  pid = '',
+  isWin = false,
+  finishedRank = 0,
+  isHighCard = false,
+  animOn = true,
+  fxAct = true,
+  audioMuted,
+  audioVolume,
+  localRect = null
+} = {}) {
+  if (!byId || !card) return;
+  capsaAudio.sync(audioMuted, audioVolume);
+  const isMe = byId === pid;
+  const reduced = !animOn || prefersReducedMotion();
+  const seatEl = !isMe ? document.querySelector(`.pk-seat[data-u="${byId}"]`) : null;
+  if (seatEl) {
+    seatEl.classList.remove('throwing');
+    void seatEl.offsetWidth;
+    seatEl.classList.add('throwing');
+    scheduleFx(() => { if (seatEl.isConnected) seatEl.classList.remove('throwing'); }, 600);
+  }
+
+  const tier = (isWin || finishedRank > 0) ? 'legendary' : isHighCard ? 'heavy' : 'normal';
+  const impactMs = reduced ? 0 : (tier === 'legendary' ? 280 : tier === 'heavy' ? 235 : 185);
+  capsaAudio.playForTier(tier, { withBannerChime: Boolean((isWin || finishedRank > 0) && fxAct), impactDelayMs: impactMs });
+
+  const dstNode = document.querySelector(`#pkPile .ck-tcard[data-tc="${card}"]`) || document.querySelector('#pkPile .pk-tcard:last-child');
+  const pileEl = document.getElementById('pkPile') || document.getElementById('pkTable');
+  const triggerEndFx = () => {
+    const pr = pileEl ? pileEl.getBoundingClientRect() : null;
+    const cx = pr && pr.width ? pr.left + pr.width / 2 : window.innerWidth / 2;
+    const cy = pr && pr.height ? pr.top + pr.height / 2 : window.innerHeight * 0.42;
+    if (finishedRank > 0 && fxAct) {
+      showCapsaBanner(finishedRank === 1 ? 'JUARA #1!' : `SELESAI #${finishedRank}!`, 'tier-legendary', 1350);
+    }
+    if (reduced) return;
+    if (dstNode && dstNode.isConnected) {
+      dstNode.classList.remove('gloss-run');
+      void dstNode.offsetWidth;
+      dstNode.classList.add('gloss-run');
+    }
+    if (tier === 'legendary') {
+      triggerBoardShake('legendary');
+      if (fxAct) {
+        spawnImpactRipples(cx, cy, 'legendary');
+        capsaParticles.burst(cx, cy, 'legendary');
+      }
+      triggerHaptic('legendary');
+    } else if (tier === 'heavy' && fxAct) {
+      capsaParticles.burst(cx, cy, 'fan');
+    }
+  };
+
+  if (reduced || !dstNode) {
+    scheduleFx(triggerEndFx, impactMs);
+    return;
+  }
+
+  const dst = dstNode.getBoundingClientRect();
+  let src = localRect;
+  if (!src || !src.width) {
+    if (!isMe && seatEl) {
+      const sav = seatEl.querySelector('.pk-sav') || seatEl;
+      src = sav.getBoundingClientRect();
+    } else {
+      const h = document.getElementById('pkHand');
+      src = h ? h.getBoundingClientRect() : null;
+    }
+  }
+  if (!dst.width || !src || !src.width) {
+    scheduleFx(triggerEndFx, impactMs);
+    return;
+  }
+
+  scheduleFx(triggerEndFx, impactMs);
+  dstNode.style.visibility = 'hidden';
+  const fly = document.createElement('div');
+  fly.className = `pk-throw-fly${tier === 'legendary' ? ' special-gold' : ''}`;
+  fly.style.left = `${dst.left.toFixed(1)}px`;
+  fly.style.top = `${dst.top.toFixed(1)}px`;
+  fly.style.width = `${dst.width.toFixed(1)}px`;
+  fly.style.height = `${dst.height.toFixed(1)}px`;
+  fly.innerHTML = `<img src="${cardSvgUrl(card)}" alt="" draggable="false">`;
+  document.body.appendChild(fly);
+
+  const dx = (src.left + src.width / 2) - (dst.left + dst.width / 2);
+  const dy = (src.top + src.height / 2) - (dst.top + dst.height / 2);
+  const dur = tier === 'legendary' ? 330 : tier === 'heavy' ? 270 : 210;
+  const anim = fly.animate([
+    { transform: `perspective(950px) translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,44px) rotateX(26deg) scale(0.74)`, opacity: 0.9 },
+    { transform: `perspective(950px) translate3d(${(dx * 0.25).toFixed(1)}px,${(dy * 0.25 - 16).toFixed(1)}px,${tier === 'legendary' ? 130 : 54}px) rotateX(16deg) scale(${tier === 'legendary' ? 1.24 : 1.08})`, opacity: 1, offset: 0.5 },
+    { transform: 'perspective(950px) translate3d(0,0,0) rotateX(0deg) scale(1)', opacity: 1 }
+  ], { duration: dur, easing: 'cubic-bezier(0.18, 0.9, 0.26, 1)', fill: 'both' });
+
+  const done = () => {
+    if (fly.isConnected) fly.remove();
+    if (dstNode.isConnected) dstNode.style.visibility = '';
+  };
+  anim.finished.then(done).catch(done);
 }
 
 // ===== 4. Main 4-Tier 3D Throw Orchestrator =====

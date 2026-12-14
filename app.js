@@ -1,19 +1,20 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=100';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=101';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='100';
+const APP_VER='101';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
 const loadGuide=()=>guideModP||(guideModP=import('./guide.js?v='+APP_VER).then(m=>{guideMod=m;syncLoadModeUI();return m}).catch(e=>{guideModP=null;throw e}));
 let spModP=null,spMod=null,spRunner=null;
 const loadSingleplayer=()=>spModP||(spModP=import('./singleplayer.js?v='+APP_VER).then(m=>{spMod=m;syncLoadModeUI();return m}).catch(e=>{spModP=null;throw e}));
-let unoMod=null,domMod=null,pokerMod=null,domBotRunner=null,pokerBotRunner=null,domSelIdx=null,pokerSel=[],pokerHintIdx=0,lbGameFilter='all';
+let unoMod=null,domMod=null,pokerMod=null,domBotRunner=null,pokerBotRunner=null,domSelIdx=null,pokerSel=[],pokerHintIdx=0,cangkulDrawLock=false,lbGameFilter='all';
 const isDomino=s=>gameOfState(s)==='domino';
 const isPoker=s=>gameOfState(s)==='poker';
+const isCangkulan=s=>isPoker(s)&&s.mode==='cangkulan';
 const isSolo=()=>!!(S&&S.solo);
 async function ensureGameMod(gameId){
   const g=normalizeGameId(gameId);
@@ -161,6 +162,7 @@ const maxPlayersOf=(m,g='uno')=>maxPlayersForGame(g,m);
 const ue=()=>unoMod&&unoMod.engine;
 const de=()=>domMod&&domMod.engine;
 const pe=()=>pokerMod&&pokerMod.engine;
+const ck=()=>pokerMod&&pokerMod.cangkulan;
 const isExpress=s=>!!(s&&!isDomino(s)&&!isPoker(s)&&s.mode==='express');
 const isFlip=s=>!!(s&&!isDomino(s)&&!isPoker(s)&&s.mode==='flip');
 const isMercy=s=>!!(s&&!isDomino(s)&&!isPoker(s)&&s.mode==='mercy');
@@ -181,16 +183,16 @@ const top=s=>s&&s.discard?s.discard[s.discard.length-1]:undefined;
 const isAlive=p=>!p.w&&!p.elim&&!p.rank;
 const ok=(s,c,hand=null)=>ue()?ue().ok(s,c,hand):false;
 const advWithExtra=s=>ue()?ue().advWithExtra(s):false;
-const touchTurn=s=>isDomino(s)?(de()&&de().touchTurn(s)):isPoker(s)?(pe()&&pe().touchTurn(s)):(ue()&&ue().touchTurn(s));
-const activeActor=s=>isDomino(s)?(de()?de().activeActor(s):null):isPoker(s)?(pe()?pe().activeActor(s):null):(ue()?ue().activeActor(s):null);
-const deal=(s,keepScores=false,seed=null)=>isDomino(s)?de().deal(s,keepScores,seed,pid):isPoker(s)?pe().deal(s,keepScores,seed,pid):ue().deal(s,keepScores,seed,pid);
+const touchTurn=s=>isDomino(s)?(de()&&de().touchTurn(s)):isCangkulan(s)?(ck()&&ck().touchTurn(s)):isPoker(s)?(pe()&&pe().touchTurn(s)):(ue()&&ue().touchTurn(s));
+const activeActor=s=>isDomino(s)?(de()?de().activeActor(s):null):isCangkulan(s)?(ck()?ck().activeActor(s):null):isPoker(s)?(pe()?pe().activeActor(s):null):(ue()?ue().activeActor(s):null);
+const deal=(s,keepScores=false,seed=null)=>isDomino(s)?de().deal(s,keepScores,seed,pid):isCangkulan(s)?ck().dealCangkulan(s,keepScores,seed,pid):isPoker(s)?pe().deal(s,keepScores,seed,pid):ue().deal(s,keepScores,seed,pid);
 const play=(s,i,col,swapId,actorId=pid)=>ue().play(s,i,col,swapId,actorId);
 const playMulti=(s,idxs,col,swapId,actorId=pid)=>ue().playMulti(s,idxs,col,swapId,actorId);
 const drawCard=(s,actorId=pid)=>ue().drawCard(s,actorId);
 const resolveRoulette=(s,col,actorId=pid)=>ue().resolveRoulette(s,col,actorId);
-const removeP=(s,id)=>isDomino(s)?(de()?de().removeP(s,id):false):isPoker(s)?(pe()?pe().removeP(s,id):false):(ue()?ue().removeP(s,id):false);
-const autoTimeoutMove=(s,expectedSeq)=>isDomino(s)?(de()?de().autoTimeoutMove(s,expectedSeq):false):isPoker(s)?(pe()?pe().autoTimeoutMove(s,expectedSeq):false):(ue()?ue().autoTimeoutMove(s,expectedSeq):false);
-const computeMatchBadges=(s,viewerId='')=>isDomino(s)?(de()?de().computeDominoBadges(s,viewerId):{badges:[],highlight:'',stats:[]}):isPoker(s)?(pe()?pe().computePokerBadges(s,viewerId):{badges:[],highlight:'',stats:[]}):(ue()?ue().computeMatchBadges(s,viewerId):{badges:[],highlight:'',stats:[]});
+const removeP=(s,id)=>isDomino(s)?(de()?de().removeP(s,id):false):isCangkulan(s)?(ck()?ck().removeCangkulanPlayer(s,id):false):isPoker(s)?(pe()?pe().removeP(s,id):false):(ue()?ue().removeP(s,id):false);
+const autoTimeoutMove=(s,expectedSeq)=>isDomino(s)?(de()?de().autoTimeoutMove(s,expectedSeq):false):isCangkulan(s)?(ck()?ck().autoTimeoutCangkulan(s,expectedSeq):false):isPoker(s)?(pe()?pe().autoTimeoutMove(s,expectedSeq):false):(ue()?ue().autoTimeoutMove(s,expectedSeq):false);
+const computeMatchBadges=(s,viewerId='')=>isDomino(s)?(de()?de().computeDominoBadges(s,viewerId):{badges:[],highlight:'',stats:[]}):isCangkulan(s)?(ck()?ck().computeCangkulanBadges(s,viewerId):{badges:[],highlight:'',stats:[]}):isPoker(s)?(pe()?pe().computePokerBadges(s,viewerId):{badges:[],highlight:'',stats:[]}):(ue()?ue().computeMatchBadges(s,viewerId):{badges:[],highlight:'',stats:[]});
 const COL_EN={R:'red',Y:'yellow',G:'green',B:'blue',P:'pink',T:'teal',U:'purple',O:'orange'};
 const VAL_EN={S:'skip',R:'reverse',D:'draw2',A:'draw1',E:'draw5',F:'draw4',K:'skip_everyone',X:'flip',M:'discard_all'};
 const WILD_EN={WW:'wild',WF:'wild_draw4',WT:'wild_draw2',WC:'wild_draw_color',WR:'wild_reverse_draw4',W6:'wild_draw6',W0:'wild_draw10',WQ:'wild_color_roulette',WS:'wild_skip',W2:'wild_skip_two',WV:'wild_reverse',WG:'wild_targeted_draw2',WX:'wild_forced_swap'};
@@ -840,7 +842,21 @@ function sameGameView(a,b){
     return true
   }
   if(isPoker(a)){
-    if(a.status!==b.status||(a.tSeq||0)!==(b.tSeq||0)||a.turn!==b.turn||a.dir!==b.dir||a.mode!==b.mode||!!a.locked!==!!b.locked||(a.round||1)!==(b.round||1)||(a.passCount||0)!==(b.passCount||0)||!!a.must3D!==!!b.must3D||(a.mustCard||'3D')!==(b.mustCard||'3D')||((a.reserve&&a.reserve.length)||0)!==((b.reserve&&b.reserve.length)||0))return false;
+    if(a.mode!==b.mode||a.status!==b.status||(a.tSeq||0)!==(b.tSeq||0)||a.turn!==b.turn||!!a.locked!==!!b.locked||(a.round||1)!==(b.round||1))return false;
+    if(a.mode==='cangkulan'){
+      if(a.phase!==b.phase||a.activeSuit!==b.activeSuit||a.currentTurnPlayerId!==b.currentTurnPlayerId||(a.drawsThisTurn||0)!==(b.drawsThisTurn||0)||(a.lastDrawnCard||'')!==(b.lastDrawnCard||''))return false;
+      if(((a.stockPile&&a.stockPile.length)||0)!==((b.stockPile&&b.stockPile.length)||0)||((a.discardPile&&a.discardPile.length)||0)!==((b.discardPile&&b.discardPile.length)||0)||((a.tableTrick&&a.tableTrick.length)||0)!==((b.tableTrick&&b.tableTrick.length)||0))return false;
+      if(JSON.stringify(a.config||a.cangkulanConfig||{})!==JSON.stringify(b.config||b.cangkulanConfig||{}))return false;
+      if(!a.players||!b.players||a.players.length!==b.players.length)return false;
+      for(let i=0;i<a.players.length;i++){
+        const pa=a.players[i],pb=b.players[i];
+        if(pa.id!==pb.id||pa.hand.length!==pb.hand.length||pa.rank!==pb.rank||!!pa.w!==!!pb.w||pa.status!==pb.status||pa.finishOrder!==pb.finishOrder)return false;
+        if(pa.id===pid){for(let j=0;j<pa.hand.length;j++)if(pa.hand[j]!==pb.hand[j])return false}
+      }
+      return true
+    }
+    if(a.dir!==b.dir||(a.passCount||0)!==(b.passCount||0)||!!a.must3D!==!!b.must3D||(a.mustCard||'3D')!==(b.mustCard||'3D')||((a.reserve&&a.reserve.length)||0)!==((b.reserve&&b.reserve.length)||0))return false;
+    if(JSON.stringify(a.pokerRules||{})!==JSON.stringify(b.pokerRules||{}))return false;
     const atc=a.table&&a.table.cards?a.table.cards.join(','):'',btc=b.table&&b.table.cards?b.table.cards.join(','):'';
     if(atc!==btc)return false;
     if(!a.players||!b.players||a.players.length!==b.players.length)return false;
@@ -1018,7 +1034,7 @@ function enter(code,initialState=null,{deferSub=false}={}){
   }
   if(!deferSub)attachRoomSub(code)
 }
-function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();if(pokerBotRunner)pokerBotRunner.stop();if(domMod&&domMod.ui.cancelDominoDealAnim)domMod.ui.cancelDominoDealAnim();if(domMod&&domMod.ui.resetDominoViewState)domMod.ui.resetDominoViewState();if(pokerMod&&pokerMod.ui.cancelPokerDealAnim)pokerMod.ui.cancelPokerDealAnim();if(pokerMod&&pokerMod.ui.resetPokerViewState)pokerMod.ui.resetPokerViewState();domSelIdx=null;pokerSel=[];pokerHintIdx=0;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
+function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();if(pokerBotRunner)pokerBotRunner.stop();if(domMod&&domMod.ui.cancelDominoDealAnim)domMod.ui.cancelDominoDealAnim();if(domMod&&domMod.ui.resetDominoViewState)domMod.ui.resetDominoViewState();if(pokerMod&&pokerMod.ui.cancelPokerDealAnim)pokerMod.ui.cancelPokerDealAnim();if(pokerMod&&pokerMod.ui.resetPokerViewState)pokerMod.ui.resetPokerViewState();domSelIdx=null;pokerSel=[];pokerHintIdx=0;cangkulDrawLock=false;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
 function openGameCatalog(){
@@ -1076,10 +1092,10 @@ async function openModePicker(forLobby=false,savedPw='',savedOpener=null,forSolo
       const pm=await ensureGameMod('poker');
       pm.ui.openPokerModePicker({
         forLobby,forSolo:forSolo||(forLobby&&isSolo()),savedPw,opener:savedOpener||document.activeElement,S,ic,esc,
-        onConfirm:({mode,pokerRules,pw})=>{
-          if(forLobby)A.setPokerMode(mode,pokerRules);
-          else if(forSolo)A.createPokerSolo(mode,pokerRules);
-          else A.createPokerMulti(mode,pw,pokerRules)
+        onConfirm:({mode,pokerRules,cangkulanConfig,pw})=>{
+          if(forLobby)A.setPokerMode(mode,pokerRules,cangkulanConfig);
+          else if(forSolo)A.createPokerSolo(mode,pokerRules,cangkulanConfig);
+          else A.createPokerMulti(mode,pw,pokerRules,cangkulanConfig)
         }
       })
     }catch(e){toast('Gagal memuat Kartu Poker: '+(e&&e.message||e),'err');sfx('err')}
@@ -1361,34 +1377,36 @@ const A=window.A={
     });
     if(ok)toast('Diubah ke '+modeRuleLabel(mode,'standard','domino',domRules),'ok')
   },
-  async createPokerSolo(mode='capsa',pokerRules=null){
+  async createPokerSolo(mode='capsa',pokerRules=null,cangkulanConfig=null){
     if(!ME){toast('Lengkapi profil dulu');return false}
     try{
       const pm=await ensureGameMod('poker');
       const myId=pid||'solo_me';
       if(!pid)pid=myId;
       const diff=pm.bot.loadSoloDiff(st);
-      const init=pm.bot.createPokerSoloRoom({hostId:pid,hostName:ME.name,hostColor:ME.color||'#2f6fdb',mode,pokerRules,diff});
+      const init=pm.bot.createPokerSoloRoom({hostId:pid,hostName:ME.name,hostColor:ME.color||'#2f6fdb',mode,pokerRules,cangkulanConfig,diff});
       ensureBotRunner();
       enter('SOLO',init,{deferSub:true});
-      toast('Capsa Banting Singleplayer siap · atur 2–4 pemain lalu mulai!','ok');
+      toast(mode==='cangkulan'?'Cangkulan Singleplayer siap · atur 2–6 pemain lalu mulai!':'Capsa Banting Singleplayer siap · atur 2–4 pemain lalu mulai!','ok');
       return true
     }catch(e){
       toast('Gagal memuat Poker Singleplayer: '+(e&&e.message||e),'err');
       sfx('err');return false
     }
   },
-  async createPokerMulti(mode='capsa',pw='',pokerRules=null){
+  async createPokerMulti(mode='capsa',pw='',pokerRules=null,cangkulanConfig=null){
     const name=myName();if(!name)return false;
     try{
       const pm=await ensureGameMod('poker');
       const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
       const cleanPw=String(pw||'').trim().slice(0,20),locked=cleanPw.length>0,inv=mkInvToken();
-      const base=pm.engine.createPokerRoom({hostId:pid,hostName:name,hostColor:ME.color,mode,pokerRules,locked,pwHash:locked?hashRoomPw(code,cleanPw):'',inv,solo:false});
+      const base=mode==='cangkulan'
+        ?pm.cangkulan.createCangkulanRoom({hostId:pid,hostName:name,hostColor:ME.color,cangkulanConfig,locked,pwHash:locked?hashRoomPw(code,cleanPw):'',inv,solo:false})
+        :pm.engine.createPokerRoom({hostId:pid,hostName:name,hostColor:ME.color,mode,pokerRules,locked,pwHash:locked?hashRoomPw(code,cleanPw):'',inv,solo:false});
       enter(code,base,{deferSub:true});
       const myEpoch=optEpoch;
       if(locked)toast('Room Poker berpassword dibuat · bagikan link agar teman langsung masuk','ok');
-      else toast('Room Capsa Banting dibuat!','ok');
+      else toast(mode==='cangkulan'?'Room Cangkulan dibuat!':'Room Capsa Banting dibuat!','ok');
       roomCreateCode=code;
       const p=setDoc(doc(db,'rooms',code),base).then(()=>{
         if(roomCreateP===p){roomCreateP=null;roomCreateCode=null}
@@ -1405,15 +1423,27 @@ const A=window.A={
       return await p
     }catch(e){toast('Gagal membuat room Poker: '+(e&&e.message||e),'err');sfx('err');return false}
   },
-  async setPokerMode(mode,pokerRules){
+  async setPokerMode(mode,pokerRules,cangkulanConfig=null){
     if(!pokerMod)return;
+    let trimmed=0;
     const ok=await actOpt(s=>{
       if(s.host!==pid||s.status!=='lobby'||!isPoker(s))throw'Hanya host di lobi yang bisa mengganti mode';
-      const pr=pokerMod.engine.normalizePokerRules(pokerRules);
-      s.mode=mode;s.pokerRules=pr;s.dir=pr.dir;
-      s.scores={};s.round=1;s.roundPts=0;s.penalties={};s.table=null;s.passCount=0;s.passedIds=[];s.must3D=false
+      const maxP=maxPlayersOf(mode,'poker');
+      if(s.solo&&pokerMod.bot&&pokerMod.bot.trimBotsForPokerMode){
+        trimmed=pokerMod.bot.trimBotsForPokerMode(s,mode)
+      }else if(s.players.length>maxP){
+        throw`${modeName(mode,'poker')} maksimal ${maxP} pemain`
+      }
+      const pr=pokerMod.engine.normalizePokerRules(pokerRules||s.pokerRules);
+      const ckCfg=pokerMod.cangkulan.normalizeCangkulanConfig(cangkulanConfig||s.config||s.cangkulanConfig,Math.max(2,s.players.length));
+      s.mode=mode;s.pokerRules=pr;s.dir=mode==='cangkulan'?1:pr.dir;
+      s.config=ckCfg;s.cangkulanConfig=ckCfg;
+      s.scores={};s.round=1;s.roundPts=0;s.penalties={};s.table=null;s.history=[];s.reserve=[];s.passCount=0;s.passedIds=[];s.must3D=false;s.mustCard='3D';
+      s.phase='WAITING';s.stockPile=[];s.discardPile=[];s.tableTrick=[];s.activeSuit=null;s.trickLeaderId=null;s.currentTurnPlayerId=null;s.actedPlayerIdsInTrick=[];s.drawsThisTurn=0;s.lastDrawnCard=null;s.stagnantTakeStreak=0;s.prevWinnerId=null;s.lastTrickSummary=null;s.lastAction=null;s.lastMove=null;s.lastFx=null;s.winner=null;
+      s.turnOrder=s.players.map(p=>p.id);
+      s.players.forEach(p=>{p.hand=[];p.status='ACTIVE';p.finishOrder=null;p.rank=0;p.w=0;p.l=0})
     });
-    if(ok)toast('Diubah ke '+modeRuleLabel(mode,'standard','poker'),'ok')
+    if(ok)toast(trimmed>0?`Diubah ke ${modeRuleLabel(mode,'standard','poker')} (${trimmed} bot dikurangi agar pas maks. ${maxPlayersOf(mode,'poker')} pemain)`:'Diubah ke '+modeRuleLabel(mode,'standard','poker'),'ok')
   },
   addBot(){
     if(!isSolo()||!S||S.status!=='lobby')return;
@@ -1595,7 +1625,7 @@ const A=window.A={
   start(b){
     if(b&&b.disabled)return Promise.resolve(false);
     if(!S||S.host!==pid||S.players.length<2)return Promise.resolve(false);
-    if(isPoker(S)&&(S.players.length<2||S.players.length>maxPlayersOf(S.mode,'poker'))){toast('Capsa Banting membutuhkan 2 sampai 4 pemain','err');sfx('err');return Promise.resolve(false)}
+    if(isPoker(S)&&(S.players.length<2||S.players.length>maxPlayersOf(S.mode,'poker'))){const mp=maxPlayersOf(S.mode,'poker');toast(`${modeName(S.mode,'poker')} membutuhkan 2 sampai ${mp} pemain`,'err');sfx('err');return Promise.resolve(false)}
     const seed=(Math.random()*0xFFFFFFFF)>>>0;
     if(b)b.disabled=true;
     if(!isDomino(S)&&!isPoker(S))sfx('shuffle');
@@ -1745,7 +1775,9 @@ const A=window.A={
     }
     if(isPoker(s)){
       s.table=null;s.history=[];s.reserve=[];s.passCount=0;s.passedIds=[];s.must3D=false;s.mustCard='3D';s.roundPts=0;s.penalties={};s.lastMove=null;s.lastFx=null;s.winner=null;
-      s.players.forEach(p=>{p.hand=[];p.w=0;p.rank=0;p.l=0});
+      s.phase='WAITING';s.stockPile=[];s.discardPile=[];s.tableTrick=[];s.activeSuit=null;s.trickLeaderId=null;s.currentTurnPlayerId=null;s.actedPlayerIdsInTrick=[];s.drawsThisTurn=0;s.lastDrawnCard=null;s.stagnantTakeStreak=0;s.prevWinnerId=null;s.lastTrickSummary=null;s.lastAction=null;
+      s.turnOrder=s.players.map(p=>p.id);
+      s.players.forEach(p=>{p.hand=[];p.w=0;p.rank=0;p.l=0;p.status='ACTIVE';p.finishOrder=null});
       return
     }
     s.pend=null;s.needCol=false;s.roul=null;s.stk=0;s.stkMin=0;s.extra=0;s.lastMulti=null;s.lastSwap=null;
@@ -1836,7 +1868,9 @@ const A=window.A={
     pkSfx('select');renderNow()
   },
   pokerHint(){
-    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(dealState>0||!S||!isPoker(S)||isCangkulan(S)||S.status!=='playing'||!pokerMod)return;
+    const pr=pokerMod.engine.normalizePokerRules(S.pokerRules);
+    if(!pr.showHint)return;
     const cur=S.players[S.turn];
     if(!cur||cur.id!==pid)return;
     const moves=pokerMod.engine.generateLegalMoves(S,cur.hand);
@@ -1851,6 +1885,38 @@ const A=window.A={
     pkSfx('select');
     renderNow();
     if(pokerSel.length&&pokerMod.ui.scrollPokerCardIntoView)pokerMod.ui.scrollPokerCardIntoView(pokerSel[0])
+  },
+  pokerToggleHint(){
+    if(!S||!isPoker(S)||isCangkulan(S)||S.status!=='lobby'||S.host!==pid||!pokerMod)return;
+    let nextVal=false;
+    actOpt(s=>{
+      const pr=pokerMod.engine.normalizePokerRules(s.pokerRules);
+      pr.showHint=!pr.showHint;
+      nextVal=pr.showHint;
+      s.pokerRules=pr
+    }).then(ok=>{
+      if(ok){pkSfx('select');toast('Tombol Petunjuk Kombinasi: '+(nextVal?'Aktif':'Mati'),'ok')}
+    })
+  },
+  cangkulPlay(card){
+    if(dealState>0||!S||!isCangkulan(S)||S.status!=='playing'||!pokerMod)return;
+    const check=pokerMod.cangkulan.validateAction(S,pid,{type:'PLAY_CARD',card});
+    if(!check.ok){toast(check.reason||'Kartu tidak sah','err');pkSfx('invalidMove');return}
+    if(pokerMod.ui.captureLocalPokerThrowRects)pokerMod.ui.captureLocalPokerThrowRects([card]);
+    actOpt(s=>pokerMod.cangkulan.applyCangkulanAction(s,pid,{type:'PLAY_CARD',card}))
+  },
+  cangkulDraw(){
+    if(dealState>0||!S||!isCangkulan(S)||S.status!=='playing'||!pokerMod||cangkulDrawLock)return;
+    const check=pokerMod.cangkulan.validateAction(S,pid,{type:'DRAW_FROM_STOCK'});
+    if(!check.ok){toast(check.reason||'Tidak bisa mencangkul saat ini','err');pkSfx('invalidMove');return}
+    cangkulDrawLock=true;
+    actOpt(s=>pokerMod.cangkulan.applyCangkulanAction(s,pid,{type:'DRAW_FROM_STOCK'})).finally(()=>{cangkulDrawLock=false})
+  },
+  cangkulEmpty(){
+    if(dealState>0||!S||!isCangkulan(S)||S.status!=='playing'||!pokerMod)return;
+    const check=pokerMod.cangkulan.validateAction(S,pid,{type:'HANDLE_EMPTY_STOCK'});
+    if(!check.ok){toast(check.reason||'Aksi tidak sah','err');pkSfx('invalidMove');return}
+    actOpt(s=>pokerMod.cangkulan.applyCangkulanAction(s,pid,{type:'HANDLE_EMPTY_STOCK'}))
   },
   pokerPlay(){
     if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
@@ -3159,7 +3225,8 @@ function fx(a,b){
       pokerMod.sfx.capsaAudio.preloadAll()
     }
     if(a.status!=='playing'&&b.status==='playing'){
-      if(zoomOn()&&!b.table&&b.players.some(p=>p.id===pid&&!p.w)){
+      const noMovesYet=isCangkulan(b)?!b.lastMove:!b.table;
+      if(zoomOn()&&noMovesYet&&b.players.some(p=>p.id===pid&&!p.w)){
         dealState=1;
         if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}
       }else{
@@ -3171,7 +3238,44 @@ function fx(a,b){
     const newMove=mv&&(!a.lastMove||a.lastMove.seq!==mv.seq);
     const isNowMyTurn=b.status==='playing'&&b.players[b.turn]&&b.players[b.turn].id===pid;
     if(newMove){
-      if(mv.type==='play'){
+      if(isCangkulan(b)){
+        if(mv.type==='play'){
+          const isWinPlay=Boolean(mv.isWin||b.status==='finished');
+          const finRank=Number(mv.finishedRank)||0;
+          if(pokerMod.ui.playCangkulanThrow){
+            pokerMod.ui.playCangkulanThrow({
+              byId:mv.by,
+              card:(mv.cards&&mv.cards[0])||'',
+              pid,
+              isWin:isWinPlay,
+              finishedRank:finRank,
+              animOn:GFX.anim,
+              fxAct:GFX.act,
+              audioMuted:mute,
+              audioVolume:pkAudioVol
+            })
+          }
+          if(mv.trickResolved&&b.status==='playing'){
+            pkSfx('tableClear',{delay:.22});
+            if(b.lastFx)pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+          }else if(b.lastFx&&b.status==='playing'){
+            pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+          }
+          if(finRank>0&&b.status==='playing'&&mv.by===pid)pkSfx('roundWin',{delay:.42});
+          if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.42})
+        }else if(mv.type==='cangkul_draw'){
+          pkSfx('deal');
+          if(pokerMod.ui.playCangkulanDraw)pokerMod.ui.playCangkulanDraw({byId:mv.by,pid,st,animOn:GFX.anim})
+        }else if(mv.type==='cangkul_take'){
+          pkSfx('tableClear');
+          if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act);
+          if(isNowMyTurn)pkSfx('turnNotify',{delay:.34})
+        }else if(mv.type==='cangkul_pass'){
+          pkSfx('pass');
+          if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act);
+          if(isNowMyTurn&&mv.by!==pid)pkSfx('turnNotify',{delay:.32})
+        }
+      }else if(mv.type==='play'){
         const isWinPlay=Boolean(mv.isWin||b.status==='finished');
         const finRank=Number(mv.finishedRank)||0;
         if(pokerMod.ui.playPokerThrowAnim){
@@ -4126,7 +4230,7 @@ function openSettings(){
       <img src="card_plus_swjs_icons/icons/icon-96x96.png" alt="Card+" width="48" height="48" draggable="false">
       <div><b>Tentang Card+ Online</b><small class="mut">Versi v${APP_VER} · Multiplayer Web &amp; PWA</small></div>
     </div>
-    <p class="mut" style="margin:8px 0 0;font-size:13px">Card+ Online adalah platform game kartu multiplayer realtime dengan Card+ UNO (5 mode), Domino Gaple, dan Kartu Poker (Capsa Banting), dilengkapi voice chat, singleplayer Bot AI, 20 tema, serta pengaturan grafis 4 tingkat.</p>
+    <p class="mut" style="margin:8px 0 0;font-size:13px">Card+ Online adalah platform game kartu multiplayer realtime dengan Card+ UNO (5 mode), Domino Gaple, dan Kartu Poker (Capsa Banting &amp; Cangkulan), dilengkapi voice chat, singleplayer Bot AI, 20 tema, serta pengaturan grafis 4 tingkat.</p>
   </section>
   <div class="exit-app-sec">
     <button type="button" class="r exit-app-btn" id="exitAppBtn" onclick="A.exitApp()">${ic('power')} Keluar Aplikasi</button>
@@ -4170,11 +4274,18 @@ function openGameMenu(){
     guideSub=`Aturan Domino Gaple, balak 6|6, buntu &amp; skor ${esc(mName)}`;
     extraHtml=domMod?domMod.ui.renderDominoMenuExtras(st,DOM_THROW_CFG):''
   }else if(pk){
-    const pr=(pokerMod&&pokerMod.engine.normalizePokerRules(S.pokerRules))||{dir:1,dealMode:'std13',peekReserve:true};
     const mName=modeName(S.mode,'poker');
-    const dealBadge=pr.dealMode==='deal17'&&S.players&&S.players.length===3?`<span class="mbadge hr">${ic('cards-outline')} 17 Kartu (3P)</span>`:'';
-    metaHtml=`<span class="mbadge pk">${ic('cards-spade')} ${esc(mName)}</span>${dealBadge}<span class="mbadge std">${ic(pr.dir===-1?'rotate-left':'rotate-right')} ${pr.dir===-1?'Berlawanan':'Searah'}</span>`;
-    guideSub=`Aturan 2–4 pemain, 13/17 kartu, intip sisa, hierarki 3♦–2♠ &amp; penalti`;
+    if(isCangkulan(S)){
+      const cfg=(pokerMod&&pokerMod.cangkulan.normalizeCangkulanConfig(S.config||S.cangkulanConfig,S.players?S.players.length:4))||{initialHandSize:5,emptyStockRule:'TAKE_TABLE_CARDS',endMode:'FIRST_OUT'};
+      const emptyTag=cfg.emptyStockRule==='PASS'?'Stok Habis: Pass':cfg.emptyStockRule==='DISCARD_ANY_NO_WIN'?'Stok Habis: Buang Bebas':'Stok Habis: Ambil Meja';
+      metaHtml=`<span class="mbadge ck">${ic('cards-playing-spade-multiple')} ${esc(mName)}</span><span class="mbadge std">${ic('cards-outline')} ${cfg.initialHandSize} Kartu</span><span class="mbadge hr">${ic('alert-circle-outline')} ${emptyTag}</span>`;
+      guideSub=`Aturan Cangkulan 2–6 pemain, ikut simbol, cangkul stok &amp; tanpa truf`;
+    }else{
+      const pr=(pokerMod&&pokerMod.engine.normalizePokerRules(S.pokerRules))||{dir:1,dealMode:'std13',peekReserve:true,showHint:false};
+      const dealBadge=pr.dealMode==='deal17'&&S.players&&S.players.length===3?`<span class="mbadge hr">${ic('cards-outline')} 17 Kartu (3P)</span>`:'';
+      metaHtml=`<span class="mbadge pk">${ic('cards-spade')} ${esc(mName)}</span>${dealBadge}<span class="mbadge std">${ic(pr.dir===-1?'rotate-left':'rotate-right')} ${pr.dir===-1?'Berlawanan':'Searah'}</span>`;
+      guideSub=`Aturan 2–4 pemain, 13/17 kartu, intip sisa, hierarki 3♦–2♠ &amp; penalti`;
+    }
     extraHtml=pokerMod?pokerMod.ui.renderPokerMenuExtras(st):''
   }else{
     const mName=modeName(S.mode),hrOn=isHouseRules(S);
@@ -4221,11 +4332,11 @@ async function openGuide(mode=null,fromMenu=false){
     guideCtx={roomMode:(S&&S.mode)||'capsa',roomHouse:false,fromMenu:!!fromMenu};
     try{
       const pm=await ensureGameMod('poker');
-      const body=pm.guide.renderPokerGuide({mode:(S&&S.mode)||'capsa',pokerRules:S&&S.pokerRules});
-      panel('Panduan Capsa Banting',`<div id="gdb">${guideBackHtml()}${body}</div>`);
-      bindScrollFades($('#pnl')||document)
+      const body=pm.guide.renderPokerGuide({viewMode:mode||(S&&S.mode)||'capsa',mode:(S&&S.mode)||'capsa',pokerRules:S&&S.pokerRules,cangkulanConfig:S&&(S.config||S.cangkulanConfig)});
+      panel('Panduan Kartu Poker',`<div id="gdb">${guideBackHtml()}${body}</div>`);
+      syncGuideScroll()
     }catch(e){
-      panel('Panduan Capsa Banting',`<div id="gdb">${guideBackHtml()}${emptyBox('alert-circle-outline','Gagal memuat panduan: '+esc((e&&e.message)||e))}</div>`)
+      panel('Panduan Kartu Poker',`<div id="gdb">${guideBackHtml()}${emptyBox('alert-circle-outline','Gagal memuat panduan: '+esc((e&&e.message)||e))}</div>`)
     }
     return
   }
@@ -4257,6 +4368,14 @@ Object.assign(A,{
     const el=$('#gdb');
     if(!el)return openGuide(mode,guideCtx.fromMenu);
     el.innerHTML=guideBackHtml()+guideMod.renderGuideBody({viewMode:mode,roomMode:guideCtx.roomMode,roomHouse:guideCtx.roomHouse});
+    const b=el.closest('.pnb');if(b)b.scrollTop=0;
+    syncGuideScroll()
+  },
+  pokerGuideTab(mode){
+    if(!pokerMod)return openGuide(mode,guideCtx.fromMenu);
+    const el=$('#gdb');
+    if(!el)return openGuide(mode,guideCtx.fromMenu);
+    el.innerHTML=guideBackHtml()+pokerMod.guide.renderPokerGuide({viewMode:mode,mode:(S&&S.mode)||'capsa',pokerRules:S&&S.pokerRules,cangkulanConfig:S&&(S.config||S.cangkulanConfig)});
     const b=el.closest('.pnb');if(b)b.scrollTop=0;
     syncGuideScroll()
   },
@@ -4894,7 +5013,7 @@ function renderNow(){
       return
     }
     const solo=!!S.solo,pkMeta=(pokerMod.engine.POKER_MODES[S.mode]||pokerMod.engine.POKER_MODES.capsa);
-    const pkPill=S.status!=='lobby'?`<span class="sideb PK">${ic('cards-spade')} ${esc(pkMeta.short)} · R${S.round||1}</span>`:'';
+    const pkPill=S.status!=='lobby'?`<span class="sideb ${isCangkulan(S)?'CK':'PK'}">${ic(isCangkulan(S)?'cards-playing-spade-multiple':'cards-spade')} ${esc(pkMeta.short)} · R${S.round||1}</span>`:'';
     const barLobby=solo
       ?`<div class="bar"><span class="row"><span class="sideb SOLO">${ic('robot-happy')} Singleplayer</span></span><span class="row"></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="Keluar Singleplayer">${ic('logout')}</button></span></div>`
       :`<div class="bar"><span class="row"><button class="ib" onclick="A.rchat()" aria-label="Chat room">${ic('chat')}<span class="dot rc" ${rcUnread?'':'hidden'}>${rcUnread>9?'9+':rcUnread}</span></button><span id="vgrp" class="row">${voiceBtns()}</span></span><span class="row"><button class="chipr" onclick="A.copy()" aria-label="Salin kode room">${room}${ic('content-copy')}</button></span><span class="row"><button class="ib" id="bgmi" onclick="A.bgmMute()" aria-label="${BGM.muted?'Nyalakan musik latar':'Matikan musik latar'}">${ic(BGM.muted?'volume-off':'volume-high')}</button><button class="ib" onclick="A.leave()" aria-label="${S.host===pid?'Tutup room':'Keluar'}">${ic(S.host===pid?'close-circle':'logout')}</button></span></div>`;

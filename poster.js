@@ -12,7 +12,8 @@ const MODE_LABEL = {
   gaple: 'Domino Gaple',
   team2v2: 'Domino 2v2',
   quick: 'Domino Cepat',
-  capsa: 'Capsa Banting'
+  capsa: 'Capsa Banting',
+  cangkulan: 'Cangkulan'
 };
 const BP = {
   gold:['#ffd447','#261800'], emerald:['#22c58b','#052b1c'], flame:['#d9480f','#ffffff'],

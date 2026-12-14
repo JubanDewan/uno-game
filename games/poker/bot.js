@@ -11,19 +11,28 @@ import {
   createPokerRoom,
   playCards,
   passTurn
-} from './engine.js?v=100';
+} from './engine.js?v=101';
+import {
+  DEFAULT_CANGKULAN_CONFIG,
+  normalizeCangkulanConfig,
+  createCangkulanRoom,
+  activeActor as cangkulanActiveActor,
+  executeCangkulanBotMove
+} from './cangkulan.js?v=101';
 
 export const BOT_DIFFS = {
-  easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kombinasi Capsa.' },
-  normal: { n: 'Normal', d: 'Menghabiskan kombinasi 5 kartu lebih awal dan menyimpan kartu 2.' },
-  smart: { n: 'Pintar', d: 'Menjaga kontrol meja, membaca ritme lawan, dan menghemat bom serta kartu 2.' }
+  easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kartu.' },
+  normal: { n: 'Normal', d: 'Menjaga tempo bermain, memilih kartu hemat dan efisien.' },
+  smart: { n: 'Pintar', d: 'Mengatur kontrol meja, membaca simbol kosong lawan, dan menghemat kartu besar.' }
 };
 export const BOT_DIFF_ORDER = ['easy', 'normal', 'smart'];
 
 const POKER_BOTS = [
   { name: 'Bos Hendra', c: '#dc2626', av: 'avatar_fox_teal' },
   { name: 'Kak Nadia', c: '#7c3aed', av: 'avatar_cat_lavender' },
-  { name: 'Om Bima', c: '#0d9488', av: 'avatar_shiba_sunny' }
+  { name: 'Om Bima', c: '#0d9488', av: 'avatar_shiba_sunny' },
+  { name: 'Mbak Sinta', c: '#ea580c', av: 'avatar_bunny_peach' },
+  { name: 'Bang Raka', c: '#2563eb', av: 'avatar_panda_mint' }
 ];
 
 export function loadSoloDiff(st) {
@@ -34,8 +43,38 @@ export function saveSoloDiff(diff, st) {
   if (BOT_DIFFS[diff] && st && st.set) st.set('cardplus_poker_diff', diff);
 }
 
-export function createPokerSoloRoom({ hostId, hostName, hostColor, mode = 'capsa', pokerRules = DEFAULT_POKER_RULES, botCount = null, diff = 'normal' }) {
+export function createPokerSoloRoom({
+  hostId,
+  hostName,
+  hostColor,
+  mode = 'capsa',
+  pokerRules = DEFAULT_POKER_RULES,
+  cangkulanConfig = DEFAULT_CANGKULAN_CONFIG,
+  botCount = null,
+  diff = 'normal'
+}) {
   const safeMode = POKER_MODES[mode] ? mode : 'capsa';
+  const safeDiff = BOT_DIFFS[diff] ? diff : 'normal';
+  if (safeMode === 'cangkulan') {
+    const cnt = Math.max(1, Math.min(5, botCount == null ? 3 : (Number(botCount) || 3)));
+    const base = createCangkulanRoom({
+      hostId,
+      hostName,
+      hostColor,
+      cangkulanConfig: normalizeCangkulanConfig(cangkulanConfig, cnt + 1),
+      solo: true,
+      diff: safeDiff
+    });
+    for (let idx = 0; idx < cnt; idx++) {
+      const b = POKER_BOTS[idx % POKER_BOTS.length];
+      const id = `pbot_${idx + 1}`;
+      base.players.push({ id, name: b.name, hand: [], c: b.c, bot: true, isBot: true, av: b.av, status: 'ACTIVE', finishOrder: null, rank: 0, w: 0, l: 0 });
+      base.pids.push(id);
+      base.turnOrder.push(id);
+    }
+    return base;
+  }
+
   const normRules = normalizePokerRules(pokerRules);
   const base = createPokerRoom({
     hostId,
@@ -44,7 +83,7 @@ export function createPokerSoloRoom({ hostId, hostName, hostColor, mode = 'capsa
     mode: safeMode,
     pokerRules: normRules,
     solo: true,
-    diff: BOT_DIFFS[diff] ? diff : 'normal'
+    diff: safeDiff
   });
   const defBots = normRules.dealMode === 'deal17' ? 2 : 3;
   const cnt = Math.max(1, Math.min(3, botCount == null ? defBots : (Number(botCount) || defBots)));
@@ -66,8 +105,9 @@ export function addBotToState(s) {
   let n = 1;
   while (s.pids.includes(`pbot_${n}`)) n++;
   const id = `pbot_${n}`;
-  s.players.push({ id, name: pick.name, hand: [], c: pick.c, bot: true, av: pick.av });
+  s.players.push({ id, name: pick.name, hand: [], c: pick.c, bot: true, isBot: true, av: pick.av, status: 'ACTIVE', finishOrder: null, rank: 0, w: 0, l: 0 });
   s.pids.push(id);
+  if (Array.isArray(s.turnOrder)) s.turnOrder.push(id);
   return { ok: true };
 }
 
@@ -79,7 +119,22 @@ export function removeBotFromState(s, botId = null) {
   if (target < 0) return { ok: false, reason: 'Bot tidak ditemukan' };
   const [rm] = s.players.splice(target, 1);
   s.pids = s.pids.filter((x) => x !== rm.id);
+  if (Array.isArray(s.turnOrder)) s.turnOrder = s.turnOrder.filter((x) => x !== rm.id);
   return { ok: true };
+}
+
+export function trimBotsForPokerMode(s, mode) {
+  const meta = POKER_MODES[mode] || POKER_MODES.capsa;
+  let trimmed = 0;
+  while (s.players.length > meta.maxP) {
+    const idx = s.players.findLastIndex((p) => p.bot);
+    if (idx < 0) break;
+    const [rm] = s.players.splice(idx, 1);
+    s.pids = s.pids.filter((x) => x !== rm.id);
+    if (Array.isArray(s.turnOrder)) s.turnOrder = s.turnOrder.filter((x) => x !== rm.id);
+    trimmed++;
+  }
+  return trimmed;
 }
 
 function chooseBotMove(s, p) {
@@ -145,6 +200,7 @@ function chooseBotMove(s, p) {
 
 export function executePokerBotMove(s) {
   if (!s || s.status !== 'playing') return false;
+  if (s.mode === 'cangkulan') return executeCangkulanBotMove(s);
   const actor = activeActor(s);
   if (!actor || !actor.bot) return false;
   const move = chooseBotMove(s, actor);
@@ -158,17 +214,22 @@ export function createPokerBotRunner({ getState, isBlocked, runBotStep }) {
   let timer = null;
   let lastSeq = -1;
   const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  const actorOf = (s) => (s && s.mode === 'cangkulan' ? cangkulanActiveActor(s) : activeActor(s));
   const delayFor = (s) => {
     const human = s && s.players && s.players.find((p) => !p.bot);
-    if (!human || !human.hand || !human.hand.length) return 420;
-    const base = s.diff === 'easy' ? 1180 : s.diff === 'smart' ? 920 : 1040;
-    const jitter = Math.floor(Math.random() * 680) - 180;
-    return Math.max(580, base + jitter);
+    if (!human || !human.hand || !human.hand.length || human.rank > 0) return 380;
+    if (s.mode === 'cangkulan' && s.lastAction && s.lastAction.type === 'DRAW_FROM_STOCK' && s.lastAction.playerId === s.currentTurnPlayerId) {
+      // Snappy cadence when a bot is mid-cangkul streak!
+      return 430;
+    }
+    const base = s.diff === 'easy' ? 1140 : s.diff === 'smart' ? 880 : 980;
+    const jitter = Math.floor(Math.random() * 620) - 160;
+    return Math.max(540, base + jitter);
   };
   const schedule = () => {
     const s = getState();
     if (!s || !s.solo || s.status !== 'playing') { clear(); lastSeq = -1; return; }
-    const actor = activeActor(s);
+    const actor = actorOf(s);
     if (!actor || !actor.bot) { clear(); lastSeq = -1; return; }
     if (isBlocked && isBlocked()) {
       clear();
@@ -184,7 +245,7 @@ export function createPokerBotRunner({ getState, isBlocked, runBotStep }) {
       const cur = getState();
       if (!cur || !cur.solo || cur.status !== 'playing') return;
       if (isBlocked && isBlocked()) { schedule(); return; }
-      const act = activeActor(cur);
+      const act = actorOf(cur);
       if (!act || !act.bot) return;
       runBotStep();
     }, delayFor(s));

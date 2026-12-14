@@ -8,21 +8,31 @@ export const POKER_MODES = {
     minP: 2,
     maxP: 4,
     desc: '2–4 pemain · Standar 13 kartu (atau 17 kartu khusus 3 pemain). Habiskan kartu lebih dulu dengan kombinasi lebih kuat!'
+  },
+  cangkulan: {
+    id: 'cangkulan',
+    name: 'Cangkulan',
+    short: 'Cangkulan',
+    minP: 2,
+    maxP: 6,
+    desc: '2–6 pemain · Ikuti simbol meja (2 terendah → A tertinggi), cangkul dari tumpukan jika tidak punya simbol yang cocok!'
   }
 };
-export const POKER_MODE_ORDER = ['capsa'];
+export const POKER_MODE_ORDER = ['capsa', 'cangkulan'];
 
 export const DEFAULT_POKER_RULES = {
   dir: 1, // 1 = Searah jarum jam, -1 = Berlawanan jarum jam
   dealMode: 'std13', // 'std13' (13 kartu utk 2-4p) | 'deal17' (17 kartu khusus 3p)
-  peekReserve: true // Izinkan mengintip kartu sisa teratas
+  peekReserve: true, // Izinkan mengintip kartu sisa teratas
+  showHint: false // Tombol Petunjuk kombinasi di Capsa (default OFF agar pemain belajar langsung!)
 };
 
 export function normalizePokerRules(r) {
   return {
     dir: r && r.dir === -1 ? -1 : 1,
     dealMode: r && r.dealMode === 'deal17' ? 'deal17' : 'std13',
-    peekReserve: r && r.peekReserve === false ? false : true
+    peekReserve: r && r.peekReserve === false ? false : true,
+    showHint: Boolean(r && r.showHint === true)
   };
 }
 
