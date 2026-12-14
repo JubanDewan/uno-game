@@ -1,5 +1,5 @@
 // Card+ Poker — Visual Rulebook & Card Combinations Guide for Capsa Banting
-import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=96';
+import { POKER_MODES, normalizePokerRules, cardSvgUrl } from './engine.js?v=98';
 
 function fanStrip(cards) {
   return `<div class="pk-gfan">${cards.map((c) => `<img src="${cardSvgUrl(c)}" alt="${c}" draggable="false">`).join('')}</div>`;
@@ -66,20 +66,21 @@ export function renderPokerGuide({ mode = 'capsa', pokerRules = null } = {}) {
         <span class="gd-hic pk"><i class="mdi mdi-cards-spade" aria-hidden="true"></i></span>
         <div>
           <h4>${m.name} <span class="gd-act-pill">Mode Room</span></h4>
-          <p>4 pemain · 52 kartu remi tanpa Joker (13 kartu per orang). Habiskan seluruh kartumu paling dulu!</p>
+          <p>2–4 pemain · 52 kartu remi tanpa Joker. Habiskan seluruh kartumu di tangan paling dulu!</p>
         </div>
       </div>
       <div class="gd-facts">
         <div class="gd-fact"><b>52</b><small>Kartu Remi</small></div>
-        <div class="gd-fact"><b>13</b><small>Kartu Awal</small></div>
-        <div class="gd-fact"><b>4</b><small>Pemain</small></div>
-        <div class="gd-fact"><b>3♦</b><small>Pembuka</small></div>
+        <div class="gd-fact"><b>13 / 17</b><small>Kartu Awal</small></div>
+        <div class="gd-fact"><b>2–4</b><small>Pemain</small></div>
+        <div class="gd-fact"><b>Terendah</b><small>Pembuka</small></div>
       </div>
       <ul class="gd-ul">
         <li><b>Urutan Angka (Terendah → Tertinggi):</b> 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A, <b>2</b> (2 paling kuat, 3 paling lemah).</li>
         <li><b>Urutan Kembang (Terendah → Tertinggi):</b> <b>♦ Wajik</b> &lt; <b>♣ Keriting</b> &lt; <b>♥ Hati</b> &lt; <b>♠ Sekop</b>.</li>
-        <li><b>Langkah Pembuka:</b> Pemegang <b>3 Wajik (3♦)</b> wajib memulai giliran pertama (boleh Single, Pair, Threes, atau 5 Kartu yang menyertakan 3♦).</li>
-        <li><b>Kontrol Meja Baru:</b> Jika 3 pemain berturut-turut menekan <b>Pass</b>, meja dibersihkan dan pemain terakhir bebas menurunkan kombinasi apa saja.</li>
+        <li><b>Pembagian 2–4 Pemain:</b> <b>Standar 13 Kartu</b> membagi 13 kartu per orang (sisa 26 kartu di 2P atau 13 kartu di 3P diletakkan tertutup di samping meja, dan kartu teratas bisa diintip). <b>Variasi 17 Kartu (khusus 3P)</b> membagi 51 kartu (17/orang) + 1 sisa tertutup.</li>
+        <li><b>Langkah Pembuka Dinamis:</b> Pemegang <b>3♦</b> wajib membuka ronde. Jika 3♦ berada di tumpukan sisa tertutup, giliran pertama otomatis jatuh ke pemegang kartu terendah yang beredar (<b>3♣ → 3♥ → 3♠ → 4♦…</b>) dan wajib menyertakannya.</li>
+        <li><b>Syarat Reset Meja (Kontrol Baru):</b> Setelah seluruh lawan <b>Pass</b> berurutan (<b>3× Pass</b> pada 4P, <b>2× Pass</b> pada 3P, atau <b>1× Pass</b> pada 2P), tumpukan meja dibersihkan dan pemain terakhir bebas memulai kombinasi baru.</li>
         <li><b>Catatan Penting:</b> <b>Two Pairs</b> tidak berlaku di Capsa Banting, dan 4 kartu kembar wajib membawa 1 kartu pelengkap (total 5 kartu).</li>
       </ul>
     </div>
@@ -90,11 +91,11 @@ export function renderPokerGuide({ mode = 'capsa', pokerRules = null } = {}) {
         <b>Aturan Peringatan Satu Kartu &amp; Penalti Akhir</b>
       </div>
       <ul class="gd-ul" style="margin:0">
-        <li><b>Arah Giliran Meja Ini:</b> ${pr.dir === -1 ? 'Berlawanan jarum jam (↺)' : 'Searah jarum jam (↻)'}.</li>
-        <li><b>Peringatan 1 Kartu:</b> Jika pemain tepat setelahmu tinggal <b>1 kartu</b>, dan kamu memilih bermain <b>Single</b>, kamu <b>wajib mengeluarkan kartu tunggal tertinggimu</b>!</li>
+        <li><b>Aturan Meja Ini:</b> ${pr.dealMode === 'deal17' ? 'Variasi 17 Kartu (khusus 3P)' : 'Standar 13 Kartu'} · ${pr.peekReserve ? 'Intip sisa aktif' : 'Sisa tertutup penuh'} · ${pr.dir === -1 ? 'Berlawanan jarum jam (↺)' : 'Searah jarum jam (↻)'}.</li>
+        <li><b>Peringatan 1 Kartu:</b> Jika pemain tepat setelahmu (atau lawan langsung pada 2P) tinggal <b>1 kartu</b>, dan kamu memilih bermain <b>Single</b>, kamu <b>wajib mengeluarkan kartu tunggal tertinggimu</b>!</li>
         <li><b>Penalti 1–9 kartu sisa:</b> <b>1 poin</b> penalti per kartu (×1).</li>
         <li><b>Penalti 10–12 kartu sisa:</b> Digandakan menjadi <b>2 poin</b> per kartu (×2).</li>
-        <li><b>Penalti 13 kartu penuh:</b> Dilipatgandakan menjadi <b>3 poin</b> per kartu (×3 = 39 poin).</li>
+        <li><b>Penalti 13+ kartu sisa:</b> Dilipatgandakan menjadi <b>3 poin</b> per kartu (×3; misal 13 kartu = 39 poin).</li>
       </ul>
     </div>
 

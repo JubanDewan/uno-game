@@ -15,8 +15,8 @@ import {
   isTeamMode,
   targetOf,
   computeDominoBadges
-} from './engine.js?v=93';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=93';
+} from './engine.js?v=98';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=98';
 
 const BASE = 'card_plus_domino_assets';
 
@@ -249,6 +249,15 @@ let domBoardKey = '';
 let domSeenSeqs = new Set();
 let domHadBoard = false;
 let domViewCache = {};
+let domLocalThrowRect = null;
+
+export const DOM_THROW_STYLES = {
+  glide: { n: 'Luncur Cepat', d: 'Batu meluncur lurus cepat lalu melambat halus tepat sebelum menempel di ujung rantai.' },
+  slam: { n: 'Banting Klasik', d: 'Batu terangkat membesar lalu jatuh menghantam meja dengan getaran mikro & riak tipis.' },
+  arc: { n: 'Melengkung', d: 'Batu melesat di jalur melengkung sambil berputar di udara sebelum mendarat sejajar.' },
+  finisher: { n: 'Pamungkas', d: 'Jeda pendar cahaya, jejak garis kecepatan, lalu kilatan & percikan partikel saat mendarat.' }
+};
+export const DOM_THROW_ORDER = ['glide', 'slam', 'arc', 'finisher'];
 
 export function resetDominoViewState() {
   domCam = null;
@@ -256,6 +265,223 @@ export function resetDominoViewState() {
   domSeenSeqs.clear();
   domHadBoard = false;
   domViewCache = {};
+  domLocalThrowRect = null;
+  document.querySelectorAll('.dom-throw-fly,.dom-ripple,.dom-flash,.dom-speed-line,.dom-spark-p').forEach((n) => n.remove());
+}
+
+export function captureLocalDomThrowRect(idx) {
+  const el = document.querySelector(`#domHand .dom-htile[data-di="${idx}"]`);
+  if (el) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0) { domLocalThrowRect = r; return; }
+  }
+  const h = document.querySelector('#domHand');
+  domLocalThrowRect = h ? h.getBoundingClientRect() : null;
+}
+
+export function playDominoThrowAnim({ move, pid = '', st, cfg = null, animOn = true } = {}) {
+  if (!move || move.type !== 'play') return;
+  const isMe = move.by === pid;
+  const seatEl = !isMe ? document.querySelector(`.dom-seat[data-u="${move.by}"]`) : null;
+  if (seatEl) {
+    seatEl.classList.remove('throwing');
+    void seatEl.offsetWidth;
+    seatEl.classList.add('throwing');
+    setTimeout(() => { if (seatEl.isConnected) seatEl.classList.remove('throwing'); }, 540);
+  }
+
+  const fromHandRect = isMe ? domLocalThrowRect : null;
+  domLocalThrowRect = null;
+
+  const conf = cfg || { on: true, style: 'glide', autoFinisher: true };
+  if (!animOn || !conf.on) return;
+
+  const targetNode = document.querySelector(`#domStage .dom-btile[data-seq="${move.boardSeq}"]`);
+  if (!targetNode) return;
+  const dstRect = targetNode.getBoundingClientRect();
+  if (!dstRect.width || !dstRect.height) return;
+
+  let srcRect = fromHandRect;
+  if (!isMe && seatEl) {
+    const sav = seatEl.querySelector('.dom-sav') || seatEl;
+    srcRect = sav.getBoundingClientRect();
+  } else if (isMe && (!srcRect || !srcRect.width)) {
+    const h = document.querySelector('#domHand');
+    srcRect = h ? h.getBoundingClientRect() : null;
+  }
+  if (!srcRect || !srcRect.width) return;
+
+  // Determine active style (auto-upgrade to Hantaman Pamungkas on big balak / game lock / last tile when enabled!)
+  const isSpecial = !!(move.bigBalak || move.isLast || move.isLock);
+  let style = DOM_THROW_STYLES[conf.style] ? conf.style : 'glide';
+  if (conf.autoFinisher && isSpecial) style = 'finisher';
+
+  const sc = (domCam && domCam.sc) ? domCam.sc : 0.72;
+  const w = U * sc;
+  const h = L * sc;
+  const endCx = dstRect.left + dstRect.width / 2;
+  const endCy = dstRect.top + dstRect.height / 2;
+  const startCx = srcRect.left + srcRect.width / 2;
+  const startCy = srcRect.top + srcRect.height / 2;
+  const dx = startCx - endCx;
+  const dy = startCy - endCy;
+  const dist = Math.hypot(dx, dy) || 1;
+
+  // Parse exact placed rotation from targetNode.style.transform ("rotate(90deg)")
+  const rotM = String(targetNode.style.transform || '').match(/rotate\((-?\d+(?:\.\d+)?)deg\)/);
+  const endRot = rotM ? Number(rotM[1]) : 0;
+
+  const tileTh = getDomTileTheme(st);
+  const svgUrl = tileSvgUrl(move.tile, tileTh);
+
+  targetNode.classList.remove('fresh');
+  targetNode.style.visibility = 'hidden';
+
+  const fly = document.createElement('div');
+  fly.className = 'dom-throw-fly';
+  fly.style.left = `${(endCx - w / 2).toFixed(1)}px`;
+  fly.style.top = `${(endCy - h / 2).toFixed(1)}px`;
+  fly.style.width = `${w.toFixed(1)}px`;
+  fly.style.height = `${h.toFixed(1)}px`;
+  fly.innerHTML = `<img src="${svgUrl}" alt="" draggable="false">`;
+  document.body.appendChild(fly);
+
+  const boardEl = document.querySelector('#domBoard');
+  const triggerBoardShake = () => {
+    if (!boardEl || !boardEl.isConnected) return;
+    boardEl.classList.remove('dom-shake');
+    void boardEl.offsetWidth;
+    boardEl.classList.add('dom-shake');
+    setTimeout(() => { if (boardEl.isConnected) boardEl.classList.remove('dom-shake'); }, 220);
+  };
+  const spawnRipple = () => {
+    const rp = document.createElement('div');
+    rp.className = 'dom-ripple';
+    rp.style.left = `${(endCx - 22).toFixed(1)}px`;
+    rp.style.top = `${(endCy - 22).toFixed(1)}px`;
+    document.body.appendChild(rp);
+    rp.animate([
+      { transform: 'scale(0.55)', opacity: 0.92 },
+      { transform: 'scale(2.55)', opacity: 0 }
+    ], { duration: 360, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }).onfinish = () => rp.remove();
+  };
+  const spawnFinisherImpact = () => {
+    triggerBoardShake();
+    spawnRipple();
+    const fl = document.createElement('div');
+    fl.className = 'dom-flash';
+    fl.style.left = `${(endCx - 41).toFixed(1)}px`;
+    fl.style.top = `${(endCy - 41).toFixed(1)}px`;
+    document.body.appendChild(fl);
+    fl.animate([
+      { transform: 'scale(0.35)', opacity: 1 },
+      { transform: 'scale(1.55)', opacity: 0.82, offset: 0.38 },
+      { transform: 'scale(2.15)', opacity: 0 }
+    ], { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }).onfinish = () => fl.remove();
+    const count = 9;
+    for (let k = 0; k < count; k++) {
+      const ang = (k / count) * Math.PI * 2 + (k % 2 ? 0.18 : -0.14);
+      const rad = 34 + (k % 3) * 16;
+      const sp = document.createElement('div');
+      sp.className = 'dom-spark-p';
+      sp.style.left = `${(endCx - 3.5).toFixed(1)}px`;
+      sp.style.top = `${(endCy - 3.5).toFixed(1)}px`;
+      if (k % 3 === 0) sp.style.background = '#ffffff';
+      document.body.appendChild(sp);
+      sp.animate([
+        { transform: 'translate3d(0,0,0) scale(1.1)', opacity: 1 },
+        { transform: `translate3d(${(Math.cos(ang) * rad).toFixed(1)}px,${(Math.sin(ang) * rad).toFixed(1)}px,0) scale(0.2)`, opacity: 0 }
+      ], { duration: 340 + (k % 3) * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }).onfinish = () => sp.remove();
+    }
+  };
+  const spawnSpeedLines = () => {
+    const angDeg = Math.atan2(endCy - startCy, endCx - startCx) * 180 / Math.PI;
+    const len = Math.max(46, Math.min(180, dist * 0.65));
+    const nx = -(endCy - startCy) / dist;
+    const ny = (endCx - startCx) / dist;
+    [-11, 0, 11].forEach((off, idx) => {
+      const ln = document.createElement('div');
+      ln.className = 'dom-speed-line';
+      ln.style.left = `${(startCx + nx * off).toFixed(1)}px`;
+      ln.style.top = `${(startCy + ny * off).toFixed(1)}px`;
+      ln.style.width = `${len.toFixed(1)}px`;
+      document.body.appendChild(ln);
+      ln.animate([
+        { transform: `rotate(${angDeg.toFixed(1)}deg) scaleX(0.15)`, opacity: 0 },
+        { transform: `rotate(${angDeg.toFixed(1)}deg) translate3d(${(dist * 0.25).toFixed(1)}px,0,0) scaleX(1)`, opacity: 0.92, offset: 0.42 },
+        { transform: `rotate(${angDeg.toFixed(1)}deg) translate3d(${(dist * 0.62).toFixed(1)}px,0,0) scaleX(0.25)`, opacity: 0 }
+      ], { duration: 210, delay: idx * 24, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ln.remove();
+    });
+  };
+
+  let anim;
+  const startScale = Math.max(0.75, Math.min(1.18, (srcRect.width / w) || 0.92));
+
+  if (style === 'slam') {
+    // Banting Meja Klasik: lift high & enlarge -> rapid vertical slam -> tight shadow + micro shake + ripple
+    const liftX = dx * 0.32;
+    const liftY = dy * 0.32 - 36;
+    anim = fly.animate([
+      { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${startScale.toFixed(2)}) rotate(${(endRot - 12).toFixed(1)}deg)`, filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.4))', opacity: 0.92 },
+      { transform: `translate3d(${liftX.toFixed(1)}px,${liftY.toFixed(1)}px,0) scale(1.42) rotate(${(endRot + 4).toFixed(1)}deg)`, filter: 'drop-shadow(0 26px 18px rgba(0,0,0,0.46))', opacity: 1, offset: 0.56 },
+      { transform: `translate3d(0,0,0) scale(0.95) rotate(${endRot}deg)`, filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.42))', opacity: 1, offset: 0.88 },
+      { transform: `translate3d(0,0,0) scale(1) rotate(${endRot}deg)`, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.42))', opacity: 1 }
+    ], { duration: 340, easing: 'cubic-bezier(0.32, 0.04, 0.24, 1)', fill: 'forwards' });
+    setTimeout(() => {
+      if (targetNode.isConnected) {
+        triggerBoardShake();
+        spawnRipple();
+      }
+    }, 280);
+  } else if (style === 'arc') {
+    // Lemparan Melengkung dengan Putaran: quadratic Bézier curve + 180°/360° air spin
+    const spinDeg = dist > 170 ? 360 : 180;
+    const spinDir = dx >= 0 ? -1 : 1;
+    const nx = -dy / dist, ny = dx / dist;
+    const bend = Math.min(115, Math.max(46, dist * 0.38)) * (dx >= 0 ? 1 : -1);
+    const ctrlX = dx / 2 + nx * bend;
+    const ctrlY = dy / 2 + ny * bend - 22;
+    const frames = [];
+    const steps = 16;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const it = 1 - t;
+      const px = it * it * dx + 2 * it * t * ctrlX;
+      const py = it * it * dy + 2 * it * t * ctrlY;
+      const s = 1 + 0.22 * Math.sin(Math.PI * t);
+      const rot = endRot + spinDir * spinDeg * (1 - t);
+      const shadY = 4 + Math.round(16 * Math.sin(Math.PI * t));
+      frames.push({
+        transform: `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) scale(${s.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`,
+        filter: `drop-shadow(0 ${shadY}px ${Math.round(shadY * 0.7)}px rgba(0,0,0,0.42))`,
+        opacity: t < 0.08 ? 0.88 : 1
+      });
+    }
+    anim = fly.animate(frames, { duration: 410, easing: 'cubic-bezier(0.22, 0.86, 0.28, 1)', fill: 'forwards' });
+  } else if (style === 'finisher') {
+    // Hantaman Pamungkas: brief charge glow -> dash with speed lines -> flash + particle burst + micro shake
+    setTimeout(() => { if (fly.isConnected) spawnSpeedLines(); }, 135);
+    anim = fly.animate([
+      { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${startScale.toFixed(2)}) rotate(${endRot}deg)`, filter: 'drop-shadow(0 0 4px rgba(255,212,71,0.4)) brightness(1.05)', opacity: 0.95, offset: 0 },
+      { transform: `translate3d(${dx.toFixed(1)}px,${(dy - 10).toFixed(1)}px,0) scale(${(startScale * 1.16).toFixed(2)}) rotate(${(endRot - 6).toFixed(1)}deg)`, filter: 'drop-shadow(0 0 18px rgba(255,212,71,0.98)) drop-shadow(0 0 8px rgba(255,107,0,0.85)) brightness(1.32)', opacity: 1, offset: 0.34 },
+      { transform: `translate3d(${(dx * 0.16).toFixed(1)}px,${(dy * 0.16).toFixed(1)}px,0) scale(1.22) rotate(${(endRot + 3).toFixed(1)}deg)`, filter: 'drop-shadow(0 0 16px rgba(255,212,71,0.9)) brightness(1.25)', opacity: 1, offset: 0.78 },
+      { transform: `translate3d(0,0,0) scale(0.94) rotate(${endRot}deg)`, filter: 'drop-shadow(0 0 14px rgba(255,244,196,0.95)) brightness(1.2)', opacity: 1, offset: 0.92 },
+      { transform: `translate3d(0,0,0) scale(1) rotate(${endRot}deg)`, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.42)) brightness(1)', opacity: 1, offset: 1 }
+    ], { duration: 390, easing: 'cubic-bezier(0.28, 0.04, 0.18, 1)', fill: 'forwards' });
+    setTimeout(() => { if (targetNode.isConnected) spawnFinisherImpact(); }, 345);
+  } else {
+    // Luncur Cepat dan Presisi (default): fast linear acceleration -> smooth precision settle
+    anim = fly.animate([
+      { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${startScale.toFixed(2)}) rotate(${(endRot + (dx >= 0 ? 8 : -8)).toFixed(1)}deg)`, filter: 'drop-shadow(0 10px 10px rgba(0,0,0,0.42))', opacity: 0.92 },
+      { transform: `translate3d(0,0,0) scale(1) rotate(${endRot}deg)`, filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.42))', opacity: 1 }
+    ], { duration: 270, easing: 'cubic-bezier(0.14, 0.92, 0.24, 1)', fill: 'forwards' });
+  }
+
+  const done = () => {
+    fly.remove();
+    if (targetNode.isConnected) targetNode.style.visibility = '';
+  };
+  anim.finished.then(done).catch(done);
 }
 
 export function fitDominoBoard(opts = {}) {
@@ -859,17 +1085,21 @@ export function renderDominoGame({ el, S, room, pid, barInner, descMode, selIdx,
   }
 }
 
-// ===== Domino In-Game Menu Customizer Snippet (Tile & Table themes) =====
-export function renderDominoMenuExtras(st) {
+// ===== Domino In-Game Menu Customizer Snippet (Tile, Table & Throw Style) =====
+export function renderDominoMenuExtras(st, throwCfg = null) {
   const curTileTh = getDomTileTheme(st);
   const curTableTh = getDomTableTheme(st);
+  const curThrow = (throwCfg && throwCfg.style) || 'glide';
+  const throwOn = !throwCfg || throwCfg.on !== false;
   return `<section class="gm-card">
     <div class="gm-ch">
       <span class="gm-iic" style="background:linear-gradient(135deg,#0f9d58,#065f46);color:#fff"><i class="mdi mdi-palette-outline" aria-hidden="true"></i></span>
       <span class="gm-itxt"><b>Tampilan Batu &amp; Meja Domino</b><small>Ganti tema batu &amp; alas meja secara langsung</small></span>
     </div>
     <div class="dom-pills" style="margin-bottom:7px">${DOM_TILE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTileTh === k ? 'sel' : ''}" onclick="A.domTileTheme('${k}',true)">${DOM_TILE_THEMES[k].n}</button>`).join('')}</div>
-    <div class="dom-pills">${DOM_TABLE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTableTh === k ? 'sel' : ''}" onclick="A.domTableTheme('${k}',true)">${DOM_TABLE_THEMES[k].n}</button>`).join('')}</div>
+    <div class="dom-pills" style="margin-bottom:9px">${DOM_TABLE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTableTh === k ? 'sel' : ''}" onclick="A.domTableTheme('${k}',true)">${DOM_TABLE_THEMES[k].n}</button>`).join('')}</div>
+    <div class="mut" style="font-size:11.5px;font-weight:700;margin-bottom:5px">Gaya Lempar Batu Domino${throwOn ? '' : ' (Nonaktif)'}</div>
+    <div class="dom-pills">${DOM_THROW_ORDER.map((k) => `<button type="button" class="dom-pill ${throwOn && curThrow === k ? 'sel' : ''}" onclick="A.domThrowStyle('${k}',true)">${DOM_THROW_STYLES[k].n}</button>`).join('')}</div>
   </section>`;
 }
 

@@ -4,15 +4,17 @@ import {
   POKER_MODE_ORDER,
   DEFAULT_POKER_RULES,
   normalizePokerRules,
+  cardsPerPlayerFor,
   cardSvgUrl,
   cardLabel,
+  cardFullName,
   sortCards,
   validatePlay,
   isOneCardDanger,
   highestCardInHand,
   computePokerBadges
-} from './engine.js?v=96';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=96';
+} from './engine.js?v=98';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=98';
 
 export const POKER_BACKS = {
   back_red: { n: 'Merah Kasino', url: 'poker_cards_assets/svg/back_red.svg' },
@@ -60,6 +62,8 @@ export function openPokerModePicker({ forLobby = false, forSolo = false, savedPw
   const curRules = forLobby && S ? normalizePokerRules(S.pokerRules) : { ...DEFAULT_POKER_RULES };
   let selMode = POKER_MODES[curMode] ? curMode : 'capsa';
   let dir = curRules.dir;
+  let dealMode = curRules.dealMode;
+  let peekReserve = curRules.peekReserve;
 
   const close = () => {
     document.removeEventListener('keydown', kd);
@@ -82,12 +86,23 @@ export function openPokerModePicker({ forLobby = false, forSolo = false, savedPw
     d.innerHTML = `<div class="dov" role="dialog" aria-modal="true" aria-labelledby="pkmt"><div class="dbox mpick">
       <div class="dic" aria-hidden="true">${ic(forSolo && !forLobby ? 'robot-happy' : 'cards-spade')}</div>
       <h3 id="pkmt">${forLobby ? 'Mode &amp; Aturan Poker' : (forSolo ? 'Pilih Mode Poker · Singleplayer' : 'Buat Room Kartu Poker')}</h3>
-      <p>${forLobby ? 'Atur mode kartu Poker dan arah giliran meja.' : 'Pilih mode permainan kartu remi 52 kartu yang ingin dimainkan.'}</p>
+      <p>${forLobby ? 'Atur pembagian kartu (2–4 pemain), intip kartu sisa, dan arah giliran.' : 'Pilih mode permainan kartu remi 52 kartu untuk 2 sampai 4 pemain.'}</p>
       ${pwField}
       <div class="mopts">
         ${modeCards}
         <div class="pk-theme-bar" style="margin-top:4px">
-          <small>Arah Putaran Giliran</small>
+          <small>Pembagian Kartu (untuk 2–4 Pemain)</small>
+          <div class="pk-pills">
+            <button type="button" class="pk-pill ${dealMode === 'std13' ? 'sel' : ''}" data-pdeal="std13">${ic('cards-outline')} Standar 13 Kartu</button>
+            <button type="button" class="pk-pill ${dealMode === 'deal17' ? 'sel' : ''}" data-pdeal="deal17">${ic('cards-playing')} 17 Kartu (Khusus 3P)</button>
+          </div>
+          <small style="margin-top:6px;font-weight:500;opacity:.88">${dealMode === 'deal17' ? '3 pemain dapat 17 kartu/orang + 1 sisa tertutup (peluang 5 kartu lebih besar!). 2P/4P tetap 13 kartu.' : '2P: 13 kartu + 26 sisa tertutup · 3P: 13 kartu + 13 sisa tertutup · 4P: 13 kartu habis.'}</small>
+          <small style="margin-top:8px">Intip Kartu Sisa Teratas (Mode 2–3 Pemain)</small>
+          <div class="pk-pills">
+            <button type="button" class="pk-pill ${peekReserve ? 'sel' : ''}" data-ppeek="1">${ic('eye-outline')} Bisa Diintip</button>
+            <button type="button" class="pk-pill ${!peekReserve ? 'sel' : ''}" data-ppeek="0">${ic('eye-off-outline')} Tertutup Penuh</button>
+          </div>
+          <small style="margin-top:8px">Arah Putaran Giliran</small>
           <div class="pk-pills">
             <button type="button" class="pk-pill ${dir === 1 ? 'sel' : ''}" data-pdir="1">${ic('rotate-right')} Searah Jarum Jam</button>
             <button type="button" class="pk-pill ${dir === -1 ? 'sel' : ''}" data-pdir="-1">${ic('rotate-left')} Berlawanan Jarum Jam</button>
@@ -115,6 +130,20 @@ export function openPokerModePicker({ forLobby = false, forSolo = false, savedPw
         renderModal();
       };
     });
+    d.querySelectorAll('[data-pdeal]').forEach((b) => {
+      b.onclick = () => {
+        if (rpw) savedPw = rpw.value;
+        dealMode = b.dataset.pdeal === 'deal17' ? 'deal17' : 'std13';
+        renderModal();
+      };
+    });
+    d.querySelectorAll('[data-ppeek]').forEach((b) => {
+      b.onclick = () => {
+        if (rpw) savedPw = rpw.value;
+        peekReserve = b.dataset.ppeek === '1';
+        renderModal();
+      };
+    });
     d.querySelectorAll('[data-pdir]').forEach((b) => {
       b.onclick = () => {
         if (rpw) savedPw = rpw.value;
@@ -126,7 +155,7 @@ export function openPokerModePicker({ forLobby = false, forSolo = false, savedPw
     d.querySelector('#pkgo').onclick = () => {
       const pw = rpw ? rpw.value.trim().slice(0, 20) : '';
       close();
-      onConfirm({ mode: selMode, pokerRules: { dir }, pw });
+      onConfirm({ mode: selMode, pokerRules: { dir, dealMode, peekReserve }, pw });
     };
     d.querySelector('.dov').onclick = (e) => { if (e.target.classList.contains('dov')) close(); };
   };
@@ -144,7 +173,14 @@ export function renderPokerLobby({ S, room, pid, bar, guest, speakers, vPeers, a
   const pr = normalizePokerRules(S.pokerRules);
   const curBack = getPokerBack(st);
   const curTable = getPokerTable(st);
-  const canStart = S.players.length === meta.maxP;
+  const np = S.players.length;
+  const needP = Math.max(2, meta.minP || 2);
+  const canStart = np >= needP && np <= meta.maxP;
+  const perP = cardsPerPlayerFor(np, pr);
+  const remCnt = Math.max(0, 52 - np * perP);
+  const dealSummary = np < 2
+    ? 'Butuh 2–4 pemain · 52 kartu remi'
+    : `${np} pemain · ${perP} kartu/orang${remCnt > 0 ? ` + ${remCnt} sisa tertutup` : ' (52 habis)'} · ${Math.max(1, np - 1)}× Pass reset meja`;
 
   const themePickerHtml = `<div class="pk-theme-bar">
     <small>Punggung Kartu Remi</small>
@@ -155,15 +191,19 @@ export function renderPokerLobby({ S, room, pid, bar, guest, speakers, vPeers, a
 
   const badgesHtml = `<div class="badges">
     <span class="mbadge pk">${ic('cards-spade')} ${esc(meta.name)}</span>
+    ${pr.dealMode === 'deal17' ? `<span class="mbadge hr">${ic('cards-playing')} 17 Kartu (3P)</span>` : `<span class="mbadge std">${ic('cards-outline')} 13 Kartu</span>`}
     <span class="mbadge std">${ic(pr.dir === -1 ? 'rotate-left' : 'rotate-right')} ${pr.dir === -1 ? 'Berlawanan' : 'Searah'}</span>
     ${S.locked ? `<span class="mbadge lk">${ic('lock')} Terkunci</span>` : ''}
   </div>`;
 
   if (solo) {
     const curDiff = S.diff || 'normal';
+    const botCnt = S.players.filter((p) => p.bot).length;
+    const canAdd = np < meta.maxP;
+    const canRem = botCnt > 1;
     return `${bar}<div class="lgrid"><div class="card codec solo-card">
-      <div class="mut" style="font-size:13px">Lobi Singleplayer · Kartu Poker</div>
-      <div class="solo-cnt"><b>${S.players.length}<span>/${meta.maxP}</span></b><small>52 kartu remi · 13 kartu per pemain (3♦ pembuka)</small></div>
+      <div class="mut" style="font-size:13px">Lobi Singleplayer · Kartu Poker (2–4 Pemain)</div>
+      <div class="solo-cnt"><b>${np}<span>/${meta.maxP}</span></b><small>${esc(dealSummary)}</small></div>
       ${badgesHtml}
       <div class="solo-diff">
         <div class="mut" style="font-size:12px;margin-bottom:4px">Tingkat kesulitan Bot Capsa</div>
@@ -171,12 +211,13 @@ export function renderPokerLobby({ S, room, pid, bar, guest, speakers, vPeers, a
         <div class="mut" style="font-size:11.5px;margin-top:4px">${esc((BOT_DIFFS[curDiff] && BOT_DIFFS[curDiff].d) || '')}</div>
       </div>
       <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
+        <button type="button" class="p" onclick="A.addBot()" ${canAdd ? '' : 'disabled'}>${ic('robot-happy-outline')} Tambah bot</button>
         <button type="button" onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>
       </div>
       ${themePickerHtml}
     </div>
-    <div class="lside"><div class="plg">${S.players.map((p, idx) => `<div class="pcd ${p.bot ? 'bot-pcd' : ''}" data-u="${p.id}" style="--pd:${(idx * 0.18).toFixed(2)}s">${avatar({ id: p.id, name: p.name, color: colOf(p) }, 38)}<span class="pnm">${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</span>${p.bot ? '<span class="bot-tag">BOT</span>' : ic('crown')}</div>`).join('')}</div>
-    <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${ic('play')} Mulai ${esc(meta.name)}</button>
+    <div class="lside"><div class="plg">${S.players.map((p, idx) => `<div class="pcd ${p.bot ? 'bot-pcd' : ''}" data-u="${p.id}" style="--pd:${(idx * 0.18).toFixed(2)}s">${avatar({ id: p.id, name: p.name, color: colOf(p) }, 38)}<span class="pnm">${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</span>${p.bot ? `<span class="bot-tag">BOT</span><button type="button" class="ib bot-rm" onclick="A.removeBot('${p.id}')" aria-label="Hapus ${esc(p.name)}" ${canRem ? '' : 'disabled'}>${ic('close')}</button>` : ic('crown')}</div>`).join('')}</div>
+    <button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${ic('play')} Mulai ${esc(meta.name)} (${np}P)</button>
     <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan ${esc(meta.name)}</button></div></div>`;
   }
 
@@ -185,29 +226,259 @@ export function renderPokerLobby({ S, room, pid, bar, guest, speakers, vPeers, a
     <div class="mut" style="font-size:13px">Kode room · Kartu Poker</div>
     <div class="code">${esc(room)}</div>
     ${badgesHtml}
-    <div class="mut" style="font-size:13px;margin-top:6px">Bagikan link atau kode ke temanmu · ${S.players.length}/${meta.maxP} pemain (butuh tepat 4 pemain)</div>
+    <div class="mut" style="font-size:13px;margin-top:6px">Bagikan link atau kode ke temanmu · ${esc(dealSummary)}</div>
     ${S.locked ? `<div class="mut" style="font-size:12px;margin-top:3px">${ic('shield-key-outline')} Masuk lewat link undangan tidak perlu password</div>` : ''}
     <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
       <button class="p" onclick="A.copyLink(this)">${ic('link-variant')} Salin link</button>
       <button class="g" onclick="A.shareLink(this)">${ic('share-variant')} Bagikan</button>
       <button onclick="A.copy(this)">${ic('content-copy')} Salin kode</button>
-      ${!guest && S.players.length < meta.maxP ? `<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>` : ''}
+      ${!guest && np < meta.maxP ? `<button onclick="A.inviteModal()">${ic('account-plus')} Undang teman</button>` : ''}
       ${host ? `<button onclick="A.roomPassModal()">${ic(S.locked ? 'lock-reset' : 'lock-plus-outline')} ${S.locked ? 'Password' : 'Pasang password'}</button><button onclick="A.pickMode()">${ic('swap-horizontal')} Mode &amp; aturan</button>` : ''}
     </div>
     ${themePickerHtml}
   </div>
   <div class="lside"><div class="plg">${S.players.map((p, idx) => `<div class="pcd ${speakers.has(p.id) ? 'spk' : ''}" data-u="${p.id}" style="--pd:${(idx * 0.25).toFixed(2)}s;cursor:pointer" onclick="A.viewProf('${p.id}')">${avatar({ id: p.id, name: p.name, color: colOf(p) }, 38)}<span class="pnm">${esc(p.name)}${p.id === pid ? ' (kamu)' : ''}</span>${p.id === S.host ? ic('crown') : ''}${vPeers.has(p.id) ? ic('microphone') : ''}</div>`).join('')}</div>
-  ${host ? `${!canStart ? `<div class="waitbox">${waitAnim}</div>` : ''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${!canStart ? `Tunggu ${meta.maxP} pemain (${S.players.length}/${meta.maxP})` : ic('play') + ' Mulai ' + esc(meta.name)}</button>` : `<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}
+  ${host ? `${!canStart ? `<div class="waitbox">${waitAnim}</div>` : ''}<button class="p big sheen" style="width:100%" data-sfx="none" onclick="A.start(this)" ${canStart ? '' : 'disabled'}>${!canStart ? `Tunggu minimal ${needP} pemain (${np}/${meta.maxP})` : ic('play') + ' Mulai ' + esc(meta.name) + ' (' + np + 'P)'}</button>` : `<div class="waitbox">${waitAnim}<p class="mut" style="margin:0;text-align:center">Menunggu host memulai…</p></div>`}
   <button type="button" class="guide-btn" onclick="A.guide()">${ic('book-open-variant')} Panduan ${esc(meta.name)}</button></div></div>`;
 }
 
-// ===== In-Place Tabletop State & FX =====
+// ===== In-Place Tabletop State, Scrollbar & Throw/Stack Animations =====
 let pkViewCache = {};
 let pkLastTrickSeq = 0;
+let pkHsRO = null;
+let pkHsROEl = null;
+let pkLocalThrowRects = null;
+let pkLocalThrowCenter = null;
 
 export function resetPokerViewState() {
   pkViewCache = {};
   pkLastTrickSeq = 0;
+  pkLocalThrowRects = null;
+  pkLocalThrowCenter = null;
+  if (pkHsRO) { try { pkHsRO.disconnect(); } catch {} pkHsROEl = null; }
+  document.querySelectorAll('.pk-throw-fly,.pk-sweep-ghost,.pk-throw-who').forEach((n) => n.remove());
+}
+
+export function captureLocalPokerThrowRects(cards) {
+  const map = new Map();
+  (cards || []).forEach((c) => {
+    const el = document.querySelector(`#pkHand .pk-hcard[data-pc="${c}"]`);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) map.set(c, r);
+    }
+  });
+  pkLocalThrowRects = map;
+  const h = document.querySelector('#pkHand');
+  pkLocalThrowCenter = h ? h.getBoundingClientRect() : null;
+}
+
+function bindPokerHS() {
+  const h = document.querySelector('#pkHand');
+  const t = document.querySelector('#pkHs');
+  const i = t && t.firstElementChild;
+  if (!h || !t || !i) return;
+
+  const metrics = () => {
+    const maxScroll = Math.max(0, h.scrollWidth - h.clientWidth);
+    const trackW = t.clientWidth || 1;
+    const rawW = h.scrollWidth > 0 ? trackW * (h.clientWidth / h.scrollWidth) : trackW;
+    const thumbW = Math.max(Math.min(34, trackW * 0.5), Math.min(trackW, rawW));
+    const maxThumb = Math.max(0, trackW - thumbW);
+    return { maxScroll, trackW, thumbW, maxThumb };
+  };
+  const sync = () => {
+    const { maxScroll, thumbW, maxThumb } = metrics();
+    const show = maxScroll > 2;
+    t.style.visibility = show ? 'visible' : 'hidden';
+    t.classList.toggle('active', show);
+    const ratio = show ? Math.max(0, Math.min(1, h.scrollLeft / maxScroll)) : 0;
+    i.style.width = `${thumbW.toFixed(1)}px`;
+    i.style.transform = `translate3d(${(ratio * maxThumb).toFixed(1)}px,0,0)`;
+    t.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+  };
+
+  if (!h.dataset.pkHsBound) {
+    h.dataset.pkHsBound = '1';
+    h.addEventListener('scroll', sync, { passive: true });
+    const onWheel = (e) => {
+      const maxScroll = h.scrollWidth - h.clientWidth;
+      if (maxScroll <= 2) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      e.preventDefault();
+      h.scrollLeft += d;
+    };
+    h.addEventListener('wheel', onWheel, { passive: false });
+    t.addEventListener('wheel', onWheel, { passive: false });
+
+    let drag = null;
+    const applyClientX = (clientX, grabOff) => {
+      const { maxScroll, maxThumb } = metrics();
+      if (maxScroll <= 2 || maxThumb <= 0) return;
+      const tr = t.getBoundingClientRect();
+      const x = Math.max(0, Math.min(maxThumb, clientX - (tr.left + t.clientLeft) - grabOff));
+      h.scrollLeft = (x / maxThumb) * maxScroll;
+      sync();
+    };
+    t.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      const { maxScroll, thumbW } = metrics();
+      if (maxScroll <= 2) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ir = i.getBoundingClientRect();
+      const onThumb = e.clientX >= ir.left - 6 && e.clientX <= ir.right + 6;
+      const grabOff = onThumb ? (e.clientX - ir.left) : (thumbW / 2);
+      drag = { pid: e.pointerId, grabOff };
+      t.classList.add('drag');
+      try { t.setPointerCapture(e.pointerId); } catch {}
+      if (!onThumb) applyClientX(e.clientX, grabOff);
+    });
+    t.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      e.preventDefault();
+      applyClientX(e.clientX, drag.grabOff);
+    });
+    const endDrag = (e) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      drag = null;
+      t.classList.remove('drag');
+      try { if (t.hasPointerCapture(e.pointerId)) t.releasePointerCapture(e.pointerId); } catch {}
+    };
+    t.addEventListener('pointerup', endDrag);
+    t.addEventListener('pointercancel', endDrag);
+    t.addEventListener('keydown', (e) => {
+      const maxScroll = h.scrollWidth - h.clientWidth;
+      if (maxScroll <= 2) return;
+      const step = Math.max(80, h.clientWidth * 0.35);
+      if (e.key === 'ArrowRight') { e.preventDefault(); h.scrollLeft += step; }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); h.scrollLeft -= step; }
+      else if (e.key === 'Home') { e.preventDefault(); h.scrollLeft = 0; }
+      else if (e.key === 'End') { e.preventDefault(); h.scrollLeft = maxScroll; }
+    });
+  }
+  if (typeof ResizeObserver === 'function') {
+    if (!pkHsRO) pkHsRO = new ResizeObserver(() => { const tt = document.querySelector('#pkHs'); if (tt && tt._syncPkHS) tt._syncPkHS(); });
+    if (pkHsROEl !== h) { pkHsRO.disconnect(); pkHsRO.observe(h); pkHsROEl = h; }
+  }
+  t._syncPkHS = sync;
+  sync();
+  requestAnimationFrame(sync);
+}
+
+export function scrollPokerCardIntoView(card) {
+  if (!card) return;
+  const el = document.querySelector(`#pkHand .pk-hcard[data-pc="${card}"]`);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+export function playPokerThrowAnim({ byId, byName = '', cards = [], pid = '', animOn = true } = {}) {
+  if (!byId || !Array.isArray(cards) || !cards.length) return;
+  const isMe = byId === pid;
+  const seatEl = !isMe ? document.querySelector(`.pk-seat[data-u="${byId}"]`) : null;
+  if (seatEl) {
+    seatEl.classList.remove('throwing');
+    void seatEl.offsetWidth;
+    seatEl.classList.add('throwing');
+    seatEl.querySelectorAll('.pk-throw-who').forEach((x) => x.remove());
+    const tag = document.createElement('span');
+    tag.className = 'pk-throw-who';
+    tag.textContent = cards.length > 1 ? `Banting ×${cards.length}!` : 'Banting!';
+    seatEl.appendChild(tag);
+    setTimeout(() => {
+      if (seatEl.isConnected) seatEl.classList.remove('throwing');
+      if (tag.isConnected) tag.remove();
+    }, 840);
+  }
+
+  const localMap = isMe ? pkLocalThrowRects : null;
+  const localFallback = isMe ? pkLocalThrowCenter : null;
+  pkLocalThrowRects = null;
+  pkLocalThrowCenter = null;
+
+  if (!animOn) return;
+  const topLayer = document.querySelector('#pkTable .pk-trick-layer.top');
+  if (!topLayer) return;
+  const destNodes = [...topLayer.querySelectorAll('.pk-tcard')];
+  if (!destNodes.length) return;
+
+  let originRect = null;
+  if (!isMe && seatEl) {
+    const sav = seatEl.querySelector('.pk-sav') || seatEl;
+    originRect = sav.getBoundingClientRect();
+  } else if (isMe) {
+    const h = document.querySelector('#pkHand');
+    originRect = localFallback || (h && h.getBoundingClientRect());
+  }
+  if (!originRect || !originRect.width) return;
+
+  const badge = document.querySelector('#pkTable .pk-tbadge');
+  destNodes.forEach((node, idx) => {
+    const cCode = cards[idx] || node.dataset.tc || '';
+    const dst = node.getBoundingClientRect();
+    if (!dst.width) return;
+    const src = (isMe && localMap && localMap.get(cCode)) || originRect;
+    const startCx = src.left + src.width / 2;
+    const startCy = src.top + src.height / 2;
+    const endCx = dst.left + dst.width / 2;
+    const endCy = dst.top + dst.height / 2;
+    const dx = startCx - endCx;
+    const dy = startCy - endCy;
+    const startScale = Math.max(0.45, Math.min(1.05, (src.width / dst.width) || 0.65));
+    const endRot = node.style.getPropertyValue('--tr') || '0deg';
+    const startRot = dx > 25 ? 24 : dx < -25 ? -24 : (isMe ? -10 : 12);
+
+    node.style.visibility = 'hidden';
+    const fly = document.createElement('div');
+    fly.className = 'pk-throw-fly';
+    fly.style.left = `${dst.left.toFixed(1)}px`;
+    fly.style.top = `${dst.top.toFixed(1)}px`;
+    fly.style.width = `${dst.width.toFixed(1)}px`;
+    fly.style.height = `${dst.height.toFixed(1)}px`;
+    fly.innerHTML = `<img src="${cardSvgUrl(cCode)}" alt="" draggable="false">`;
+    document.body.appendChild(fly);
+
+    const delay = idx * 36;
+    const dur = 300;
+    const anim = fly.animate([
+      { transform: `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${startScale.toFixed(2)}) rotateZ(${startRot}deg)`, opacity: 0.9 },
+      { transform: `translate3d(${(dx * 0.34).toFixed(1)}px,${(dy * 0.34 - 28).toFixed(1)}px,0) scale(1.13) rotateZ(${(startRot * 0.35).toFixed(1)}deg)`, opacity: 1, offset: 0.54 },
+      { transform: `translate3d(0,0,0) scale(1) rotateZ(${endRot})`, opacity: 1 }
+    ], { duration: dur, delay, easing: 'cubic-bezier(0.18, 0.88, 0.24, 1)', fill: 'both' });
+
+    const done = () => {
+      fly.remove();
+      if (node.isConnected) node.style.visibility = '';
+      if (idx === destNodes.length - 1 && badge && badge.isConnected && badge.animate) {
+        badge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.09)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' });
+      }
+    };
+    anim.finished.then(done).catch(done);
+  });
+}
+
+export function playPokerSweepAnim(prevHistory = [], animOn = true) {
+  if (!animOn || !Array.isArray(prevHistory) || !prevHistory.length) return;
+  const tbl = document.querySelector('#pkTable');
+  if (!tbl) return;
+  const r = tbl.getBoundingClientRect();
+  if (!r.width) return;
+
+  const ghost = document.createElement('div');
+  ghost.className = 'pk-sweep-ghost';
+  ghost.style.left = `${(r.left + r.width / 2).toFixed(1)}px`;
+  ghost.style.top = `${(r.top + r.height * 0.42).toFixed(1)}px`;
+  ghost.style.transform = 'translate(-50%,-50%)';
+  const topRec = prevHistory[prevHistory.length - 1];
+  const cards = (topRec && topRec.cards) || [];
+  ghost.innerHTML = `<div style="display:flex;align-items:center;justify-content:center">${cards.map((c, idx) => `<div class="pk-tcard" style="margin-left:${idx ? -20 : 0}px"><img src="${cardSvgUrl(c)}" alt="" draggable="false"></div>`).join('')}</div>`;
+  document.body.appendChild(ghost);
+  const anim = ghost.animate([
+    { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 0.95 },
+    { transform: 'translate(-50%,-50%) translate3d(-110px,-68px,0) scale(0.68) rotate(-22deg)', opacity: 0 }
+  ], { duration: 340, easing: 'cubic-bezier(0.32, 0, 0.67, 0)', fill: 'forwards' });
+  anim.finished.then(() => ghost.remove()).catch(() => ghost.remove());
 }
 
 export function showPokerFx(fx, gfxAct = true) {
@@ -245,9 +516,16 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
   const canPlaySel = !!(valCheck && valCheck.ok);
   const canPass = !!(mine && S.table && !S.must3D);
 
-  // Opponent seats (3 seats relative to viewer: left, top, right)
+  // Opponent seats (2p: top | 3p: left & right | 4p: left, top, right)
   const np = S.players.length;
-  const posMap = ['left', 'top', 'right'];
+  const posMap = np === 2 ? ['top'] : np === 3 ? ['left', 'right'] : ['left', 'top', 'right'];
+  const needPass = Math.max(1, np - 1);
+  const reqCard = S.mustCard || '3D';
+  const reqLbl = cardLabel(reqCard);
+  const pr = normalizePokerRules(S.pokerRules);
+  const reserve = Array.isArray(S.reserve) ? S.reserve : [];
+  const canPeek = play && reserve.length > 0 && pr.peekReserve;
+  const backUrl = getPokerBackUrl(st);
   const passedSet = new Set(S.passedIds || []);
   const oppSeatsHtml = [];
   for (let off = 1; off < np; off++) {
@@ -270,41 +548,69 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     </div>`);
   }
 
-  // Center Trick Display
+  // Center Trick Stack Display (Cards visibly pile up during an active trick, cleared when trick resets!)
   let tableHtml = '';
   const trickSeq = (S.lastMove && S.lastMove.type === 'play' && S.lastMove.seq) || 0;
-  const isNewTrick = trickSeq > 0 && trickSeq !== pkLastTrickSeq;
-  if (S.table && S.table.cards && S.table.cards.length) {
-    const tCards = S.table.cards;
-    const mid = (tCards.length - 1) / 2;
-    const cardsHtml = tCards.map((c, idx) => {
-      const ang = ((idx - mid) * 5.5).toFixed(1);
-      const dy = (Math.abs(idx - mid) * 2.5).toFixed(1);
-      return `<div class="pk-tcard" style="--tr:${ang}deg;--ty:${dy}px"><img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false"></div>`;
+  const pile = (Array.isArray(S.history) && S.history.length)
+    ? S.history
+    : (S.table && S.table.cards && S.table.cards.length ? [S.table] : []);
+  if (pile.length && S.table && S.table.cards && S.table.cards.length) {
+    const layersHtml = pile.map((rec, lIdx) => {
+      const isTop = lIdx === pile.length - 1;
+      const depth = pile.length - 1 - lIdx;
+      const seed = (rec.seq || (lIdx + 1) * 7) * 2654435761;
+      const side = (lIdx % 2 === 0 ? -1 : 1);
+      const lx = isTop ? 0 : side * (9 + ((seed >>> 4) % 9));
+      const ly = isTop ? 0 : ((((seed >>> 9) % 9) - 4) + Math.min(7, depth * 2));
+      const lr = isTop ? 0 : side * (7 + ((seed >>> 14) % 9));
+      const ls = isTop ? 1 : Math.max(0.84, 0.96 - depth * 0.022);
+      const lb = isTop ? 1 : Math.max(0.58, 0.84 - depth * 0.055);
+      const rCards = rec.cards || [];
+      const mid = (rCards.length - 1) / 2;
+      const cardsHtml = rCards.map((c, idx) => {
+        const ang = ((idx - mid) * 5.2).toFixed(1);
+        const dy = (Math.abs(idx - mid) * 2.4).toFixed(1);
+        return `<div class="pk-tcard" data-tc="${c}" style="--tr:${ang}deg;--ty:${dy}px"><img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false"></div>`;
+      }).join('');
+      return `<div class="pk-trick-layer ${isTop ? 'top' : 'under'}" data-lseq="${rec.seq || lIdx}" style="--lx:${lx}px;--ly:${ly}px;--lr:${lr}deg;--ls:${ls.toFixed(3)};--lb:${lb.toFixed(2)};z-index:${isTop ? 20 : lIdx + 1}">${cardsHtml}</div>`;
     }).join('');
     const isBomb = S.table.combo && S.table.combo.cat >= 4;
-    const passInfo = S.passCount > 0 ? ` · Pass ${S.passCount}/3` : '';
-    tableHtml = `<div class="pk-trick-fan ${isNewTrick ? 'fresh' : ''}">${cardsHtml}</div>
-      <div class="pk-tbadge ${isBomb ? 'bomb' : ''}"><span>${esc(S.table.byName)}:</span> <b>${esc(S.table.combo ? S.table.combo.label : '')}</b>${passInfo ? `<small>${passInfo}</small>` : ''}</div>
+    const passInfo = S.passCount > 0 ? ` · Pass ${S.passCount}/${needPass}` : '';
+    const stkBadge = pile.length > 1 ? `<span class="pk-stk-cnt">Tumpukan ×${pile.length}</span>` : '';
+    tableHtml = `<div class="pk-pile-stage" id="pkPile">${layersHtml}</div>
+      <div class="pk-tbadge ${isBomb ? 'bomb' : ''}"><span>${esc(S.table.byName)}:</span> <b>${esc(S.table.combo ? S.table.combo.label : '')}</b>${stkBadge}${passInfo ? `<small>${passInfo}</small>` : ''}</div>
       ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
   } else {
     tableHtml = `<div class="pk-empty">
-      <img src="${cardSvgUrl(S.must3D ? '3D' : '2S')}" alt="" draggable="false">
-      <b>${S.must3D ? 'Pembuka Wajib: 3 Wajik (3♦)' : 'Kontrol Meja Bebas!'}</b>
-      <small>${mine ? (S.must3D ? 'Keluarkan 3♦ sendiri atau dalam kombinasi sah (Pair, Threes, 5 Kartu).' : 'Pilih 1, 2, 3, atau 5 kartu kombinasi sah untuk memulai putaran baru.') : `Menunggu ${esc(cur.name)} membuka giliran…`}</small>
+      <img src="${cardSvgUrl(S.must3D ? reqCard : '2S')}" alt="" draggable="false">
+      <div><b>${S.must3D ? `Pembuka Wajib: ${cardFullName(reqCard)} (${reqLbl})` : 'Kontrol Meja Bebas!'}</b>
+      <small style="display:block;margin-top:2px">${mine ? (S.must3D ? `Keluarkan ${reqLbl} sendiri atau dalam kombinasi sah (Pair, Threes, 5 Kartu).` : 'Pilih 1, 2, 3, atau 5 kartu kombinasi sah untuk memulai putaran baru.') : `Menunggu ${esc(cur.name)} membuka giliran…`}</small></div>
     </div>
     ${danger1 ? `<div class="pk-danger-ban">${ic('alert')} Lawan berikut 1 kartu · Single wajib ${cardLabel(topCard)}</div>` : ''}`;
   }
   if (trickSeq > 0) pkLastTrickSeq = trickSeq;
 
+  // Closed reserve deck on side of table (2-3 players) with optional top-card peek!
+  const reserveHtml = reserve.length > 0
+    ? (canPeek
+      ? `<button type="button" class="pk-reserve peekable" id="pkReserveBtn" onclick="A.pokerPeek()" title="Ketuk untuk mengintip kartu sisa teratas (tidak dibagikan)">
+          <span class="pk-res-stack"><img src="${backUrl}" alt="" draggable="false"><img src="${backUrl}" alt="" draggable="false"></span>
+          <span class="pk-res-txt"><b>Sisa · ${reserve.length}</b><small>${ic('eye-outline')} Intip atas</small></span>
+        </button>`
+      : `<div class="pk-reserve" title="Kartu sisa tertutup hingga ronde selesai">
+          <span class="pk-res-stack"><img src="${backUrl}" alt="" draggable="false"><img src="${backUrl}" alt="" draggable="false"></span>
+          <span class="pk-res-txt"><b>Sisa · ${reserve.length}</b><small>Tertutup</small></span>
+        </div>`)
+    : '';
+
   // Status bubble (respects descMode!)
   const fullMsg = !play ? '' : mine
-    ? (S.must3D ? 'Giliranmu! Wajib sertakan 3♦ (Single, Pair, Threes, atau 5 Kartu).'
+    ? (S.must3D ? `Giliranmu! Wajib sertakan ${reqLbl} (Single, Pair, Threes, atau 5 Kartu).`
       : S.table ? `Giliranmu! Kalahkan ${S.table.combo.shortLabel} (${S.table.combo.size} kartu) atau Pass.`
       : 'Kontrol Meja Bebas! Keluarkan Single, Pair, Threes, atau 5 Kartu.')
     : `Giliran ${esc(cur.name)}…`;
   const shortMsg = !play ? '' : mine
-    ? (S.must3D ? 'Buka dengan 3♦' : S.table ? `Balas ${S.table.combo.size} kartu / Pass` : 'Meja bebas!')
+    ? (S.must3D ? `Buka dengan ${reqLbl}` : S.table ? `Balas ${S.table.combo.size} kartu / Pass` : 'Meja bebas!')
     : esc(cur.name);
   const bubHtml = descMode === 'off' ? '' : `<div class="bub ${descMode === 'short' ? 'short' : ''}">
     ${play ? '<div id="twarn" class="twarn-bar" hidden></div>' : ''}
@@ -326,7 +632,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
         selHintTxt = (valCheck && valCheck.reason) || 'Kombinasi belum sah';
       }
     } else if (S.must3D) {
-      selHintTxt = 'Pilih kartu yang menyertakan 3♦ lalu tekan Banting!';
+      selHintTxt = `Pilih kartu yang menyertakan ${reqLbl} lalu tekan Banting!`;
     } else if (S.table && S.table.combo) {
       selHintTxt = `Pilih ${S.table.combo.size} kartu lebih kuat dari ${S.table.combo.shortLabel}, atau tekan Petunjuk / Pass`;
     } else {
@@ -345,13 +651,13 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     ${cleanSel.length ? `<button type="button" class="pk-act-btn util-btn" onclick="A.pokerClear()">${ic('close')} Reset</button>` : ''}
     <button type="button" class="pk-act-btn util-btn" onclick="A.pokerSort()" title="Ganti urutan kartu">${ic('sort-variant')} ${sortMode === 'suit' ? 'Kembang' : 'Angka'}</button>`;
 
-  // Hand cards (13 overlapping crisp SVGs)
+  // Hand cards (13 or 17 crisp unstacked SVGs)
   const handHtml = ordered.map((c) => {
     const isSel = selSet.has(c);
-    const isMust = mine && S.must3D && c === '3D';
+    const isMust = mine && S.must3D && c === reqCard;
     return `<button type="button" class="pk-hcard ${isSel ? 'sel' : ''} ${isMust ? 'must3d' : ''}" data-pc="${c}" onclick="A.pokerToggle('${c}')" aria-pressed="${isSel}" aria-label="Kartu ${cardLabel(c)}">
       <img src="${cardSvgUrl(c)}" alt="${cardLabel(c)}" draggable="false">
-      ${isMust && !isSel ? '<span class="pk-3d-tag">Wajib 3♦</span>' : ''}
+      ${isMust && !isSel ? `<span class="pk-3d-tag">Wajib ${reqLbl}</span>` : ''}
     </button>`;
   }).join('');
 
@@ -423,6 +729,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
       <div class="pk-arena" id="pkArena">
         <div class="pk-seats" id="pkSeats"></div>
         <div class="pk-table" id="pkTable"></div>
+        <div id="pkReserveWrap"></div>
         <div class="pk-dir-pill" id="pkDirPill"></div>
       </div>
       <div class="pk-me" id="gme">
@@ -430,6 +737,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
         <div class="pk-sel-hint" id="pkSelHint"></div>
         <div class="pk-acts" id="pkActs"></div>
         <div class="pk-handw"><div class="pk-hand" id="pkHand"></div></div>
+        <div class="hs pk-hs" id="pkHs" role="scrollbar" aria-label="Geser kartu tangan" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
       </div>
     </div>
     <div id="gmov"></div>`;
@@ -460,7 +768,12 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     if (dEl) dEl.textContent = dirTxt;
     pkViewCache.dir = dirTxt;
   }
-  const tableKey = `${trickSeq}|${S.passCount}|${S.must3D ? 1 : 0}|${danger1 ? 1 : 0}|${mine ? 1 : 0}|${cur && cur.id}`;
+  if (pkViewCache.reserve !== reserveHtml) {
+    const rEl = gmEl.querySelector('#pkReserveWrap');
+    if (rEl) rEl.innerHTML = reserveHtml;
+    pkViewCache.reserve = reserveHtml;
+  }
+  const tableKey = `${trickSeq}|${pile.length}|${S.passCount}|${S.must3D ? 1 : 0}|${reqCard}|${danger1 ? 1 : 0}|${mine ? 1 : 0}|${cur && cur.id}`;
   if (pkViewCache.tableKey !== tableKey) {
     const tEl = gmEl.querySelector('#pkTable');
     if (tEl) tEl.innerHTML = tableHtml;
@@ -495,6 +808,7 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
     }
     pkViewCache.hand = handHtml;
   }
+  bindPokerHS();
   if (pkViewCache.fin !== finHtml) {
     const mEl = el.querySelector('#gmov');
     if (mEl) mEl.innerHTML = finHtml;
@@ -502,7 +816,42 @@ export function renderPokerGame({ el, S, room, pid, barInner, descMode, selCards
   }
 }
 
-// ===== Poker Shuffle & Dealing Intro Animation (13 cards -> 4 seats) =====
+// ===== Reserve Top Card Peek Popover (2-3 Players) =====
+let pkPeekTimer = 0;
+export function togglePokerReservePeek(S, st) {
+  const arena = document.querySelector('#pkArena');
+  if (!arena || !S || !Array.isArray(S.reserve) || !S.reserve.length) return false;
+  const pr = normalizePokerRules(S.pokerRules);
+  if (!pr.peekReserve) return false;
+  const old = arena.querySelector('.pk-peek-pop');
+  if (old) {
+    clearTimeout(pkPeekTimer);
+    old.remove();
+    return false;
+  }
+  const topCard = S.reserve[0];
+  const backUrl = getPokerBackUrl(st);
+  const pop = document.createElement('div');
+  pop.className = 'pk-peek-pop';
+  pop.setAttribute('role', 'status');
+  pop.innerHTML = `<div class="pk-peek-card">
+      <div class="pk-peek-face back"><img src="${backUrl}" alt="" draggable="false"></div>
+      <div class="pk-peek-face front"><img src="${cardSvgUrl(topCard)}" alt="${cardLabel(topCard)}" draggable="false"></div>
+    </div>
+    <div class="pk-peek-cap"><b>Intip Sisa Teratas: ${cardLabel(topCard)}</b><small>Hanya intip · tidak masuk tangan (${S.reserve.length} kartu sisa)</small></div>`;
+  pop.onclick = () => { clearTimeout(pkPeekTimer); pop.remove(); };
+  arena.appendChild(pop);
+  requestAnimationFrame(() => pop.classList.add('open'));
+  clearTimeout(pkPeekTimer);
+  pkPeekTimer = setTimeout(() => {
+    if (!pop.isConnected) return;
+    pop.classList.remove('open');
+    setTimeout(() => pop.remove(), 220);
+  }, 2400);
+  return true;
+}
+
+// ===== Poker Shuffle & Dealing Intro Animation (13/17 cards -> 2-4 seats) =====
 let pkDealClean = null;
 export function cancelPokerDealAnim() {
   if (pkDealClean) {
@@ -527,8 +876,9 @@ export function playPokerDealAnim({ S, pid, st, playSfx, onDone }) {
   const cx = ar.left + ar.width / 2;
   const cy = ar.top + ar.height / 2;
   const np = S.players.length;
-  // Deal 8 rapid visual waves per player (ticks 0 -> 13 smoothly without saturating mobile DOM!)
-  const visualWaves = 7;
+  const perPlayer = S.cardsPerPlayer || (S.players[0] && S.players[0].hand && S.players[0].hand.length) || 13;
+  const visualWaves = perPlayer >= 17 ? 9 : 7;
+  const stepPerWave = Math.ceil(perPlayer / visualWaves);
   const total = visualWaves * np;
   const shufMs = 280;
   const stagger = 24;
@@ -624,7 +974,7 @@ export function playPokerDealAnim({ S, pid, st, playSfx, onDone }) {
           card.remove();
           if (done) return;
           if (p.id !== pid) {
-            const nextC = Math.min(13, (counts.get(p.id) || 0) + 2);
+            const nextC = Math.min(perPlayer, (counts.get(p.id) || 0) + stepPerWave);
             counts.set(p.id, nextC);
             const badge = document.querySelector(`.pk-seat[data-u="${p.id}"] .pk-scnt`);
             if (badge) badge.textContent = String(nextC);

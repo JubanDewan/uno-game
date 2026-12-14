@@ -55,19 +55,19 @@ export const GAMES = {
     id: 'poker',
     name: 'Kartu Poker',
     shortName: 'Poker',
-    badge: 'Capsa Banting',
-    tagline: '52 kartu remi klasik · Mode Capsa Banting (4 pemain)',
-    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Tersedia mode Capsa Banting lengkap: 3 Wajik pembuka, 5 kombinasi lima kartu (Straight hingga Royal Flush), aturan peringatan 1 kartu, dan penalti ×2/×3.',
+    badge: '2–4 Pemain',
+    tagline: '52 kartu remi klasik · Capsa Banting (2–4 pemain, 13/17 kartu)',
+    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Mode Capsa Banting mendukung 2–4 pemain (standar 13 kartu + intip sisa tertutup, atau variasi 17 kartu khusus 3 pemain), pembuka kartu terendah, 5 kombinasi lima kartu, peringatan 1 kartu, dan penalti ×2/×3.',
     icon: 'cards-spade',
     thumb: 'poker_cards_assets/svg/spades_A.svg',
     accent: 'poker',
-    minPlayers: 4,
+    minPlayers: 2,
     maxPlayers: 4,
     soloLabel: 'Main Poker · Singleplayer',
     multiLabel: 'Buat Room Poker',
     pickerTitleSolo: 'Mode Singleplayer · Kartu Poker',
     pickerTitleMulti: 'Buat Room Kartu Poker',
-    highlights: ['52 Kartu Remi', 'Capsa Banting', '4 Pemain'],
+    highlights: ['52 Kartu Remi', 'Capsa Banting', '2–4 Pemain'],
     modes: [
       { id: 'capsa', name: 'Capsa Banting', maxP: 4 }
     ]
@@ -128,7 +128,7 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '96') {
+export function loadGameModule(gameId, ver = '98') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {

@@ -495,20 +495,33 @@ export function playTile(s, idx, side = null, actorId = null) {
     }
   }
 
-  s.lastMove = { type: 'play', by: p.id, tile, side: chosenSide, dbl, seq: (s.tSeq || 0) + 1 };
+  const isLastTile = !p.hand.length;
+  const willGaple = !isLastTile && (isBoardSevenLocked(s) || ((!s.boneyard || !s.boneyard.length) && !anyActivePlayerCanPlay(s)));
+  s.lastMove = {
+    type: 'play',
+    by: p.id,
+    tile,
+    side: chosenSide,
+    dbl,
+    boardSeq: seq,
+    bigBalak: dbl && a >= 4,
+    isLast: isLastTile,
+    isLock: willGaple,
+    seq: (s.tSeq || 0) + 1
+  };
   s.lastFx = dbl ? { type: 'balak', by: p.id, tile, seq: (s.tSeq || 0) + 1 } : null;
 
   const sideTxt = chosenSide === 'C' ? 'sebagai pembuka' : (chosenSide === 'L' ? 'di ujung kiri' : 'di ujung kanan');
   s.log = `${p.name} menurunkan ${dbl ? 'Balak ' : ''}${tileLabel(tile)} ${sideTxt}`;
 
   // 1. Check Domino (hand empty)
-  if (!p.hand.length) {
+  if (isLastTile) {
     finalizeRound(s, { reason: 'domino', winnerPlayer: p, lastTile: tile });
     return;
   }
 
   // 2. Check Deadlock (both ends appeared 7 times on board OR boneyard empty & nobody can play)
-  if (isBoardSevenLocked(s) || ((!s.boneyard || !s.boneyard.length) && !anyActivePlayerCanPlay(s))) {
+  if (willGaple) {
     finalizeRound(s, { reason: 'gaple', lastTile: tile });
     return;
   }

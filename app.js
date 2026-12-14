@@ -1,10 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=96';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=98';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='96';
+const APP_VER='98';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -418,6 +418,23 @@ function loadSwapCfg(){
 }
 let SWAP_CFG=loadSwapCfg();
 const saveSwapCfg=()=>st.set('uno_swap_cfg',JSON.stringify(SWAP_CFG));
+const DOM_THROW_STYLES={
+  glide:{n:'Luncur Cepat & Presisi',d:'Batu bergerak lurus dari tangan ke ujung rantai dengan percepatan tinggi di awal lalu melambat halus sebelum menempel. Menjaga tempo giliran tetap cepat.'},
+  slam:{n:'Banting Meja Klasik',d:'Batu terangkat dan membesar sejenak lalu jatuh menghantam target dengan getaran mikro pada papan, gelombang riak tipis, dan bayangan yang merapat ke meja.'},
+  arc:{n:'Melengkung & Putar',d:'Batu melesat mengikuti lintasan melengkung sambil berputar setengah atau satu putaran penuh di udara sebelum mendarat sejajar dengan angka pasangannya.'},
+  finisher:{n:'Hantaman Pamungkas',d:'Jeda singkat dengan pendar cahaya pada batu, diikuti jejak garis kecepatan saat meluncur, lalu kilatan cahaya dan percikan partikel saat mendarat.'}
+};
+const DOM_THROW_ORDER=['glide','slam','arc','finisher'];
+function loadDomThrowCfg(){
+  let c=null;try{c=JSON.parse(st.get('cardplus_dom_throw_cfg')||'null')}catch{}
+  return{
+    on:c&&c.on!=null?!!c.on:true,
+    style:c&&DOM_THROW_STYLES[c.style]?c.style:'glide',
+    autoFinisher:c&&c.autoFinisher!=null?!!c.autoFinisher:true
+  }
+}
+let DOM_THROW_CFG=loadDomThrowCfg();
+const saveDomThrowCfg=()=>st.set('cardplus_dom_throw_cfg',JSON.stringify(DOM_THROW_CFG));
 function applyGfx(){
   const cl=document.documentElement.classList;
   ['gfx-superlow','gfx-low','gfx-med','gfx-high'].forEach(c=>cl.remove(c));
@@ -819,7 +836,7 @@ function sameGameView(a,b){
     return true
   }
   if(isPoker(a)){
-    if(a.status!==b.status||(a.tSeq||0)!==(b.tSeq||0)||a.turn!==b.turn||a.dir!==b.dir||a.mode!==b.mode||!!a.locked!==!!b.locked||(a.round||1)!==(b.round||1)||(a.passCount||0)!==(b.passCount||0)||!!a.must3D!==!!b.must3D)return false;
+    if(a.status!==b.status||(a.tSeq||0)!==(b.tSeq||0)||a.turn!==b.turn||a.dir!==b.dir||a.mode!==b.mode||!!a.locked!==!!b.locked||(a.round||1)!==(b.round||1)||(a.passCount||0)!==(b.passCount||0)||!!a.must3D!==!!b.must3D||(a.mustCard||'3D')!==(b.mustCard||'3D')||((a.reserve&&a.reserve.length)||0)!==((b.reserve&&b.reserve.length)||0))return false;
     const atc=a.table&&a.table.cards?a.table.cards.join(','):'',btc=b.table&&b.table.cards?b.table.cards.join(','):'';
     if(atc!==btc)return false;
     if(!a.players||!b.players||a.players.length!==b.players.length)return false;
@@ -1350,7 +1367,7 @@ const A=window.A={
       const init=pm.bot.createPokerSoloRoom({hostId:pid,hostName:ME.name,hostColor:ME.color||'#2f6fdb',mode,pokerRules,diff});
       ensureBotRunner();
       enter('SOLO',init,{deferSub:true});
-      toast('Capsa Banting Singleplayer siap (4 pemain) · langsung mulai!','ok');
+      toast('Capsa Banting Singleplayer siap · atur 2–4 pemain lalu mulai!','ok');
       return true
     }catch(e){
       toast('Gagal memuat Poker Singleplayer: '+(e&&e.message||e),'err');
@@ -1403,6 +1420,12 @@ const A=window.A={
       if(err){toast(err);sfx('err')}
       return
     }
+    if(isPoker(S)){
+      if(!pokerMod)return;
+      actOpt(s=>{const r=pokerMod.bot.addBotToState(s);if(!r.ok){err=r.reason;return false}});
+      if(err){toast(err);sfx('err')}
+      return
+    }
     if(!spMod)return;
     actOpt(s=>{
       const r=spMod.addBotToState(s,maxPlayersOf);
@@ -1419,6 +1442,12 @@ const A=window.A={
       if(err){toast(err);sfx('err')}
       return
     }
+    if(isPoker(S)){
+      if(!pokerMod)return;
+      actOpt(s=>{const r=pokerMod.bot.removeBotFromState(s,botId);if(!r.ok){err=r.reason;return false}});
+      if(err){toast(err);sfx('err')}
+      return
+    }
     if(!spMod)return;
     actOpt(s=>{
       const r=spMod.removeBotFromState(s,botId);
@@ -1427,7 +1456,7 @@ const A=window.A={
     if(err){toast(err);sfx('err')}
   },
   fillBots(){
-    if(!isSolo()||!spMod||!S||S.status!=='lobby'||isDomino(S))return;
+    if(!isSolo()||!spMod||!S||S.status!=='lobby'||isDomino(S)||isPoker(S))return;
     let added=0;
     actOpt(s=>{added=spMod.fillBotsToMax(s,maxPlayersOf);if(!added)return false});
     if(added>0)toast(`Ditambahkan ${added} bot · siap main ${S.players.length}/${maxPlayersOf(S.mode)} pemain!`,'ok');
@@ -1562,7 +1591,7 @@ const A=window.A={
   start(b){
     if(b&&b.disabled)return Promise.resolve(false);
     if(!S||S.host!==pid||S.players.length<2)return Promise.resolve(false);
-    if(isPoker(S)&&S.players.length!==maxPlayersOf(S.mode,'poker')){toast('Capsa Banting membutuhkan tepat 4 pemain','err');sfx('err');return Promise.resolve(false)}
+    if(isPoker(S)&&(S.players.length<2||S.players.length>maxPlayersOf(S.mode,'poker'))){toast('Capsa Banting membutuhkan 2 sampai 4 pemain','err');sfx('err');return Promise.resolve(false)}
     const seed=(Math.random()*0xFFFFFFFF)>>>0;
     if(b)b.disabled=true;
     if(!isDomino(S)&&!isPoker(S))sfx('shuffle');
@@ -1711,7 +1740,7 @@ const A=window.A={
       return
     }
     if(isPoker(s)){
-      s.table=null;s.passCount=0;s.passedIds=[];s.must3D=false;s.roundPts=0;s.penalties={};s.lastMove=null;s.lastFx=null;s.winner=null;
+      s.table=null;s.history=[];s.reserve=[];s.passCount=0;s.passedIds=[];s.must3D=false;s.mustCard='3D';s.roundPts=0;s.penalties={};s.lastMove=null;s.lastFx=null;s.winner=null;
       s.players.forEach(p=>{p.hand=[];p.w=0;p.rank=0;p.l=0});
       return
     }
@@ -1732,6 +1761,7 @@ const A=window.A={
       return
     }
     if(sides.length===1){
+      if(domMod.ui.captureLocalDomThrowRect)domMod.ui.captureLocalDomThrowRect(idx);
       domSelIdx=null;
       actOpt(s=>domMod.engine.playTile(s,idx,sides[0],pid));
       return
@@ -1743,6 +1773,7 @@ const A=window.A={
   },
   domPlace(idx,side){
     if(!S||!isDomino(S)||S.status!=='playing'||!domMod)return;
+    if(domMod.ui.captureLocalDomThrowRect)domMod.ui.captureLocalDomThrowRect(idx);
     domSelIdx=null;
     actOpt(s=>domMod.engine.playTile(s,idx,side,pid))
   },
@@ -1778,7 +1809,7 @@ const A=window.A={
     if(inMenu)openGameMenu()
   },
   pokerToggle(card){
-    if(!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const me=S.players.find(p=>p.id===pid);
     if(!me||!me.hand||!me.hand.includes(card))return;
     const idx=pokerSel.indexOf(card);
@@ -1791,42 +1822,45 @@ const A=window.A={
     renderNow()
   },
   pokerClear(){
-    if(!pokerSel.length)return;
+    if(dealState>0||!pokerSel.length)return;
     pokerSel=[];pokerHintIdx=0;sfx('tick');renderNow()
   },
   pokerSort(){
+    if(dealState>0)return;
     pokerSortMode=pokerSortMode==='suit'?'rank':'suit';
     st.set('cardplus_poker_sort',pokerSortMode);
     sfx('select');renderNow()
   },
   pokerHint(){
-    if(!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const cur=S.players[S.turn];
     if(!cur||cur.id!==pid)return;
     const moves=pokerMod.engine.generateLegalMoves(S,cur.hand);
     if(!moves.length){
       pokerSel=[];sfx('err');
-      toast('Tidak ada kombinasi lebih kuat — tekan Pass!','err');
+      toast('Tidak ada kombinasi lebih kuat, tekan Pass!','err');
       renderNow();return
     }
     const mv=moves[pokerHintIdx%moves.length];
     pokerHintIdx=(pokerHintIdx+1)%moves.length;
     pokerSel=mv.cards.slice();
     sfx('select');
-    renderNow()
+    renderNow();
+    if(pokerSel.length&&pokerMod.ui.scrollPokerCardIntoView)pokerMod.ui.scrollPokerCardIntoView(pokerSel[0])
   },
   pokerPlay(){
-    if(!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const cur=S.players[S.turn];
     if(!cur||cur.id!==pid){sfx('err');return}
     const check=pokerMod.engine.validatePlay(S,cur.hand,pokerSel);
     if(!check.ok){toast(check.reason||'Kombinasi tidak sah','err');sfx('err');return}
     const chosen=pokerSel.slice();
+    if(pokerMod.ui.captureLocalPokerThrowRects)pokerMod.ui.captureLocalPokerThrowRects(chosen);
     pokerSel=[];pokerHintIdx=0;
     actOpt(s=>pokerMod.engine.playCards(s,chosen,pid))
   },
   pokerPass(){
-    if(!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
     const cur=S.players[S.turn];
     if(!cur||cur.id!==pid){sfx('err');return}
     pokerSel=[];pokerHintIdx=0;
@@ -1843,6 +1877,10 @@ const A=window.A={
     pokerMod.ui.setPokerTable(id,st);
     sfx('select');renderNow();
     if(inMenu)openGameMenu()
+  },
+  pokerPeek(){
+    if(dealState>0||!S||!isPoker(S)||S.status!=='playing'||!pokerMod)return;
+    if(pokerMod.ui.togglePokerReservePeek&&pokerMod.ui.togglePokerReservePeek(S,st))sfx('select')
   }
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').firstChild){const ep=$('#emopop');if(ep&&!ep.hidden)ep.hidden=true;else if(PN().firstChild)A.close();else if(pokerSel.length)A.pokerClear();else if(pick!==null||swapPick!==null||selCards.length)A.cancel()}});
@@ -2910,6 +2948,146 @@ function runSwapPreview(kind='swap'){
     onDone:()=>{activePrevClean=null}
   })
 }
+let activeDomPrevClean=null;
+function runDomThrowPreview(styleOverride=null){
+  if(activeDomPrevClean){try{activeDomPrevClean()}catch{}activeDomPrevClean=null}
+  const box=$('#dom-throw-prev');if(!box)return;
+  if(!styleOverride&&!DOM_THROW_CFG.on){toast('Aktifkan animasi lempar batu dulu untuk melihat pratinjau');return}
+  const style=styleOverride&&DOM_THROW_STYLES[styleOverride]?styleOverride:DOM_THROW_CFG.style;
+  const srcEl=box.querySelector('#domPrevSrc');
+  const slotEl=box.querySelector('#domPrevSlot');
+  if(!srcEl||!slotEl)return;
+  const br=box.getBoundingClientRect(),sr=srcEl.getBoundingClientRect(),dr=slotEl.getBoundingClientRect();
+  if(!dr.width||!dr.height)return;
+  const thVal=st.get('cardplus_domino_theme');
+  const tileTh=['gaple_indonesia','classic_ivory_color','royal_dark_neon','warm_wood_luxury'].includes(thVal)?thVal:'gaple_indonesia';
+  const svgUrl=`card_plus_domino_assets/tiles/${tileTh}/svg/domino_6_6.svg`;
+  const w=dr.width||24,h=dr.height||46;
+  const endCx=dr.left-br.left+dr.width/2,endCy=dr.top-br.top+dr.height/2;
+  const startCx=sr.left-br.left+sr.width/2,startCy=sr.top-br.top+sr.height/2;
+  const dx=startCx-endCx,dy=startCy-endCy,dist=Math.hypot(dx,dy)||1;
+  slotEl.classList.remove('landed');
+  box.classList.remove('dom-shake');
+
+  const timers=[],nodes=[];
+  let cleaned=false;
+  const trackNode=n=>{nodes.push(n);box.appendChild(n);return n};
+  const cleanup=(land=false)=>{
+    if(cleaned)return;
+    cleaned=true;
+    timers.forEach(t=>clearTimeout(t));
+    nodes.forEach(n=>{if(n&&n.isConnected)n.remove()});
+    if(box.isConnected)box.classList.remove('dom-shake');
+    if(land&&slotEl.isConnected)slotEl.classList.add('landed');
+    if(activeDomPrevClean===cancelFn)activeDomPrevClean=null
+  };
+  const cancelFn=()=>cleanup(true);
+  activeDomPrevClean=cancelFn;
+
+  const fly=trackNode(document.createElement('div'));
+  fly.className='dom-throw-fly in-prev';
+  fly.style.left=`${(endCx-w/2).toFixed(1)}px`;
+  fly.style.top=`${(endCy-h/2).toFixed(1)}px`;
+  fly.style.width=`${w.toFixed(1)}px`;
+  fly.style.height=`${h.toFixed(1)}px`;
+  fly.innerHTML=`<img src="${svgUrl}" alt="" draggable="false">`;
+
+  const shakeBox=()=>{
+    if(!box.isConnected||cleaned)return;
+    box.classList.remove('dom-shake');void box.offsetWidth;box.classList.add('dom-shake');
+    timers.push(setTimeout(()=>{if(box.isConnected)box.classList.remove('dom-shake')},220))
+  };
+  const spawnRipple=()=>{
+    if(cleaned)return;
+    const rp=trackNode(document.createElement('div'));
+    rp.className='dom-ripple in-prev';
+    rp.style.left=`${(endCx-18).toFixed(1)}px`;rp.style.top=`${(endCy-18).toFixed(1)}px`;
+    rp.animate([{transform:'scale(.55)',opacity:.92},{transform:'scale(2.45)',opacity:0}],{duration:360,easing:'cubic-bezier(0.16,1,0.3,1)',fill:'forwards'}).onfinish=()=>rp.remove()
+  };
+  const spawnSpeedLines=()=>{
+    if(cleaned)return;
+    const ang=Math.atan2(endCy-startCy,endCx-startCx)*180/Math.PI;
+    const len=Math.max(32,Math.min(92,dist*.68));
+    const nx=-(endCy-startCy)/dist,ny=(endCx-startCx)/dist;
+    [-9,0,9].forEach((off,i)=>{
+      const ln=trackNode(document.createElement('div'));
+      ln.className='dom-speed-line in-prev';
+      ln.style.left=`${(startCx+nx*off).toFixed(1)}px`;ln.style.top=`${(startCy+ny*off).toFixed(1)}px`;
+      ln.style.width=`${len.toFixed(1)}px`;
+      ln.animate([
+        {transform:`rotate(${ang.toFixed(1)}deg) scaleX(.15)`,opacity:0},
+        {transform:`rotate(${ang.toFixed(1)}deg) translate3d(${(dist*.24).toFixed(1)}px,0,0) scaleX(1)`,opacity:.94,offset:.42},
+        {transform:`rotate(${ang.toFixed(1)}deg) translate3d(${(dist*.62).toFixed(1)}px,0,0) scaleX(.22)`,opacity:0}
+      ],{duration:200,delay:i*22,easing:'ease-out',fill:'forwards'}).onfinish=()=>ln.remove()
+    })
+  };
+  const spawnFinisherFx=()=>{
+    if(cleaned)return;
+    shakeBox();spawnRipple();
+    const fl=trackNode(document.createElement('div'));
+    fl.className='dom-flash in-prev';
+    fl.style.left=`${(endCx-34).toFixed(1)}px`;fl.style.top=`${(endCy-34).toFixed(1)}px`;
+    fl.animate([
+      {transform:'scale(.35)',opacity:1},
+      {transform:'scale(1.45)',opacity:.84,offset:.38},
+      {transform:'scale(2.05)',opacity:0}
+    ],{duration:340,easing:'cubic-bezier(0.22,1,0.36,1)',fill:'forwards'}).onfinish=()=>fl.remove();
+    for(let k=0;k<8;k++){
+      const a=(k/8)*Math.PI*2+(k%2?.16:-.12),rad=24+(k%3)*12;
+      const sp=trackNode(document.createElement('div'));
+      sp.className='dom-spark-p in-prev';
+      sp.style.left=`${(endCx-3).toFixed(1)}px`;sp.style.top=`${(endCy-3).toFixed(1)}px`;
+      if(k%3===0)sp.style.background='#ffffff';
+      sp.animate([
+        {transform:'translate3d(0,0,0) scale(1.1)',opacity:1},
+        {transform:`translate3d(${(Math.cos(a)*rad).toFixed(1)}px,${(Math.sin(a)*rad).toFixed(1)}px,0) scale(.2)`,opacity:0}
+      ],{duration:320+(k%3)*40,easing:'cubic-bezier(0.16,1,0.3,1)',fill:'forwards'}).onfinish=()=>sp.remove()
+    }
+  };
+
+  let anim;
+  if(style==='slam'){
+    const lx=dx*.32,ly=dy*.32-26;
+    anim=fly.animate([
+      {transform:`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(.94) rotate(-10deg)`,filter:'drop-shadow(0 5px 6px rgba(0,0,0,.4))',opacity:.92},
+      {transform:`translate3d(${lx.toFixed(1)}px,${ly.toFixed(1)}px,0) scale(1.46) rotate(4deg)`,filter:'drop-shadow(0 20px 14px rgba(0,0,0,.46))',opacity:1,offset:.56},
+      {transform:'translate3d(0,0,0) scale(.95) rotate(0deg)',filter:'drop-shadow(0 2px 3px rgba(0,0,0,.42))',opacity:1,offset:.88},
+      {transform:'translate3d(0,0,0) scale(1) rotate(0deg)',filter:'drop-shadow(0 3px 4px rgba(0,0,0,.42))',opacity:1}
+    ],{duration:340,easing:'cubic-bezier(0.32,0.04,0.24,1)',fill:'forwards'});
+    timers.push(setTimeout(()=>{shakeBox();spawnRipple()},280))
+  }else if(style==='arc'){
+    const nx=-dy/dist,ny=dx/dist,bend=Math.min(72,Math.max(40,dist*.48));
+    const cx=dx/2+nx*bend,cy=dy/2+ny*bend-16,frames=[];
+    for(let i=0;i<=16;i++){
+      const t=i/16,u=1-t,x=u*u*dx+2*u*t*cx,y=u*u*dy+2*u*t*cy;
+      const sc=1+Math.sin(t*Math.PI)*.24,rot=-360*(1-t);
+      frames.push({transform:`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`,filter:`drop-shadow(0 ${(4+Math.sin(t*Math.PI)*11).toFixed(1)}px ${(5+Math.sin(t*Math.PI)*8).toFixed(1)}px rgba(0,0,0,.42))`,opacity:i===0?.92:1})
+    }
+    anim=fly.animate(frames,{duration:430,easing:'cubic-bezier(0.22,0.85,0.34,1)',fill:'forwards'})
+  }else if(style==='finisher'){
+    anim=fly.animate([
+      {transform:`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(.96) rotate(-6deg)`,filter:'drop-shadow(0 0 0 rgba(255,212,71,0))',opacity:.96},
+      {transform:`translate3d(${(dx*1.04).toFixed(1)}px,${(dy*1.04-5).toFixed(1)}px,0) scale(1.22) rotate(-10deg)`,filter:'drop-shadow(0 0 13px rgba(255,212,71,.98)) drop-shadow(0 0 22px rgba(255,140,0,.8))',opacity:1,offset:.28},
+      {transform:`translate3d(${(dx*.34).toFixed(1)}px,${(dy*.34-4).toFixed(1)}px,0) scale(1.18) rotate(3deg)`,filter:'drop-shadow(0 0 15px rgba(255,232,128,.96))',opacity:1,offset:.68},
+      {transform:'translate3d(0,0,0) scale(.94) rotate(0deg)',filter:'drop-shadow(0 0 10px rgba(255,212,71,.75))',opacity:1,offset:.88},
+      {transform:'translate3d(0,0,0) scale(1) rotate(0deg)',filter:'drop-shadow(0 3px 4px rgba(0,0,0,.42))',opacity:1}
+    ],{duration:420,easing:'cubic-bezier(0.22,0.9,0.3,1)',fill:'forwards'});
+    timers.push(setTimeout(spawnSpeedLines,105));
+    timers.push(setTimeout(spawnFinisherFx,345))
+  }else{
+    anim=fly.animate([
+      {transform:`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(.94) rotate(-6deg)`,filter:'drop-shadow(0 6px 8px rgba(0,0,0,.38))',opacity:.92},
+      {transform:`translate3d(${(dx*.22).toFixed(1)}px,${(dy*.22-3).toFixed(1)}px,0) scale(1.06) rotate(-1deg)`,filter:'drop-shadow(0 8px 10px rgba(0,0,0,.4))',opacity:1,offset:.62},
+      {transform:'translate3d(0,0,0) scale(1) rotate(0deg)',filter:'drop-shadow(0 3px 4px rgba(0,0,0,.42))',opacity:1}
+    ],{duration:245,easing:'cubic-bezier(0.16,1,0.3,1)',fill:'forwards'})
+  }
+  const onDone=()=>{
+    if(fly.isConnected)fly.remove();
+    if(!cleaned&&slotEl.isConnected)slotEl.classList.add('landed');
+    timers.push(setTimeout(()=>{if(activeDomPrevClean===cancelFn)cleanup(true)},420))
+  };
+  anim.onfinish=onDone;anim.oncancel=onDone
+}
 function fx(a,b){
   clearDrawTimers();
   if(!a||!b)return;
@@ -2933,6 +3111,9 @@ function fx(a,b){
     const newMove=mv&&(!a.lastMove||a.lastMove.seq!==mv.seq);
     if(newMove){
       if(mv.type==='play'){
+        if(domMod.ui.playDominoThrowAnim){
+          domMod.ui.playDominoThrowAnim({move:mv,pid,st,cfg:DOM_THROW_CFG,animOn:GFX.anim})
+        }
         domMod.ui.playDomSfx(mv.dbl?'sfx_domino_place_balak':'sfx_domino_place_normal',vo);
         if(mv.dbl&&b.status==='playing')domMod.ui.showDomFx('fx_balak',GFX.act)
       }else if(mv.type==='draw'){
@@ -2973,10 +3154,18 @@ function fx(a,b){
     if(newMove){
       if(mv.type==='play'){
         sfx('play');
-        if(mv.combo&&mv.combo.cat>=4)setTimeout(()=>sfx('plus_heavy'),90);
+        if((mv.cat||0)>=4)setTimeout(()=>sfx('plus_heavy'),90);
+        if(pokerMod.ui.playPokerThrowAnim){
+          pokerMod.ui.playPokerThrowAnim({byId:mv.by,byName:mv.byName||'',cards:mv.cards||[],pid,animOn:GFX.anim})
+        }
+        if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
+      }else if(mv.type==='clear'){
+        sfx('turn');
+        const prevHist=(a.history&&a.history.length)?a.history:(a.table?[a.table]:[]);
+        if(pokerMod.ui.playPokerSweepAnim)pokerMod.ui.playPokerSweepAnim(prevHist,GFX.anim);
         if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
       }else if(mv.type==='pass'){
-        sfx(mv.cleared?'turn':'tick');
+        sfx('tick');
         if(b.lastFx&&b.status==='playing')pokerMod.ui.showPokerFx(b.lastFx,GFX.act)
       }
       const droppedOne=b.players.some((p,i)=>p.hand.length===1&&a.players[i]&&a.players[i].hand.length>1);
@@ -3796,9 +3985,25 @@ function syncSwapUi(){
   const d2=$('#sw-pd');if(d2&&PASS_STYLES[SWAP_CFG.passStyle])d2.textContent=PASS_STYLES[SWAP_CFG.passStyle].d;
   const d3=$('#sw-spd');if(d3&&SWAP_SPEEDS[SWAP_CFG.speed])d3.textContent=SWAP_SPEEDS[SWAP_CFG.speed].d
 }
+function syncDomThrowUi(){
+  const card=$('#dom-throw-card');if(card)card.classList.toggle('off',!DOM_THROW_CFG.on);
+  document.querySelectorAll('[data-dts]').forEach(b=>{const on=b.dataset.dts===DOM_THROW_CFG.style;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));b.disabled=!DOM_THROW_CFG.on});
+  document.querySelectorAll('[data-dtt]').forEach(b=>{
+    const k=b.dataset.dtt,on=!!DOM_THROW_CFG[k];
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+    if(k!=='on')b.disabled=!DOM_THROW_CFG.on;
+    const em=b.querySelector('em');if(em)em.textContent=on?'Nyala':'Mati'
+  });
+  document.querySelectorAll('.dom-tbtn').forEach(b=>b.disabled=!DOM_THROW_CFG.on);
+  const dd=$('#dt-desc');if(dd&&DOM_THROW_STYLES[DOM_THROW_CFG.style])dd.textContent=DOM_THROW_STYLES[DOM_THROW_CFG.style].d
+}
 function openSettings(){
   const td=(GFX_TIERS[GFX.q]||GFX_TIERS.high).d;
   const swDis=SWAP_CFG.on?'':'disabled';
+  const dtDis=DOM_THROW_CFG.on?'':'disabled';
+  const thVal=st.get('cardplus_domino_theme');
+  const domTh=['gaple_indonesia','classic_ivory_color','royal_dark_neon','warm_wood_luxury'].includes(thVal)?thVal:'gaple_indonesia';
+  const domSvg=k=>`card_plus_domino_assets/tiles/${domTh}/svg/domino_${k}.svg`;
   panel('Pengaturan',`<label class="mut">Tema latar belakang</label><div class="ths">${THEMES.map(t=>`<button type="button" class="th ${t.d?'d':''} ${t.id===THEME?'sel':''}" data-th="${t.s}" data-id="${t.id}" aria-pressed="${t.id===THEME}" onclick="A.theme('${t.id}')">${t.n}</button>`).join('')}</div>
   <label class="mut">Kualitas grafik &amp; resolusi aset</label>
   <div class="gseg" role="group" aria-label="Preset kualitas grafik">${[['superlow','Super Low'],['low','Low'],['med','Medium'],['high','High']].map(([k,l])=>`<button type="button" class="gbtn ${GFX.q===k?'sel':''}" data-gq="${k}" aria-pressed="${GFX.q===k}" onclick="A.gfx('${k}')">${l}</button>`).join('')}</div>
@@ -3843,6 +4048,26 @@ function openSettings(){
     <div class="swseg3" role="group" aria-label="Kecepatan animasi tukar kartu">${SWAP_SPEED_ORDER.map(k=>`<button type="button" class="gbtn ${SWAP_CFG.speed===k?'sel':''}" data-swv="${k}" aria-pressed="${SWAP_CFG.speed===k}" ${swDis} onclick="A.swapSet('speed','${k}')">${SWAP_SPEEDS[k].n}</button>`).join('')}</div>
     <p id="sw-spd" class="mut sw-desc">${SWAP_SPEEDS[SWAP_CFG.speed].d}</p>
     <div class="gtogs" style="margin-top:8px">${[['badge','Badge jumlah kartu (×N) saat terbang'],['sfx','Efek suara 4 fase (zip, whoosh, pop, flick)'],['reveal','Animasi balik &amp; kipas kartu baru'],['lock','Kunci input tangan saat bertukar (~1d)']].map(([k,l])=>`<button type="button" class="gtog ${SWAP_CFG[k]?'on':''}" data-swt="${k}" aria-pressed="${!!SWAP_CFG[k]}" ${swDis} onclick="A.swapTog('${k}')"><span>${l}</span><em>${SWAP_CFG[k]?'Nyala':'Mati'}</em></button>`).join('')}</div>
+  </section>
+  <section id="dom-throw-card" class="swap-card ${DOM_THROW_CFG.on?'':'off'}">
+    <div class="swap-card-head"><b>${ic('cards-variant')} Animasi Lempar Batu Domino</b><button type="button" class="gtog sw-master ${DOM_THROW_CFG.on?'on':''}" data-dtt="on" aria-pressed="${!!DOM_THROW_CFG.on}" onclick="A.domThrowTog('on')"><em>${DOM_THROW_CFG.on?'Nyala':'Mati'}</em></button></div>
+    <div class="dom-tprev" id="dom-throw-prev" aria-label="Pratinjau animasi lempar batu domino">
+      <div class="dom-pchain">
+        <div class="dom-ptile balak"><img src="${domSvg('2_2')}" alt="" draggable="false"></div>
+        <div class="dom-ptile"><img src="${domSvg('2_6')}" alt="" style="transform:rotate(270deg)" draggable="false"></div>
+        <div class="dom-ptile slot landed" id="domPrevSlot"><img src="${domSvg('6_6')}" alt="" draggable="false"></div>
+      </div>
+      <div class="dom-phand-src" id="domPrevSrc" aria-hidden="true"><img src="${domSvg('6_6')}" alt="" draggable="false"></div>
+    </div>
+    <div class="sw-test-row" style="grid-template-columns:1fr">
+      <button type="button" class="p dom-tbtn" ${dtDis} onclick="A.domThrowTest()">${ic('play-circle-outline')} Uji Lempar Batu</button>
+    </div>
+    <label class="mut">Gaya Lempar Batu ke Meja</label>
+    <div class="dom-seg4" role="group" aria-label="Gaya animasi lempar batu domino">${DOM_THROW_ORDER.map(k=>`<button type="button" class="gbtn ${DOM_THROW_CFG.style===k?'sel':''}" data-dts="${k}" aria-pressed="${DOM_THROW_CFG.style===k}" ${dtDis} onclick="A.domThrowStyle('${k}')">${DOM_THROW_STYLES[k].n}</button>`).join('')}</div>
+    <p id="dt-desc" class="mut sw-desc">${DOM_THROW_STYLES[DOM_THROW_CFG.style].d}</p>
+    <div class="gtogs" style="margin-top:8px">
+      <button type="button" class="gtog ${DOM_THROW_CFG.autoFinisher?'on':''}" data-dtt="autoFinisher" aria-pressed="${!!DOM_THROW_CFG.autoFinisher}" ${dtDis} onclick="A.domThrowTog('autoFinisher')"><span>Auto Pamungkas untuk balak besar (4|4–6|6), langkah kunci &amp; batu terakhir</span><em>${DOM_THROW_CFG.autoFinisher?'Nyala':'Mati'}</em></button>
+    </div>
   </section>
   <label class="mut">Efek suara (SFX)</label><button id="sb" onclick="A.snd2()">${ic(mute?'volume-off':'volume-high')} ${mute?'Efek suara: mati':'Efek suara: menyala'}</button>
   <label class="mut" for="svol">Volume efek suara (<span id="svolv">${Math.round(SM.masterVolume*100)}%</span>)</label><input id="svol" type="range" min="0" max="100" step="5" value="${Math.round(SM.masterVolume*100)}" oninput="A.vol(this.value)" onchange="sfx('click')" ${mute?'disabled':''}>
@@ -3899,12 +4124,13 @@ function openGameMenu(){
     const mIc=S.mode==='team2v2'?'account-group':S.mode==='quick'?'flash':'cards-variant';
     metaHtml=`<span class="mbadge ${mCls}">${ic(mIc)} ${esc(mName)}</span>${dr.balakBonus?`<span class="mbadge hr">${ic('star-four-points')} Balak ×2</span>`:''}`;
     guideSub=`Aturan Domino Gaple, balak 6|6, buntu &amp; skor ${esc(mName)}`;
-    extraHtml=domMod?domMod.ui.renderDominoMenuExtras(st):''
+    extraHtml=domMod?domMod.ui.renderDominoMenuExtras(st,DOM_THROW_CFG):''
   }else if(pk){
-    const pr=(pokerMod&&pokerMod.engine.normalizePokerRules(S.pokerRules))||{dir:1};
+    const pr=(pokerMod&&pokerMod.engine.normalizePokerRules(S.pokerRules))||{dir:1,dealMode:'std13',peekReserve:true};
     const mName=modeName(S.mode,'poker');
-    metaHtml=`<span class="mbadge pk">${ic('cards-spade')} ${esc(mName)}</span><span class="mbadge std">${ic(pr.dir===-1?'rotate-left':'rotate-right')} ${pr.dir===-1?'Berlawanan':'Searah'}</span>`;
-    guideSub=`Hierarki kartu 3♦–2♠, 8 kombinasi sah, peringatan 1 kartu &amp; penalti`;
+    const dealBadge=pr.dealMode==='deal17'&&S.players&&S.players.length===3?`<span class="mbadge hr">${ic('cards-outline')} 17 Kartu (3P)</span>`:'';
+    metaHtml=`<span class="mbadge pk">${ic('cards-spade')} ${esc(mName)}</span>${dealBadge}<span class="mbadge std">${ic(pr.dir===-1?'rotate-left':'rotate-right')} ${pr.dir===-1?'Berlawanan':'Searah'}</span>`;
+    guideSub=`Aturan 2–4 pemain, 13/17 kartu, intip sisa, hierarki 3♦–2♠ &amp; penalti`;
     extraHtml=pokerMod?pokerMod.ui.renderPokerMenuExtras(st):''
   }else{
     const mName=modeName(S.mode),hrOn=isHouseRules(S);
@@ -4009,7 +4235,7 @@ Object.assign(A,{
   async rsend(){const el=$('#rci'),t=el?el.value.trim():'';if(!t||!room)return;if(!checkRoomCd())return;startRoomCd();el.value='';const code=room;sfx('chat',{pitch:1.06});
     if(!(await waitRoomReady(code)))return;
     try{await addDoc(collection(db,'rooms',code,'chat'),{from:pid,name:ME.name,text:t,ts:Date.now()})}catch(e){toast(errMsg(e))}},
-  close(){if(activePrevClean){try{activePrevClean()}catch{}activePrevClean=null}chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
+  close(){if(activePrevClean){try{activePrevClean()}catch{}activePrevClean=null}if(activeDomPrevClean){try{activeDomPrevClean()}catch{}activeDomPrevClean=null}chatUn&&chatUn();chatUn=null;chatWith=null;stopSubPnl();rcOpen=false;curTab='main';setTab();PN().innerHTML='';if(pnlOpener&&pnlOpener.isConnected&&pnlOpener.focus)pnlOpener.focus();pnlOpener=null},
   tab(t){t==='main'?A.close():A.panel(t)},
   follow(){C.set('follow',follow()?0:1);openSettings()},
   descMode(m){
@@ -4119,6 +4345,23 @@ Object.assign(A,{
     SWAP_CFG[k]=!SWAP_CFG[k];saveSwapCfg();syncSwapUi()
   },
   swapTest(kind='swap'){runSwapPreview(kind==='pass'?'pass':'swap')},
+  domThrowStyle(style,inMenu=false){
+    if(!DOM_THROW_STYLES[style])return;
+    DOM_THROW_CFG.style=style;
+    if(inMenu&&!DOM_THROW_CFG.on)DOM_THROW_CFG.on=true;
+    saveDomThrowCfg();
+    syncDomThrowUi();
+    if(inMenu){openGameMenu();toast('Gaya lempar: '+DOM_THROW_STYLES[style].n,'ok')}
+    else if($('#dom-throw-prev'))runDomThrowPreview(style)
+  },
+  domThrowTog(k){
+    if(!(k in DOM_THROW_CFG)||k==='style')return;
+    DOM_THROW_CFG[k]=!DOM_THROW_CFG[k];
+    saveDomThrowCfg();
+    syncDomThrowUi();
+    if(k==='on'&&DOM_THROW_CFG.on&&$('#dom-throw-prev'))runDomThrowPreview()
+  },
+  domThrowTest(){runDomThrowPreview()},
   gfx(q){const b=GFX_TIERS[q];if(!b)return;GFX={q,amb:!!b.amb,anim:!!b.anim,act:!!b.act,shad:!!b.shad,av:!!b.avOn};C.set('gfx',GFX);C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   gfxTog(k){if(!(k in GFX)||k==='q')return;GFX[k]=!GFX[k];C.set('gfx',GFX);if(k==='anim')C.set('zoom',GFX.anim?1:0);gameDomCache={};applyGfx();applyTheme(THEME);renderNow();syncGfxUi()},
   zoom(){A.gfxTog('anim')},

@@ -11,7 +11,7 @@ import {
   createPokerRoom,
   playCards,
   passTurn
-} from './engine.js?v=96';
+} from './engine.js?v=98';
 
 export const BOT_DIFFS = {
   easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kombinasi Capsa.' },
@@ -34,24 +34,52 @@ export function saveSoloDiff(diff, st) {
   if (BOT_DIFFS[diff] && st && st.set) st.set('cardplus_poker_diff', diff);
 }
 
-export function createPokerSoloRoom({ hostId, hostName, hostColor, mode = 'capsa', pokerRules = DEFAULT_POKER_RULES, diff = 'normal' }) {
+export function createPokerSoloRoom({ hostId, hostName, hostColor, mode = 'capsa', pokerRules = DEFAULT_POKER_RULES, botCount = null, diff = 'normal' }) {
   const safeMode = POKER_MODES[mode] ? mode : 'capsa';
+  const normRules = normalizePokerRules(pokerRules);
   const base = createPokerRoom({
     hostId,
     hostName,
     hostColor,
     mode: safeMode,
-    pokerRules: normalizePokerRules(pokerRules),
+    pokerRules: normRules,
     solo: true,
     diff: BOT_DIFFS[diff] ? diff : 'normal'
   });
-  // Capsa Banting always has 4 players (host + 3 bots)
-  POKER_BOTS.forEach((b, idx) => {
+  const defBots = normRules.dealMode === 'deal17' ? 2 : 3;
+  const cnt = Math.max(1, Math.min(3, botCount == null ? defBots : (Number(botCount) || defBots)));
+  for (let idx = 0; idx < cnt; idx++) {
+    const b = POKER_BOTS[idx];
     const id = `pbot_${idx + 1}`;
     base.players.push({ id, name: b.name, hand: [], c: b.c, bot: true, av: b.av });
     base.pids.push(id);
-  });
+  }
   return base;
+}
+
+export function addBotToState(s) {
+  if (!s || !s.solo || s.status !== 'lobby') return { ok: false, reason: 'Hanya bisa menambah bot di lobi' };
+  const meta = POKER_MODES[s.mode] || POKER_MODES.capsa;
+  if (s.players.length >= meta.maxP) return { ok: false, reason: `Maksimal ${meta.maxP} pemain untuk ${meta.name}` };
+  const used = new Set(s.players.map((p) => p.name));
+  const pick = POKER_BOTS.find((b) => !used.has(b.name)) || POKER_BOTS[s.players.length % POKER_BOTS.length];
+  let n = 1;
+  while (s.pids.includes(`pbot_${n}`)) n++;
+  const id = `pbot_${n}`;
+  s.players.push({ id, name: pick.name, hand: [], c: pick.c, bot: true, av: pick.av });
+  s.pids.push(id);
+  return { ok: true };
+}
+
+export function removeBotFromState(s, botId = null) {
+  if (!s || !s.solo || s.status !== 'lobby') return { ok: false, reason: 'Hanya bisa menghapus bot di lobi' };
+  const bots = s.players.filter((p) => p.bot);
+  if (bots.length <= 1) return { ok: false, reason: 'Minimal 1 bot diperlukan (2 pemain)' };
+  const target = botId ? s.players.findIndex((p) => p.id === botId && p.bot) : s.players.findLastIndex((p) => p.bot);
+  if (target < 0) return { ok: false, reason: 'Bot tidak ditemukan' };
+  const [rm] = s.players.splice(target, 1);
+  s.pids = s.pids.filter((x) => x !== rm.id);
+  return { ok: true };
 }
 
 function chooseBotMove(s, p) {

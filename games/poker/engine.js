@@ -5,21 +5,31 @@ export const POKER_MODES = {
     id: 'capsa',
     name: 'Capsa Banting',
     short: 'Capsa',
-    minP: 4,
+    minP: 2,
     maxP: 4,
-    desc: '4 pemain · 13 kartu per orang. Habiskan kartu lebih dulu dengan membanting kombinasi lebih kuat (Single, Pair, Threes, & 5 Kartu).'
+    desc: '2–4 pemain · Standar 13 kartu (atau 17 kartu khusus 3 pemain). Habiskan kartu lebih dulu dengan kombinasi lebih kuat!'
   }
 };
 export const POKER_MODE_ORDER = ['capsa'];
 
 export const DEFAULT_POKER_RULES = {
-  dir: 1 // 1 = Searah jarum jam, -1 = Berlawanan jarum jam
+  dir: 1, // 1 = Searah jarum jam, -1 = Berlawanan jarum jam
+  dealMode: 'std13', // 'std13' (13 kartu utk 2-4p) | 'deal17' (17 kartu khusus 3p)
+  peekReserve: true // Izinkan mengintip kartu sisa teratas
 };
 
 export function normalizePokerRules(r) {
   return {
-    dir: r && r.dir === -1 ? -1 : 1
+    dir: r && r.dir === -1 ? -1 : 1,
+    dealMode: r && r.dealMode === 'deal17' ? 'deal17' : 'std13',
+    peekReserve: r && r.peekReserve === false ? false : true
   };
+}
+
+export function cardsPerPlayerFor(playerCount, pokerRules) {
+  const pr = normalizePokerRules(pokerRules);
+  if (playerCount === 3 && pr.dealMode === 'deal17') return 17;
+  return 13;
 }
 
 // Capsa Banting Rank Order: 3 (lowest = 0) -> 2 (highest = 12)
@@ -351,8 +361,9 @@ export function validatePlay(s, playerHand, selectedCards) {
     if (selectedCards.length === 3) return { ok: false, reason: 'Threes harus 3 kartu dengan angka yang sama.' };
     return { ok: false, reason: 'Kombinasi kartu tidak sah.' };
   }
-  if (s.must3D && !selectedCards.includes('3D')) {
-    return { ok: false, reason: 'Langkah pembuka wajib menyertakan 3 Wajik (3♦)!' };
+  const reqCard = s.mustCard || '3D';
+  if (s.must3D && !selectedCards.includes(reqCard)) {
+    return { ok: false, reason: `Langkah pembuka wajib menyertakan ${cardFullName(reqCard)} (${cardLabel(reqCard)})!` };
   }
   if (s.table && s.table.combo) {
     if (combo.size !== s.table.combo.size) {
@@ -410,9 +421,12 @@ export function createPokerRoom({ hostId, hostName, hostColor, mode = 'capsa', p
     players: [{ id: hostId, name: hostName, hand: [], c: hostColor || '#2f6fdb' }],
     table: null,
     history: [],
+    reserve: [],
+    cardsPerPlayer: 13,
     passCount: 0,
     passedIds: [],
     must3D: false,
+    mustCard: '3D',
     turn: 0,
     dir: pr.dir,
     scores: {},
@@ -437,7 +451,7 @@ export function deal(s, keepScores = false, seed = null, actorId = null) {
   if (actorId && s.host !== actorId) throw 'Hanya host yang bisa memulai';
   const n = s.players.length;
   const meta = POKER_MODES[s.mode] || POKER_MODES.capsa;
-  if (n !== meta.maxP) throw `Mode ${meta.name} memerlukan tepat ${meta.maxP} pemain`;
+  if (n < meta.minP || n > meta.maxP) throw `Mode ${meta.name} memerlukan ${meta.minP} hingga ${meta.maxP} pemain`;
 
   const rng = seed != null ? mkRng(seed) : Math.random;
   s.game = 'poker';
@@ -454,25 +468,38 @@ export function deal(s, keepScores = false, seed = null, actorId = null) {
   s.matchId = Math.floor(rng() * 1e9).toString(36).padStart(6, '0').slice(0, 7);
   s.players.forEach((p) => { if (s.scores[p.id] == null) s.scores[p.id] = 0; });
 
+  const perPlayer = cardsPerPlayerFor(n, s.pokerRules);
   const deck = mkPokerDeck(rng);
   let openerIdx = 0;
+  let lowestCard = null;
+  let lowestVal = Infinity;
   s.players.forEach((p, idx) => {
-    const hand = sortCards(deck.slice(idx * 13, (idx + 1) * 13), 'rank');
+    const hand = sortCards(deck.slice(idx * perPlayer, (idx + 1) * perPlayer), 'rank');
     p.hand = hand;
     p.rank = 0;
     p.w = 0;
     p.l = 0;
     p.g = s.matchId;
     p.n = n;
-    if (hand.includes('3D')) openerIdx = idx;
+    for (const c of hand) {
+      const v = cardVal(c);
+      if (v < lowestVal) {
+        lowestVal = v;
+        lowestCard = c;
+        openerIdx = idx;
+      }
+    }
   });
 
+  s.cardsPerPlayer = perPlayer;
+  s.reserve = deck.slice(n * perPlayer);
   s.status = 'playing';
   s.turn = openerIdx;
   s.table = null;
   s.history = [];
   s.passCount = 0;
   s.passedIds = [];
+  s.mustCard = lowestCard || '3D';
   s.must3D = true;
   s.winner = null;
   s.roundPts = 0;
@@ -485,7 +512,8 @@ export function deal(s, keepScores = false, seed = null, actorId = null) {
   });
 
   const opener = s.players[openerIdx];
-  s.log = `Ronde ${s.round} dimulai! ${opener.name} memegang 3♦ dan wajib membuka giliran pertama.`;
+  const resNote = s.reserve.length ? ` · ${s.reserve.length} kartu sisa tertutup` : '';
+  s.log = `Ronde ${s.round} (${n} pemain · ${perPlayer} kartu${resNote})! ${opener.name} memegang ${cardLabel(s.mustCard)} dan wajib membuka giliran.`;
   touchTurn(s);
 }
 
@@ -502,9 +530,10 @@ export function playCards(s, selectedCards, actorId = null) {
   const rmSet = new Set(combo.cards);
   p.hand = p.hand.filter((c) => !rmSet.has(c));
 
-  const playRec = { by: p.id, byName: p.name, cards: combo.cards, combo };
+  const nextSeq = (s.tSeq || 0) + 1;
+  const playRec = { by: p.id, byName: p.name, cards: combo.cards, combo, seq: nextSeq };
   s.table = playRec;
-  s.history = [...(s.history || []).slice(-2), playRec];
+  s.history = [...(s.history || []).slice(-7), playRec];
   s.passCount = 0;
   s.passedIds = [];
   s.must3D = false;
@@ -518,9 +547,9 @@ export function playCards(s, selectedCards, actorId = null) {
   if (combo.type === 'fourofakind') ps.four++;
   if (combo.cards.includes('2S')) ps.played2S++;
 
-  s.lastMove = { type: 'play', by: p.id, cards: combo.cards, comboType: combo.type, label: combo.shortLabel, seq: (s.tSeq || 0) + 1 };
+  s.lastMove = { type: 'play', by: p.id, byName: p.name, cards: combo.cards, comboType: combo.type, cat: combo.cat || 0, label: combo.shortLabel, seq: nextSeq };
   s.lastFx = (combo.type === 'royalflush' || combo.type === 'straightflush' || combo.type === 'fourofakind' || combo.type === 'fullhouse')
-    ? { type: combo.type, label: combo.shortLabel, by: p.id, seq: (s.tSeq || 0) + 1 }
+    ? { type: combo.type, label: combo.shortLabel, by: p.id, seq: nextSeq }
     : null;
 
   // Check win condition (hand empty!)
@@ -554,12 +583,13 @@ export function passTurn(s, actorId = null) {
   // 3 players passed consecutively -> New Table Control!
   if (s.passCount >= s.players.length - 1) {
     const owner = s.players[ownerIdx >= 0 ? ownerIdx : nextSeatIdx(s, s.turn)];
+    const prevPile = (s.history && s.history.length) ? s.history.slice(-6) : (s.table ? [s.table] : []);
     s.table = null;
     s.history = [];
     s.passCount = 0;
     s.passedIds = [];
     s.turn = ownerIdx >= 0 ? ownerIdx : nextSeatIdx(s, s.turn);
-    s.lastMove = { type: 'clear', by: p.id, nextBy: owner.id, seq: (s.tSeq || 0) + 1 };
+    s.lastMove = { type: 'clear', by: p.id, nextBy: owner.id, nextByName: owner.name, clearedCount: prevPile.length, seq: (s.tSeq || 0) + 1 };
     s.lastFx = { type: 'clear', label: 'KONTROL MEJA BARU', by: owner.id, seq: (s.tSeq || 0) + 1 };
     s.log = `Semua lawan Pass! ${owner.name} memegang kontrol meja baru (bebas keluar kartu).`;
     touchTurn(s);
@@ -707,37 +737,49 @@ export function generateLegalMoves(s, hand) {
         const sf = slots.map((list) => list.find((c) => cardSuit(c) === su));
         if (sf.every(Boolean)) try5(sf);
       }
-      // Pick lowest-suit combo, highest-top-suit combo, and 3D-containing combo (bounded to avoid combinatorial explosion!)
+      // Pick lowest-suit combo, highest-top-suit combo, and opening-card combo
+      const reqCard = s.mustCard || '3D';
       const lowPick = slots.map((l) => l[0]);
       try5(lowPick);
       const hiTopPick = slots.map((l, idx) => (idx === 4 ? l[l.length - 1] : l[0]));
       try5(hiTopPick);
       if (s.must3D) {
-        const p3d = slots.map((l) => l.find((c) => c === '3D') || l[0]);
-        if (p3d.includes('3D')) try5(p3d);
+        const pReq = slots.map((l) => l.find((c) => c === reqCard) || l[0]);
+        if (pReq.includes(reqCard)) try5(pReq);
       }
     }
 
     // 4b. Flushes (per suit with >= 5 cards)
+    const reqCard = s.mustCard || '3D';
     for (const grp of bySuit.values()) {
       if (grp.length < 5) continue;
       const g = sortCards(grp, 'rank');
-      // Lowest 5, highest 5, and 3D + lowest 4
+      // Lowest 5, highest 5, and required opening card + lowest 4
       try5(g.slice(0, 5));
       try5(g.slice(-5));
       if (g.length >= 6) try5([g[0], g[1], g[2], g[3], g[g.length - 1]]);
-      if (s.must3D && g.includes('3D')) {
-        const rest = g.filter((c) => c !== '3D');
-        try5(['3D', ...rest.slice(0, 4)]);
+      if (s.must3D && g.includes(reqCard)) {
+        const rest = g.filter((c) => c !== reqCard);
+        try5([reqCard, ...rest.slice(0, 4)]);
       }
     }
 
-    // 4c. Full Houses (trip + lowest pair / 3D pair)
+    // 4c. Full Houses (trip + pair; ensure reqCard included when opening)
     const trips = [];
     const pairs = [];
     for (const [r, grp] of byRank.entries()) {
-      if (grp.length >= 3) trips.push({ r, cards: grp.slice(0, 3) });
-      if (grp.length >= 2) pairs.push({ r, cards: grp.slice(0, 2) });
+      if (grp.length >= 3) {
+        trips.push({ r, cards: grp.slice(0, 3) });
+        if (s.must3D && grp.includes(reqCard) && !grp.slice(0, 3).includes(reqCard)) {
+          trips.push({ r, cards: [reqCard, ...grp.filter((c) => c !== reqCard).slice(0, 2)] });
+        }
+      }
+      if (grp.length >= 2) {
+        pairs.push({ r, cards: grp.slice(0, 2) });
+        if (s.must3D && grp.includes(reqCard) && !grp.slice(0, 2).includes(reqCard)) {
+          pairs.push({ r, cards: [reqCard, ...grp.filter((c) => c !== reqCard).slice(0, 1)] });
+        }
+      }
     }
     for (const tr of trips) {
       for (const pr of pairs) {
@@ -746,13 +788,13 @@ export function generateLegalMoves(s, hand) {
       }
     }
 
-    // 4d. Four of a Kind (4 same rank + lowest kicker / 3D kicker)
+    // 4d. Four of a Kind (4 same rank + lowest kicker / opening card kicker)
     for (const [r, grp] of byRank.entries()) {
       if (grp.length === 4) {
         const others = sorted.filter((c) => rankIdx(c) !== r);
         if (others.length) {
           try5([...grp, others[0]]);
-          if (s.must3D && others.includes('3D')) try5([...grp, '3D']);
+          if (s.must3D && others.includes(reqCard)) try5([...grp, reqCard]);
         }
       }
     }
@@ -823,6 +865,6 @@ export function computePokerBadges(s, viewerId) {
 
   const hi = viewerWon
     ? `Kamu menang Ronde ${s.round} dan meraih +${s.roundPts || 0} poin!`
-    : `${s.winner || 'Pemenang'} menghabiskan seluruh 13 kartu terlebih dahulu.`;
+    : `${s.winner || 'Pemenang'} menghabiskan seluruh ${s.cardsPerPlayer || 13} kartu terlebih dahulu.`;
   return { badges: badges.slice(0, 3), highlight: hi, viewerWon };
 }
