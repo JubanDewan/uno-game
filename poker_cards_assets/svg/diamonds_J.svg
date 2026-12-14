@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 360" width="240" height="360">
+  <defs>
+    
+    <clipPath id="topHalf_diamonds_J">
+      <rect x="50" y="40" width="140" height="140"/>
+    </clipPath>
+    <linearGradient id="paper_diamonds_J" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#FDFDFB"/>
+      <stop offset="100%" stop-color="#F6F6F2"/>
+    </linearGradient>
+    <clipPath id="cardClip_diamonds_J">
+      <rect x="1" y="1" width="238" height="358" rx="16" ry="16"/>
+    </clipPath>
+  </defs>
+  <rect x="0.75" y="0.75" width="238.5" height="358.5" rx="16" ry="16" fill="url(#paper_diamonds_J)" stroke="#CFCFCF" stroke-width="1.5"/>
+  
+  <g>
+    <text x="24" y="42" text-anchor="middle" font-family="'C059', 'DejaVu Serif', Georgia, serif" font-weight="700" font-size="33" fill="#CE1820">J</text>
+    <g transform="translate(24.0,62.0) scale(0.2250)"><path d="M 0 -56 Q 18 -20, 44 0 Q 18 20, 0 56 Q -18 20, -44 0 Q -18 -20, 0 -56 Z" fill="#CE1820"/></g>
+  </g>
+  <g transform="rotate(180 120 180)">
+    <text x="24" y="42" text-anchor="middle" font-family="'C059', 'DejaVu Serif', Georgia, serif" font-weight="700" font-size="33" fill="#CE1820">J</text>
+    <g transform="translate(24.0,62.0) scale(0.2250)"><path d="M 0 -56 Q 18 -20, 44 0 Q 18 20, 0 56 Q -18 20, -44 0 Q -18 -20, 0 -56 Z" fill="#CE1820"/></g>
+  </g>
+  <!-- Top half royal portrait -->
+  <g clip-path="url(#topHalf_diamonds_J)">
+    
+      <rect x="50" y="40" width="140" height="140" fill="#FFFDF7"/>
+      <!-- Soft subtle ornamental stripes -->
+      <line x1="50" y1="179" x2="190" y2="179" stroke="#A87B0E" stroke-width="1.2" opacity="0.5"/><g transform="translate(70.0,64.0) scale(0.2800)"><path d="M 0 -56 Q 18 -20, 44 0 Q 18 20, 0 56 Q -18 20, -44 0 Q -18 -20, 0 -56 Z" fill="#CE1820"/></g>
+        <!-- Halberd / Royal Spear on right -->
+        <line x1="168" y1="48" x2="168" y2="180" stroke="#A87B0E" stroke-width="3.6"/>
+        <path d="M 168 46 L 178 62 L 168 72 L 158 62 Z" fill="#FAD95B" stroke="#16181F" stroke-width="1.6"/>
+        <path d="M 168 74 C 181 74, 184 94, 168 100 Z" fill="#E5B222" stroke="#16181F" stroke-width="1.5"/>
+        <!-- Regal Shoulders & Tunic -->
+        <path d="M 60 180 C 62 142, 86 128, 120 128 C 154 128, 178 142, 180 180 Z" fill="#C81922" stroke="#16181F" stroke-width="2.2"/>
+        <!-- Diagonal Gold Sash -->
+        <polygon points="82,135 104,130 162,180 134,180" fill="#FAD95B" stroke="#16181F" stroke-width="1.6"/>
+        <polygon points="64,158 84,142 124,180 96,180" fill="#1B4A9B" stroke="#16181F" stroke-width="1.5"/>
+        <!-- White Ruffled Collar -->
+        <path d="M 96 128 Q 108 142 120 135 Q 132 142 144 128 Z" fill="#FFFFFF" stroke="#16181F" stroke-width="1.6"/>
+        <!-- Center Medallion Clasp -->
+        <circle cx="120" cy="156" r="8" fill="#FAD95B" stroke="#16181F" stroke-width="1.8"/>
+        <circle cx="120" cy="156" r="3.5" fill="#CE1820"/>
+        <!-- Page Hair & Face -->
+        <path d="M 95 94 C 86 106, 86 124, 98 130 L 142 130 C 154 124, 154 106, 145 94 Z" fill="#A87B0E" stroke="#16181F" stroke-width="1.8"/>
+        <ellipse cx="120" cy="108" rx="20" ry="23" fill="#FCE2C6" stroke="#16181F" stroke-width="2.0"/>
+        <!-- Eyes, Eyebrows, Nose, Noble Mouth -->
+        <path d="M 107 101 Q 112 98 116 101" fill="none" stroke="#16181F" stroke-width="1.6"/>
+        <path d="M 124 101 Q 128 98 133 101" fill="none" stroke="#16181F" stroke-width="1.6"/>
+        <circle cx="112" cy="105" r="2.2" fill="#16181F"/>
+        <circle cx="128" cy="105" r="2.2" fill="#16181F"/>
+        <path d="M 120 105 L 118 113 L 122 113" fill="none" stroke="#16181F" stroke-width="1.4"/>
+        <path d="M 114 120 Q 120 123 126 120" fill="none" stroke="#9B2226" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- Feathered Royal Beret Cap -->
+        <path d="M 94 92 C 92 72, 108 62, 128 64 C 146 66, 152 78, 146 92 Z" fill="#C81922" stroke="#16181F" stroke-width="2.0"/>
+        <rect x="95" y="85" width="50" height="8" rx="3" fill="#FAD95B" stroke="#16181F" stroke-width="1.7"/>
+        <!-- Plume Feather -->
+        <path d="M 134 65 C 146 50, 162 50, 158 64 C 154 74, 142 74, 134 69 Z" fill="#FFFFFF" stroke="#16181F" stroke-width="1.6"/>
+        <circle cx="132" cy="89" r="3" fill="#CE1820"/>
+  </g>
+  <!-- Bottom half 180-deg mirrored royal portrait -->
+  <g transform="rotate(180 120 180)">
+    <g clip-path="url(#topHalf_diamonds_J)">
+      
+      <rect x="50" y="40" width="140" height="140" fill="#FFFDF7"/>
+      <!-- Soft subtle ornamental stripes -->
+      <line x1="50" y1="179" x2="190" y2="179" stroke="#A87B0E" stroke-width="1.2" opacity="0.5"/><g transform="translate(70.0,64.0) scale(0.2800)"><path d="M 0 -56 Q 18 -20, 44 0 Q 18 20, 0 56 Q -18 20, -44 0 Q -18 -20, 0 -56 Z" fill="#CE1820"/></g>
+        <!-- Halberd / Royal Spear on right -->
+        <line x1="168" y1="48" x2="168" y2="180" stroke="#A87B0E" stroke-width="3.6"/>
+        <path d="M 168 46 L 178 62 L 168 72 L 158 62 Z" fill="#FAD95B" stroke="#16181F" stroke-width="1.6"/>
+        <path d="M 168 74 C 181 74, 184 94, 168 100 Z" fill="#E5B222" stroke="#16181F" stroke-width="1.5"/>
+        <!-- Regal Shoulders & Tunic -->
+        <path d="M 60 180 C 62 142, 86 128, 120 128 C 154 128, 178 142, 180 180 Z" fill="#C81922" stroke="#16181F" stroke-width="2.2"/>
+        <!-- Diagonal Gold Sash -->
+        <polygon points="82,135 104,130 162,180 134,180" fill="#FAD95B" stroke="#16181F" stroke-width="1.6"/>
+        <polygon points="64,158 84,142 124,180 96,180" fill="#1B4A9B" stroke="#16181F" stroke-width="1.5"/>
+        <!-- White Ruffled Collar -->
+        <path d="M 96 128 Q 108 142 120 135 Q 132 142 144 128 Z" fill="#FFFFFF" stroke="#16181F" stroke-width="1.6"/>
+        <!-- Center Medallion Clasp -->
+        <circle cx="120" cy="156" r="8" fill="#FAD95B" stroke="#16181F" stroke-width="1.8"/>
+        <circle cx="120" cy="156" r="3.5" fill="#CE1820"/>
+        <!-- Page Hair & Face -->
+        <path d="M 95 94 C 86 106, 86 124, 98 130 L 142 130 C 154 124, 154 106, 145 94 Z" fill="#A87B0E" stroke="#16181F" stroke-width="1.8"/>
+        <ellipse cx="120" cy="108" rx="20" ry="23" fill="#FCE2C6" stroke="#16181F" stroke-width="2.0"/>
+        <!-- Eyes, Eyebrows, Nose, Noble Mouth -->
+        <path d="M 107 101 Q 112 98 116 101" fill="none" stroke="#16181F" stroke-width="1.6"/>
+        <path d="M 124 101 Q 128 98 133 101" fill="none" stroke="#16181F" stroke-width="1.6"/>
+        <circle cx="112" cy="105" r="2.2" fill="#16181F"/>
+        <circle cx="128" cy="105" r="2.2" fill="#16181F"/>
+        <path d="M 120 105 L 118 113 L 122 113" fill="none" stroke="#16181F" stroke-width="1.4"/>
+        <path d="M 114 120 Q 120 123 126 120" fill="none" stroke="#9B2226" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- Feathered Royal Beret Cap -->
+        <path d="M 94 92 C 92 72, 108 62, 128 64 C 146 66, 152 78, 146 92 Z" fill="#C81922" stroke="#16181F" stroke-width="2.0"/>
+        <rect x="95" y="85" width="50" height="8" rx="3" fill="#FAD95B" stroke="#16181F" stroke-width="1.7"/>
+        <!-- Plume Feather -->
+        <path d="M 134 65 C 146 50, 162 50, 158 64 C 154 74, 142 74, 134 69 Z" fill="#FFFFFF" stroke="#16181F" stroke-width="1.6"/>
+        <circle cx="132" cy="89" r="3" fill="#CE1820"/>
+    </g>
+  </g>
+  <!-- Crisp classic court card double frame -->
+  <rect x="50" y="40" width="140" height="280" rx="3" fill="none" stroke="#CE1820" stroke-width="1.8"/>
+  <rect x="53.5" y="43.5" width="133" height="273" rx="2" fill="none" stroke="#E5B222" stroke-width="1.0"/>
+  <!-- Midline sash divider -->
+  <line x1="50" y1="180" x2="190" y2="180" stroke="#A87B0E" stroke-width="1.4" stroke-dasharray="6 3" opacity="0.65"/>
+</svg>

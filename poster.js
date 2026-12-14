@@ -11,7 +11,8 @@ const MODE_LABEL = {
   allwild: 'Card+ All Wild',
   gaple: 'Domino Gaple',
   team2v2: 'Domino 2v2',
-  quick: 'Domino Cepat'
+  quick: 'Domino Cepat',
+  capsa: 'Capsa Banting'
 };
 const BP = {
   gold:['#ffd447','#261800'], emerald:['#22c58b','#052b1c'], flame:['#d9480f','#ffffff'],
@@ -280,7 +281,8 @@ export async function renderVictoryPoster({
   const stats = (info && info.stats) || [];
   const finCard = (info && info.finCard) || (state && state.discard && state.discard[state.discard.length - 1]) || '';
   const isDom = !!(state && state.game === 'domino');
-  const scored = isDom ? (m === 'gaple' || m === 'team2v2') : (m === 'express' || m === 'flip');
+  const isPoker = !!(state && state.game === 'poker');
+  const scored = isDom ? (m === 'gaple' || m === 'team2v2') : isPoker ? false : (m === 'express' || m === 'flip');
   const goal = isDom ? 100 : (m === 'express' ? 250 : 500);
   const champ = isDom ? !!(state && state.matchOver) : (scored && state && state.scores && Object.values(state.scores).some(v => v >= goal));
 
@@ -294,7 +296,7 @@ export async function renderVictoryPoster({
   const rowAvs = avImgs.slice(1);
 
   backdrop(ctx, W, H, p, bgImg);
-  brandBar(ctx, W, 108, mName, scored ? `Ronde ${(state && state.round) || 1}` : `${nRows || 1} Pemain`, p);
+  brandBar(ctx, W, 108, mName, (scored || isPoker) ? `Ronde ${(state && state.round) || 1}` : `${nRows || 1} Pemain`, p);
 
   // Adaptive vertical budget so ALL players (2..10+) fit cleanly inside 1920px height
   const dense = nRows >= 8, mid = nRows >= 6 && nRows < 8;
@@ -304,8 +306,8 @@ export async function renderVictoryPoster({
   box(ctx, px, hy, cw, hh, 40, p.cardBg, p.stroke, 6, 12);
 
   const kick = (info && info.viewerWon)
-    ? (champ ? 'JUARA TURNAMEN!' : scored ? `MENANG RONDE ${(state && state.round) || 1}!` : 'JUARA 1 PERTANDINGAN!')
-    : (champ ? 'JUARA TURNAMEN' : scored ? `HASIL RONDE ${(state && state.round) || 1}` : 'PEMENANG PERTANDINGAN');
+    ? (champ ? 'JUARA TURNAMEN!' : (scored || isPoker) ? `MENANG RONDE ${(state && state.round) || 1}!` : 'JUARA 1 PERTANDINGAN!')
+    : (champ ? 'JUARA TURNAMEN' : (scored || isPoker) ? `HASIL RONDE ${(state && state.round) || 1}` : 'PEMENANG PERTANDINGAN');
   box(ctx, W / 2 - 235, hy - 26, 470, 52, 26, p.accent, p.stroke, 5, 5);
   txt(ctx, kick, W / 2, hy + 1, 25, p.accentFg);
 
@@ -382,6 +384,10 @@ export async function renderVictoryPoster({
 
     const rs = pl.w
       ? 'Penonton'
+      : isPoker
+        ? (pl.rank === 1
+          ? `Juara (+${(state && state.roundPts) || 0} pt)`
+          : `${(pl.hand && pl.hand.length) || 0} kartu (-${(state && state.penalties && state.penalties[pl.id] && state.penalties[pl.id].pts) || 0} pt)`)
       : scored
         ? `${(state && state.scores && state.scores[pl.id]) || 0}/${goal} poin`
         : pl.rank === 1 ? 'Juara' : pl.elim ? 'Eliminasi' : pl.l ? 'Kalah' : pl.rank ? `#${pl.rank}` : 'Selesai';

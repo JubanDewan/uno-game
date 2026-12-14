@@ -4,18 +4,25 @@
   function getPref(k,def){try{var v=localStorage.getItem(k);return v!=null?v:def}catch(e){return def}}
   function getSplashCtx(gameOverride,modeOverride){
     var g=gameOverride||getPref('cardplus_last_played','')||getPref('cardplus_game','uno');
-    if(g!=='domino'&&g!=='uno')g='uno';
-    var m=modeOverride||getPref('cardplus_last_mode','')||(g==='domino'?'gaple':'classic');
+    if(g!=='domino'&&g!=='uno'&&g!=='poker')g='uno';
+    var m=modeOverride||getPref('cardplus_last_mode','')||(g==='domino'?'gaple':g==='poker'?'capsa':'classic');
     var dt=getPref('cardplus_domino_theme','gaple_indonesia');
     if(!DOM_TH[dt])dt='gaple_indonesia';
-    return {game:g,mode:m,domTheme:dt};
+    var pb=getPref('cardplus_poker_back','back_red');
+    if(pb!=='back_blue')pb='back_red';
+    return {game:g,mode:m,domTheme:dt,pokerBack:pb};
   }
-  function getDeck(game,mode,domTheme){
+  function getDeck(game,mode,domTheme,pokerBack){
     var dt=DOM_TH[domTheme]?domTheme:'gaple_indonesia';
     if(game==='domino'){
       var d='card_plus_domino_assets/tiles/'+dt+'/svg/';
       var lbl=mode==='team2v2'?'Domino Gaple · 2v2':mode==='quick'?'Domino Gaple · Cepat':'Domino Gaple';
       return {isDom:true,label:lbl,themeCls:'sp-dom-theme',back:d+'domino_back.svg',cards:[d+'domino_0_6.svg',d+'domino_2_5.svg',d+'domino_6_6.svg',d+'domino_4_4.svg',d+'domino_5_6.svg']};
+    }
+    if(game==='poker'){
+      var pk='poker_cards_assets/svg/';
+      var pBack=(pokerBack==='back_blue'?'back_blue':'back_red')+'.svg';
+      return {isDom:false,label:'Capsa Banting',themeCls:'sp-poker-theme',back:pk+pBack,cards:[pk+'diamonds_3.svg',pk+'clubs_Q.svg',pk+'spades_A.svg',pk+'hearts_K.svg',pk+'spades_2.svg']};
     }
     if(mode==='mercy'){
       var m='uno_no_mercy_assets/svg/';
@@ -41,7 +48,7 @@
   }
   function buildStage(id,game,mode,domTheme){
     var ctx=getSplashCtx(game,mode);
-    var dk=getDeck(ctx.game,ctx.mode,domTheme||ctx.domTheme);
+    var dk=getDeck(ctx.game,ctx.mode,domTheme||ctx.domTheme,ctx.pokerBack);
     var c=dk.cards,d=dk.isDom;
     if(id==='shuffle')return cardEl(c[0],'sL',d)+cardEl(dk.back,'sC',d)+cardEl(c[4],'sR',d);
     if(id==='minimal')return '<span class="sp-halo"></span><span class="sp-orb-ring"><i class="orb-c'+(d?' sc-dom':'')+'"><img src="'+c[0]+'" alt="" draggable="false"></i><i class="orb-c'+(d?' sc-dom':'')+'"><img src="'+c[2]+'" alt="" draggable="false"></i><i class="orb-c'+(d?' sc-dom':'')+'"><img src="'+c[4]+'" alt="" draggable="false"></i></span><span class="sp-mcore">+</span>';
@@ -58,8 +65,8 @@
     if(!VALID[id])id='fan';
     if(id==='off'){sp.hidden=true;sp.innerHTML='';return false}
     var ctx=getSplashCtx(game,mode);
-    var dk=getDeck(ctx.game,ctx.mode,domTheme||ctx.domTheme);
-    var themeCls=id==='adaptive'?(' '+dk.themeCls):(dk.isDom?' sp-dom-soft':'');
+    var dk=getDeck(ctx.game,ctx.mode,domTheme||ctx.domTheme,ctx.pokerBack);
+    var themeCls=id==='adaptive'?(' '+dk.themeCls):(dk.isDom?' sp-dom-soft':ctx.game==='poker'?' sp-poker-soft':'');
     var sub=dk.label+' · Card+ Online';
     sp.className='sp-'+id+themeCls;
     sp.hidden=false;

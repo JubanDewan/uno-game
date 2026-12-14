@@ -1,6 +1,6 @@
 // Card+ Online — Multi-Game Registry & Lazy ES Module Loader
 
-export const GAME_ORDER = ['uno', 'domino'];
+export const GAME_ORDER = ['uno', 'domino', 'poker'];
 
 export const GAMES = {
   uno: {
@@ -50,6 +50,27 @@ export const GAMES = {
       { id: 'team2v2', name: 'Pasangan 2v2', maxP: 4 },
       { id: 'quick', name: '1 Ronde Cepat', maxP: 4 }
     ]
+  },
+  poker: {
+    id: 'poker',
+    name: 'Kartu Poker',
+    shortName: 'Poker',
+    badge: 'Capsa Banting',
+    tagline: '52 kartu remi klasik · Mode Capsa Banting (4 pemain)',
+    desc: 'Permainan kartu remi 52 kartu tanpa Joker dengan pilihan mode Poker. Tersedia mode Capsa Banting lengkap: 3 Wajik pembuka, 5 kombinasi lima kartu (Straight hingga Royal Flush), aturan peringatan 1 kartu, dan penalti ×2/×3.',
+    icon: 'cards-spade',
+    thumb: 'poker_cards_assets/svg/spades_A.svg',
+    accent: 'poker',
+    minPlayers: 4,
+    maxPlayers: 4,
+    soloLabel: 'Main Poker · Singleplayer',
+    multiLabel: 'Buat Room Poker',
+    pickerTitleSolo: 'Mode Singleplayer · Kartu Poker',
+    pickerTitleMulti: 'Buat Room Kartu Poker',
+    highlights: ['52 Kartu Remi', 'Capsa Banting', '4 Pemain'],
+    modes: [
+      { id: 'capsa', name: 'Capsa Banting', maxP: 4 }
+    ]
   }
 };
 
@@ -80,6 +101,10 @@ export function gameModeLabel(gameId, mode, rules, domRules) {
     if (domRules && domRules.opening === 'balak6') extras.push('Buka 6|6');
     return extras.length ? `${base} · ${extras.join(' · ')}` : base;
   }
+  if (g === 'poker') {
+    const base = mode === 'capsa' ? 'Capsa Banting' : 'Kartu Poker';
+    return base;
+  }
   const base = mode === 'express' ? 'Card+ Express' : mode === 'flip' ? 'Card+ Flip!' : mode === 'mercy' ? 'Card+ No Mercy' : mode === 'allwild' ? 'Card+ All Wild' : 'Card+ Klasik';
   return base + (rules === 'house' && mode !== 'allwild' ? ' · House Rules' : '');
 }
@@ -103,13 +128,18 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '93') {
+export function loadGameModule(gameId, ver = '96') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {
     if (id === 'domino') {
       await ensureGameCss(`games/domino/style.css?v=${ver}`);
       const mod = await import(`./domino/index.js?v=${ver}`);
+      return mod.default || mod;
+    }
+    if (id === 'poker') {
+      await ensureGameCss(`games/poker/style.css?v=${ver}`);
+      const mod = await import(`./poker/index.js?v=${ver}`);
       return mod.default || mod;
     }
     const mod = await import(`./uno/index.js?v=${ver}`);
