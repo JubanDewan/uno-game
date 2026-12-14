@@ -1,10 +1,10 @@
 import { SoundManager } from './card_plus_sfx_assets/SoundManager.js?v=84';
 import { BGMManager } from './card_plus_bgm_assets/BGMManager.js?v=84';
-import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=90';
+import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayersForGame, gameModeLabel, loadGameModule, getLoadedGameModule } from './games/registry.js?v=93';
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='92';
+const APP_VER='93';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -31,7 +31,7 @@ function ensureBotRunner(){
     if(domBotRunner||!domMod)return domBotRunner;
     domBotRunner=domMod.bot.createDominoBotRunner({
       getState:()=>S,
-      isBlocked:()=>!!zt,
+      isBlocked:()=>dealState>0||!!zt,
       runBotStep:()=>{if(isSolo()&&isDomino(S)&&domMod)actOpt(s=>domMod.bot.executeDominoBotMove(s))}
     });
     return domBotRunner
@@ -257,8 +257,108 @@ function scheduleLazyPreload(gameId=activeGame){
   },2200,900)
 }
 function startModuleLoading(){
+  setSplashProgress(24,loadMode==='all'?'Mengunduh semua modul…':'Menyiapkan Card+…');
   if(loadMode==='all')loadAllModules();
   else scheduleLazyPreload(activeGame)
+}
+const INTRO_STYLES={
+  fan:{n:'Kipas Kartu',s:'Default · Kipas UNO & Domino mekar',d:'Kartu UNO & batu Domino mekar membentuk kipas bersama pantulan logo Card+.'},
+  shuffle:{n:'Kocok Cepat',s:'Tumpukan kartu saling mengocok',d:'Tumpukan UNO & Domino meluncur saling mengocok cepat di tengah layar.'},
+  minimal:{n:'Minimalis',s:'Tenang dengan ikon mengorbit',d:'Logo Card+ tampil bersih bersama 3 kartu mini mengorbit halus.'},
+  flip3d:{n:'Balik Kartu 3D',s:'Putar kartu 3D 180° ke logo',d:'Kartu besar berputar 3D 180° membuka lambang Card+ di tengah layar.'},
+  domino:{n:'Efek Domino',s:'5 kartu jatuh berantai cepat',d:'Deretan 5 kartu berdiri jatuh berantai memicu percikan bintang.'},
+  plus:{n:'Portal Plus +',s:'Ikon + berputar & cincin cahaya',d:'Simbol + warna-warni berputar cepat dengan cincin cahaya lalu membuka ke Beranda.'},
+  slam:{n:'Lempar ke Meja',s:'4 kartu meluncur dari 4 sudut',d:'4 kartu ikonik dilempar cepat dari 4 sudut ke tengah dengan pantulan empuk.'},
+  adaptive:{n:'Adaptif Game',s:'Otomatis ikut tema UNO / Domino',d:'Warna latar & kartu intro menyesuaikan game terakhir yang aktif (UNO atau Domino).'},
+  off:{n:'Mati (Polos)',s:'Tanpa animasi pembuka (sebelumnya)',d:'Langsung membuka halaman tanpa layar animasi intro seperti versi sebelumnya.'}
+};
+const INTRO_ORDER=['fan','shuffle','minimal','flip3d','domino','plus','slam','adaptive','off'];
+let introStyle=(()=>{const v=st.get('cardplus_intro');return INTRO_STYLES[v]?v:'fan'})();
+let splashDone=false,splashPct=14,splashPrevTimers=[];
+function setSplashProgress(pct,msg){
+  if(!window.__splashActive||splashDone)return;
+  splashPct=Math.max(splashPct,Math.min(100,pct));
+  const f=$('#spFill'),m=$('#spMsg');
+  if(f)f.style.transform=`scaleX(${(splashPct/100).toFixed(3)})`;
+  if(m&&msg)m.textContent=msg
+}
+function finishSplash(immediate=false){
+  if(splashDone)return;
+  splashDone=true;
+  if(!window.__splashActive)return;
+  const sp=$('#splash');
+  if(!sp||sp.hidden){window.__splashActive=false;return}
+  const f=$('#spFill'),m=$('#spMsg');
+  if(f)f.style.transform='scaleX(1)';
+  if(m&&!immediate)m.textContent='Siap dimainkan!';
+  const elapsed=Date.now()-(window.__splashStart||Date.now());
+  const hold=immediate?0:Math.max(0,1080-elapsed);
+  setTimeout(()=>{
+    sp.classList.add('sp-out');
+    setTimeout(()=>{
+      window.__splashActive=false;
+      sp.hidden=true;
+      sp.classList.remove('sp-out');
+      sp.setAttribute('aria-hidden','true')
+    },immediate?160:420)
+  },hold)
+}
+function previewIntroFullscreen(id){
+  const key=INTRO_STYLES[id]?id:introStyle;
+  if(key==='off'){toast('Mode Mati tidak menampilkan animasi pembuka');return}
+  if(!window.__mountSplash)return;
+  splashPrevTimers.forEach(t=>clearTimeout(t));splashPrevTimers=[];
+  const sp=$('#splash');if(!sp)return;
+  window.__mountSplash(key,activeGame,'Pratinjau: '+INTRO_STYLES[key].n+'…');
+  const setP=(p,txt)=>{const f=$('#spFill'),m=$('#spMsg');if(f)f.style.transform=`scaleX(${p})`;if(m&&txt)m.textContent=txt};
+  requestAnimationFrame(()=>setP(0.28));
+  splashPrevTimers.push(setTimeout(()=>setP(0.72,'Memuat modul…'),360));
+  splashPrevTimers.push(setTimeout(()=>setP(1,'Siap dimainkan!'),880));
+  splashPrevTimers.push(setTimeout(()=>{sp.classList.add('sp-out')},1280));
+  splashPrevTimers.push(setTimeout(()=>{sp.hidden=true;sp.classList.remove('sp-out');sp.setAttribute('aria-hidden','true')},1700))
+}
+function syncIntroSettingsUI(){
+  const m=INTRO_STYLES[introStyle]||INTRO_STYLES.fan;
+  const nm=$('#introCurNm'),ds=$('#introCurDs');
+  if(nm)nm.textContent=m.n;
+  if(ds)ds.textContent=m.s
+}
+function openIntroPicker(){
+  const d=$('#dlg');if(!d||d.firstChild)return;
+  const opener=document.activeElement;
+  const close=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
+  const kd=e=>{if(e.key==='Escape')close()};
+  const buildStage=window.__buildSplashStage||(()=>'');
+  const renderPick=()=>{
+    const cards=INTRO_ORDER.map(id=>{
+      const m=INTRO_STYLES[id],on=introStyle===id;
+      const stageInner=id==='off'
+        ?`<span class="ip-off-ic">${ic('motion-pause-outline')}<span>Tanpa Intro</span></span>`
+        :`${buildStage(id,activeGame)}<span class="ip-prog-mini" aria-hidden="true"><i></i></span>`;
+      return `<button type="button" class="ip-card ${on?'sel':''}" data-iid="${id}" aria-pressed="${on}">
+        <span class="ip-stage sp-${id} is-${id}" aria-hidden="true">${stageInner}</span>
+        <span class="ip-meta"><span class="ip-head"><b>${esc(m.n)}</b>${on?'<span class="ip-tag">Aktif</span>':id==='fan'?'<span class="ip-tag" style="background:var(--pn);color:var(--mut)">Default</span>':''}</span><small>${esc(m.s)}</small></span>
+      </button>`
+    }).join('');
+    d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="ipt"><div class="dbox ipick">
+      <div class="dic" aria-hidden="true">${ic('movie-open-star-outline')}</div>
+      <h3 id="ipt">Animasi Pembuka Aplikasi</h3>
+      <p>Pilih gaya intro saat Card+ pertama kali dibuka (Opsi A–H atau Mati).</p>
+      <div class="ip-grid">${cards}</div>
+      <div class="drow">
+        <button type="button" class="p" id="ipPrev" ${introStyle==='off'?'disabled':''}>${ic('play')} Pratinjau Penuh</button>
+        <button type="button" id="ipClose">Tutup</button>
+      </div>
+    </div></div>`;
+    d.querySelectorAll('.ip-card').forEach(b=>{b.onclick=()=>{A.setIntro(b.dataset.iid);renderPick()}});
+    d.querySelector('#ipPrev').onclick=()=>previewIntroFullscreen(introStyle);
+    d.querySelector('#ipClose').onclick=close;
+    d.querySelector('.dov').onclick=e=>{if(e.target.classList.contains('dov'))close()};
+    bindScrollFades(d)
+  };
+  renderPick();
+  document.addEventListener('keydown',kd);
+  const f=d.querySelector(`.ip-card[data-iid="${introStyle}"]`)||d.querySelector('#ipClose');if(f)f.focus()
 }
 const DESC_MODES={
   normal:{n:'Normal',d:'Tampilkan info giliran dan riwayat aksi lengkap seperti saat ini.'},
@@ -855,7 +955,7 @@ function enter(code,initialState=null,{deferSub=false}={}){
   }
   if(!deferSub)attachRoomSub(code)
 }
-function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();if(domMod&&domMod.ui.resetDominoViewState)domMod.ui.resetDominoViewState();domSelIdx=null;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
+function detach(){if(spRunner)spRunner.stop();if(domBotRunner)domBotRunner.stop();if(domMod&&domMod.ui.cancelDominoDealAnim)domMod.ui.cancelDominoDealAnim();if(domMod&&domMod.ui.resetDominoViewState)domMod.ui.resetDominoViewState();domSelIdx=null;cancelCardDrag();clearSwapAnim();if(hsRO){hsRO.disconnect();hsROEl=null}syncClimax(null);stopTurnTimer();clearDrawTimers();cancelAnimationFrame(ringRaf);ringSpinning=false;dealState=0;voiceLeave();unsub&&unsub();unsub=null;rcUn&&rcUn();rcUn=null;rcMsgs=[];rcUnread=0;if(PN().firstChild){stopSubPnl();PN().innerHTML='';rcOpen=false;curTab='main'}leaving=false;room=null;S=null;lastServerS=null;optInFlight=0;optPending=false;optExpectedSeq=0;optExpectedStatus='';optEpoch++;optChain=Promise.resolve();gameDomCache={};document.querySelectorAll('.throw-fly').forEach(x=>x.remove());pick=null;swapPick=null;selCards=[];lastRect=null;turnAnim=null;st.set('room',null);render()}
 const myName=()=>{if(!pid){toast('Menghubungkan ke server…');return null}if(!ME){toast('Lengkapi profil dulu');return null}return ME.name};
 
 function openGameCatalog(){
@@ -2634,6 +2734,10 @@ function fx(a,b){
     const vo={muted:mute,volume:SM?SM.masterVolume:.85};
     if(a.status!=='playing'&&b.status==='playing'){
       domMod.ui.playDomSfx('sfx_domino_shuffle',vo);
+      if(zoomOn()&&!(b.board&&b.board.length)&&b.players.some(p=>p.id===pid&&!p.w)){
+        dealState=1;
+        if(!zt&&screenKind()==='game'){$('#app').classList.add('dealing');maybeDeal()}
+      }
       return
     }
     const mv=b.lastMove;
@@ -2880,7 +2984,7 @@ function startAuth(){
       AU=u||null;
       if(u){pid=u.uid;await loadMe()}else resetSession()
     }catch(e){toast(errMsg(e))}
-    ready=true;stat();render();
+    ready=true;stat();render();finishSplash();
     if(ME){
       listenInbox();
       const pj=consumePendingJoin();
@@ -2993,7 +3097,7 @@ let pnlOpener=null,stUn=null,socialTab='fr';
 const STATUS_TTL=24*60*60*1000;
 const PN=()=>$('#pnl');
 const emptyBox=(i,t)=>`<div class="empty"><span class="eic">${ic(i)}</span><span>${t}</span></div>`;
-const loadBox=(t='Memuat…')=>`<div class="ld">${ic('loading mdi-spin')}<span>${t}</span></div>`;
+const loadBox=(t='Memuat…')=>`<div class="ld"><div class="ld-row">${ic('loading mdi-spin')}<span>${t}</span></div><div class="ld-bar" aria-hidden="true"><i></i></div></div>`;
 const stopSubPnl=()=>{if(stUn){stUn();stUn=null}};
 const panel=(t,b)=>{
   if(activePrevClean){try{activePrevClean()}catch{}activePrevClean=null}
@@ -3481,6 +3585,12 @@ function openSettings(){
   <div class="swseg2" role="group" aria-label="Mode pemuatan modul game">${LOAD_MODE_ORDER.map(k=>`<button type="button" class="gbtn lbtn ${loadMode===k?'sel':''}" data-lm="${k}" aria-pressed="${loadMode===k}" onclick="A.loadMode('${k}')">${LOAD_MODES[k].n}</button>`).join('')}</div>
   <p id="loadd" class="mut" style="font-size:12px;margin:4px 0 2px">${LOAD_MODES[loadMode].d}</p>
   <p id="loadst" class="mut" style="font-size:11.5px;margin:0 0 8px;font-weight:700">${loadModeStatusText()}</p>
+  <label class="mut">Animasi pembuka saat aplikasi dibuka</label>
+  <button type="button" class="intro-open-btn" id="introOpenBtn" onclick="A.openIntroPicker()">
+    <span class="intro-ob-ic" aria-hidden="true">${ic('movie-open-star-outline')}</span>
+    <span class="intro-ob-txt"><b id="introCurNm">${esc((INTRO_STYLES[introStyle]||INTRO_STYLES.fan).n)}</b><small id="introCurDs">${esc((INTRO_STYLES[introStyle]||INTRO_STYLES.fan).s)}</small></span>
+    <span class="intro-ob-act">Pilih ${ic('chevron-right')}</span>
+  </button>
   <label class="mut">Tampilan meja saat bermain</label><button onclick="A.follow()">${ic('rotate-right')} ${follow()?'Ikuti pemain (meja berputar)':'Tetap (meja diam)'}</button>
   <label class="mut">Deskripsi di bawah layar saat bermain</label>
   <div class="dseg" role="group" aria-label="Tampilan deskripsi bawah layar">${DESC_ORDER.map(k=>`<button type="button" class="gbtn dbtn ${descMode===k?'sel':''}" data-dm="${k}" aria-pressed="${descMode===k}" onclick="A.descMode('${k}')">${DESC_MODES[k].n}</button>`).join('')}</div>
@@ -3676,6 +3786,14 @@ Object.assign(A,{
       if(changed)toast('Mode Lazy + Preload aktif · berlaku penuh saat muat ulang','ok')
     }
   },
+  openIntroPicker,
+  setIntro(id){
+    if(!INTRO_STYLES[id])return;
+    introStyle=id;st.set('cardplus_intro',id);
+    syncIntroSettingsUI();
+    sfx('select')
+  },
+  previewIntro:previewIntroFullscreen,
   swapSet(k,v){
     if(k==='swapStyle'&&!SWAP_STYLES[v])return;
     if(k==='passStyle'&&!PASS_STYLES[v])return;
@@ -3965,12 +4083,12 @@ function render(){
   const k=screenKind();
   if(S&&S.mode){lastGame=gameOfState(S);lastMode=S.mode;lastSide=S.side||'L'}
   if(zt){zt.dirty=true;return}
-  if(lastKind===null||k===lastKind||!zoomOn()){renderNow();lastKind=k;maybeDeal();return}
+  if(lastKind===null||k===lastKind||!zoomOn()||window.__splashActive){renderNow();lastKind=k;maybeDeal();return}
   zoomTo()
 }
 function zoomTo(){
   window.scrollTo(0,0);
-  const el=$('#shell'),appEl=$('#app'),ov=$('#zt'),f=ov.firstElementChild,rg=$('#zr');zt={dirty:false};
+  const el=$('#shell'),appEl=$('#app'),ov=$('#zt'),f=ov.firstElementChild,rg=$('#zr'),zpf=$('#ztpf');zt={dirty:false};
   const nextK=screenKind();
   const tm=S&&S.mode?S:{game:lastGame,mode:lastMode,side:lastSide};
   if(S&&S.mode){lastGame=gameOfState(S);lastMode=S.mode;lastSide=S.side||'L'}
@@ -3984,7 +4102,7 @@ function zoomTo(){
   const b=el.getBoundingClientRect(),cx=innerWidth/2-b.left,cy=innerHeight/2-b.top;
   const circ=r=>`circle(${r.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
   let wd,bt=0,ht=0;
-  const fin=()=>{clearTimeout(wd);clearTimeout(bt);clearTimeout(ht);[el,appEl,f,rg].forEach(n=>n&&n.getAnimations().forEach(a=>a.cancel()));
+  const fin=()=>{clearTimeout(wd);clearTimeout(bt);clearTimeout(ht);[el,appEl,f,rg,zpf].forEach(n=>n&&n.getAnimations().forEach(a=>a.cancel()));
     el.style.height='';el.style.overflow='';el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition='';el.style.backgroundRepeat='';el.style.backgroundColor='';el.style.willChange='';
     if(appEl)appEl.style.willChange='';
     ov.style.display='none';rg.style.display='none';
@@ -3994,12 +4112,14 @@ function zoomTo(){
   wd=setTimeout(()=>{try{renderNow();lastKind=screenKind()}catch(e){}fin()},4500);
   const eClose='cubic-bezier(.42,0,.2,1)',eOpen='cubic-bezier(.22,1,.36,1)',sc=r=>`scale(${(2*r/100).toFixed(4)})`;
   f.animate([{transform:'translate3d(0,14px,0) scale(.76)',opacity:0},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:460,easing:eOpen,fill:'forwards'});
+  if(zpf)zpf.animate([{transform:'scaleX(.08)'},{transform:'scaleX(.66)'}],{duration:520,easing:eClose,fill:'forwards'});
   if(appEl)appEl.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.96)',opacity:.6}],{duration:520,easing:eClose,fill:'forwards'});
   rg.animate([{transform:sc(R),opacity:.75},{transform:sc(R*.65),opacity:1,offset:.28},{transform:'scale(0)',opacity:1}],{duration:520,easing:eClose,fill:'forwards'});
   el.animate([{clipPath:circ(R)},{clipPath:circ(0)}],{duration:520,easing:eClose,fill:'forwards'}).finished.then(()=>{
     if(appEl)appEl.getAnimations().forEach(a=>a.cancel());
     prepAmb();
     renderNow();lastKind=screenKind();zt.dirty=false;
+    if(zpf)zpf.animate([{transform:'scaleX(.66)'},{transform:'scaleX(1)'}],{duration:240,easing:eOpen,fill:'forwards'});
     f.animate([{transform:'translate3d(0,0,0) scale(1)',opacity:1},{transform:'translate3d(0,-3px,0) scale(1.045)',opacity:1,offset:.5},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:240,easing:'ease-in-out'});
     ht=setTimeout(()=>{
       if(zt.dirty){renderNow();lastKind=screenKind();zt.dirty=false}
@@ -4014,6 +4134,20 @@ function zoomTo(){
 }
 function maybeDeal(){
   if(dealState!==1||zt||screenKind()!=='game'||!S)return;
+  if(isDomino(S)){
+    if(!domMod){dealState=0;renderNow();return}
+    dealState=2;$('#app').classList.add('dealing','dealrun');
+    domMod.ui.playDominoDealAnim({
+      S,pid,st,muted:mute,volume:SM?SM.masterVolume:.85,
+      onDone:()=>{
+        dealState=0;
+        const el=$('#app');if(el)el.classList.remove('dealing','dealrun');
+        resumeTurnTimerIfReady();
+        if(S&&S.solo&&S.status==='playing'){const r=ensureBotRunner();if(r)r.schedule()}
+      }
+    });
+    return
+  }
   const pile=rect('#dp'),np=S.players.length,w=cwv()*.5;
   if(!pile){dealState=0;renderNow();return}
   dealState=2;$('#app').classList.add('dealing','dealrun');
@@ -4325,7 +4459,7 @@ render();window.__ok=1;
 const HINT={'cfg':'File firebase-config.js belum tersedia atau belum diisi. Untuk lokal salin dari firebase-config.example.js; untuk GitHub Pages / Vercel pastikan secret atau env FIREBASE_CONFIG_JSON sudah disetel.','sdk':'Library Firebase tidak bisa diunduh. Coba ganti jaringan (Wi-Fi ⇄ data seluler), matikan VPN atau pemblokir iklan, lalu coba lagi.','auth/admin-restricted-operation':'Login anonim belum diizinkan. Aktifkan Anonymous di Authentication → Sign-in method, lalu cek Settings → User actions → Enable create (sign-up).','auth/operation-not-allowed':'Aktifkan Anonymous di Firebase Console → Authentication → Sign-in method.','auth/network-request-failed':'Tidak bisa menjangkau Firebase. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.','timeout':'Firebase tidak merespons. Cek internet, dan buka file lewat server atau hosting, bukan pratinjau chat.'};
 function stat(){
   const e=$('#stat');if(!e)return;
-  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">${authErr==='cfg'?'Konfigurasi Firebase tidak ditemukan.':authErr==='sdk'?'Firebase gagal dimuat.':'Gagal login ('+esc(authErr)+').'}</span> ${esc(HINT[authErr]||'Periksa konfigurasi Firebase.')}${authErr==='sdk'||authErr==='cfg'?'<br><small>'+esc(sdkErr)+'</small><br>':''} <button onclick="A.retry()">Coba lagi</button>`:esc(sdkMsg);
+  e.innerHTML=ready?'':authErr?`<span style="color:var(--R)">${authErr==='cfg'?'Konfigurasi Firebase tidak ditemukan.':authErr==='sdk'?'Firebase gagal dimuat.':'Gagal login ('+esc(authErr)+').'}</span> ${esc(HINT[authErr]||'Periksa konfigurasi Firebase.')}${authErr==='sdk'||authErr==='cfg'?'<br><small>'+esc(sdkErr)+'</small><br>':''} <button onclick="A.retry()">Coba lagi</button>`:(sdkMsg?`${esc(sdkMsg)}<div class="ld-bar" aria-hidden="true"><i></i></div>`:'');
   document.querySelectorAll('.need').forEach(b=>b.disabled=!pid)
 }
 async function loadFirebaseConfig(){
@@ -4347,7 +4481,7 @@ const SRC=[n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}.js`,n=>`
 async function loadSDK(cfgPromise){
   const errs=[],T=u=>Promise.race([import(u),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout 8 dtk')),8000))]);
   for(const f of SRC){
-    const host=new URL(f('app')).host;sdkMsg='Memuat Firebase dari '+host+'…';stat();
+    const host=new URL(f('app')).host;sdkMsg='Memuat Firebase dari '+host+'…';stat();setSplashProgress(52,'Menghubungkan server…');
     try{
       const[A1,F1,U1,cfg]=await Promise.all([T(f('app')),T(f('firestore')),T(f('auth')),cfgPromise]);
       ({initializeApp}=A1);({getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc}=F1);({getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup}=U1);
@@ -4366,11 +4500,11 @@ async function connect(){
     try{await loadSDK(cfgP)}catch(e){
       authErr=e&&e._isCfg?'cfg':'sdk';
       sdkErr=e&&e.message||String(e);
-      stat();return
+      stat();finishSplash(true);return
     }
   }else{
-    try{await cfgP}catch(e){authErr='cfg';sdkErr=e&&e.message||String(e);stat();return}
+    try{await cfgP}catch(e){authErr='cfg';sdkErr=e&&e.message||String(e);stat();finishSplash(true);return}
   }
-  sdkMsg='Memeriksa login…';stat();startAuth()
+  sdkMsg='Memeriksa login…';stat();setSplashProgress(78,'Memeriksa akun…');startAuth()
 }
 A.retry=connect;startModuleLoading();connect();

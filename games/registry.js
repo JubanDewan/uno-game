@@ -103,7 +103,7 @@ export function ensureGameCss(href) {
   });
 }
 
-export function loadGameModule(gameId, ver = '90') {
+export function loadGameModule(gameId, ver = '93') {
   const id = normalizeGameId(gameId);
   if (loadedMods.has(id)) return loadedMods.get(id);
   const p = (async () => {

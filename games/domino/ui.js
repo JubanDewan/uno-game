@@ -15,8 +15,8 @@ import {
   isTeamMode,
   targetOf,
   computeDominoBadges
-} from './engine.js?v=90';
-import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=90';
+} from './engine.js?v=93';
+import { BOT_DIFFS, BOT_DIFF_ORDER } from './bot.js?v=93';
 
 const BASE = 'card_plus_domino_assets';
 
@@ -871,4 +871,178 @@ export function renderDominoMenuExtras(st) {
     <div class="dom-pills" style="margin-bottom:7px">${DOM_TILE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTileTh === k ? 'sel' : ''}" onclick="A.domTileTheme('${k}',true)">${DOM_TILE_THEMES[k].n}</button>`).join('')}</div>
     <div class="dom-pills">${DOM_TABLE_ORDER.map((k) => `<button type="button" class="dom-pill ${curTableTh === k ? 'sel' : ''}" onclick="A.domTableTheme('${k}',true)">${DOM_TABLE_THEMES[k].n}</button>`).join('')}</div>
   </section>`;
+}
+
+// ===== Domino Tabletop Shuffle & Deal Intro Animation =====
+let domDealClean = null;
+export function cancelDominoDealAnim() {
+  if (domDealClean) {
+    try { domDealClean(); } catch {}
+    domDealClean = null;
+  }
+}
+
+export function playDominoDealAnim({ S, pid, st, muted = false, volume = 0.85, onDone }) {
+  cancelDominoDealAnim();
+  const finishCb = typeof onDone === 'function' ? onDone : () => {};
+  const boardEl = document.querySelector('#domBoard');
+  const handEl = document.querySelector('#domHand');
+  if (!boardEl || !handEl || !S || !Array.isArray(S.players) || !S.players.length) {
+    finishCb();
+    return;
+  }
+  const br = boardEl.getBoundingClientRect();
+  if (br.width < 30 || br.height < 30) {
+    finishCb();
+    return;
+  }
+
+  const th = getDomTileTheme(st);
+  const backUrl = tileSvgUrl('back', th);
+  const cx = br.left + br.width / 2;
+  const cy = br.top + br.height / 2;
+  const np = S.players.length;
+  const perPlayer = Math.max(1, Math.min(7, (S.players[0] && S.players[0].hand && S.players[0].hand.length) || 7));
+  const total = perPlayer * np;
+  const stagger = np >= 4 ? 26 : 34;
+  const shufMs = 310;
+  const flyMs = 250;
+
+  const layer = document.createElement('div');
+  layer.className = 'dom-deal-layer';
+  layer.setAttribute('aria-hidden', 'true');
+
+  const stack = document.createElement('div');
+  stack.className = 'dom-deal-stack';
+  stack.style.left = `${cx}px`;
+  stack.style.top = `${cy}px`;
+  stack.innerHTML = `<img src="${backUrl}" alt="" draggable="false"><img src="${backUrl}" alt="" draggable="false">`;
+  layer.appendChild(stack);
+  document.body.appendChild(layer);
+
+  // Zero out opponent count badges so they tick up as each tile arrives
+  const counts = new Map();
+  document.querySelectorAll('.dom-seat[data-u] .dom-scnt').forEach((el) => {
+    el.textContent = '0';
+  });
+  S.players.forEach((p) => counts.set(p.id, 0));
+
+  const timers = [];
+  let done = false;
+  const cleanup = (reveal = false) => {
+    if (done) return;
+    done = true;
+    timers.forEach((t) => clearTimeout(t));
+    layer.remove();
+    domDealClean = null;
+    if (reveal) {
+      // Restore accurate seat counts
+      S.players.forEach((p) => {
+        const badge = document.querySelector(`.dom-seat[data-u="${p.id}"] .dom-scnt`);
+        if (badge) badge.textContent = String((p.hand && p.hand.length) || 0);
+      });
+      finishCb();
+      // Staggered reveal on player hand tiles
+      document.querySelectorAll('#domHand .dom-htile').forEach((el, k) => {
+        el.classList.remove('dom-hdeal');
+        el.style.animationDelay = `${k * 34}ms`;
+        void el.offsetWidth;
+        el.classList.add('dom-hdeal');
+        setTimeout(() => {
+          if (el.isConnected) {
+            el.classList.remove('dom-hdeal');
+            el.style.animationDelay = '';
+          }
+        }, 520 + k * 34);
+      });
+      // Spotlight round opener (Balak 6|6 holder or previous winner)
+      const opener = S.players[S.turn];
+      if (opener && opener.id !== pid) {
+        const seat = document.querySelector(`.dom-seat[data-u="${opener.id}"]`);
+        if (seat) {
+          seat.classList.add('opener-glow');
+          setTimeout(() => seat.classList.remove('opener-glow'), 950);
+        }
+      }
+    }
+  };
+  domDealClean = () => cleanup(false);
+
+  const targetOfPlayer = (p) => {
+    if (p.id === pid) {
+      const hr = handEl.getBoundingClientRect();
+      return { x: hr.left + hr.width / 2, y: hr.top + hr.height * 0.62 };
+    }
+    const av = document.querySelector(`.dom-seat[data-u="${p.id}"] .dom-sav`);
+    if (av) {
+      const ar = av.getBoundingClientRect();
+      return { x: ar.left + ar.width / 2, y: ar.top + ar.height / 2 };
+    }
+    return { x: cx, y: cy - 120 };
+  };
+
+  let landed = 0;
+  for (let r = 0; r < perPlayer; r++) {
+    for (let i = 0; i < np; i++) {
+      const idx = r * np + i;
+      const p = S.players[i];
+      const delay = shufMs + idx * stagger;
+      timers.push(setTimeout(() => {
+        if (done) return;
+        if (idx % 4 === 0) playDomSfx('sfx_domino_draw', { muted, volume: volume * 0.42, jitter: 0.08 });
+        const dst = targetOfPlayer(p);
+        const fx = cx - 18, fy = cy - 36;
+        const tx = dst.x - 18, ty = dst.y - 36;
+        const mx = (fx + tx) / 2 + (i % 2 === 0 ? -16 : 16);
+        const my = Math.min(fy, ty) - 24;
+        const rotEnd = p.id === pid ? ((r - 3) * 4) : (i % 2 === 0 ? -18 : 18);
+
+        const tile = document.createElement('div');
+        tile.className = 'dom-deal-fly';
+        tile.innerHTML = `<img src="${backUrl}" alt="" draggable="false">`;
+        layer.appendChild(tile);
+
+        const anim = tile.animate([
+          { transform: `translate3d(${fx.toFixed(1)}px,${fy.toFixed(1)}px,0) scale(0.92) rotate(0deg)`, opacity: 0.96 },
+          { transform: `translate3d(${mx.toFixed(1)}px,${my.toFixed(1)}px,0) scale(1.1) rotate(${(rotEnd * 0.5).toFixed(1)}deg)`, opacity: 1, offset: 0.52 },
+          { transform: `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(0.84) rotate(${rotEnd}deg)`, opacity: 0.85 }
+        ], { duration: flyMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+        const onLand = () => {
+          tile.remove();
+          if (done) return;
+          if (p.id !== pid) {
+            const nextC = (counts.get(p.id) || 0) + 1;
+            counts.set(p.id, nextC);
+            const badge = document.querySelector(`.dom-seat[data-u="${p.id}"] .dom-scnt`);
+            if (badge) badge.textContent = String(nextC);
+          }
+          landed++;
+          if (landed >= total) cleanup(true);
+        };
+        anim.finished.then(onLand).catch(onLand);
+      }, delay));
+    }
+  }
+
+  // Slide leftover central stack to Boneyard pill (2-3 players) or fade out (4 players)
+  const stackOutDelay = shufMs + total * stagger;
+  timers.push(setTimeout(() => {
+    if (done || !stack.isConnected) return;
+    const boneEl = document.querySelector('#domBoneWrap .dom-bone-pill');
+    if (S.boneyard && S.boneyard.length > 0 && boneEl) {
+      const br2 = boneEl.getBoundingClientRect();
+      const dx = (br2.left + br2.width / 2) - cx;
+      const dy = (br2.top + br2.height / 2) - cy;
+      stack.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(0.55)`, opacity: 0 }
+      ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    } else {
+      stack.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(0.7)' }], { duration: 180, fill: 'forwards' });
+    }
+  }, stackOutDelay));
+
+  // Safety watchdog so dealing can never hang
+  timers.push(setTimeout(() => cleanup(true), shufMs + total * stagger + flyMs + 420));
 }
