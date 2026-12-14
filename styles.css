@@ -1276,3 +1276,14 @@ html.nomotion .hand .on:hover,html.nomotion .hand .c.cmb-mate{transform:translat
 .ip-prog-mini i{display:block;width:55%;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd447,#38d97c);animation:ldSlide 1.5s linear infinite}
 
 html.nomotion #splash *,html.nomotion .ip-stage *{animation:none!important}
+
+/* Tombol Keluar Aplikasi di Pengaturan & Layar Penutup */
+.exit-app-sec{margin-top:16px;padding-top:14px;border-top:2px dashed var(--ln)}
+.exit-app-btn{width:100%;min-height:48px;border-radius:18px;font-size:15.5px}
+#exitOv{position:fixed;inset:0;z-index:230;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 42%,#24315c 0%,#12182d 62%,#090d1a 100%);color:#fff;animation:dfade .32s var(--eo);transition:opacity .32s var(--eo)}
+#exitOv.out{opacity:0;pointer-events:none}
+.exit-card{width:min(360px,92vw);padding:28px 22px 24px;border-radius:28px;background:rgba(25,33,56,.92);border:3px solid #090d1a;box-shadow:0 8px 0 #090d1a,0 24px 48px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;animation:dpop .36s var(--spring)}
+.exit-ico{width:64px;height:64px;border-radius:18px;border:3px solid #090d1a;box-shadow:0 4px 0 #090d1a;display:block}
+.exit-card h2{margin:4px 0 0;font-family:var(--fd);font-size:26px;line-height:1.15;color:#fff}
+.exit-card p{margin:0;font:500 14px/1.5 var(--fb);color:rgba(255,255,255,.78);max-width:290px}
+.exit-card .p{width:100%;margin-top:10px}

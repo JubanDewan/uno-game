@@ -4,7 +4,7 @@ import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayer
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='93';
+const APP_VER='94';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -3634,7 +3634,11 @@ function openSettings(){
       <div><b>Tentang Card+ Online</b><small class="mut">Versi v${APP_VER} · Multiplayer Web &amp; PWA</small></div>
     </div>
     <p class="mut" style="margin:8px 0 0;font-size:13px">Card+ Online adalah game kartu multiplayer realtime dengan 5 mode permainan (Klasik, Express, Flip!, No Mercy, dan All Wild), voice chat, reaksi cepat, 20 tema ringan, serta pengaturan grafis 4 tingkat untuk Android &amp; desktop.</p>
-  </section>`)
+  </section>
+  <div class="exit-app-sec">
+    <button type="button" class="r exit-app-btn" id="exitAppBtn" onclick="A.exitApp()">${ic('power')} Keluar Aplikasi</button>
+    <p class="mut" style="font-size:11.5px;margin:6px 0 0;text-align:center">Menutup aplikasi tanpa mengeluarkan (logout) akunmu.</p>
+  </div>`)
 }
 async function openChat(uid){
   let f=(C.get('fr')||{rows:[]}).rows.find(r=>r.uid===uid)||(inbox['c_'+uid]&&{name:inbox['c_'+uid].name});
@@ -3794,6 +3798,72 @@ Object.assign(A,{
     sfx('select')
   },
   previewIntro:previewIntroFullscreen,
+  exitApp(){
+    const d=$('#dlg');if(!d||d.firstChild)return;
+    const opener=document.activeElement;
+    const close=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
+    const kd=e=>{if(e.key==='Escape')close()};
+    d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="dbox dg">
+      <div class="dic" aria-hidden="true">${ic('power')}</div>
+      <h3 id="exTitle">Yakin ingin keluar dari Card+?</h3>
+      <p>Aplikasi akan ditutup dengan rapi tanpa mengeluarkan (logout) akunmu. Kamu tetap login saat membuka Card+ kembali.</p>
+      <div class="drow">
+        <button type="button" id="exitNo">Batal</button>
+        <button type="button" class="r" id="exitYes">${ic('power')} Keluar Aplikasi</button>
+      </div>
+    </div></div>`;
+    d.querySelector('#exitNo').onclick=close;
+    d.querySelector('.dov').onclick=e=>{if(e.target.classList.contains('dov'))close()};
+    d.querySelector('#exitYes').onclick=()=>{
+      document.removeEventListener('keydown',kd);
+      d.innerHTML='';
+      A.close();
+      // Gracefully disconnect voice & fade out BGM without logging out account
+      try{voiceLeave()}catch{}
+      try{BGM.stop(0.42);setTimeout(()=>{if($('#exitOv'))BGM.setPaused(true)},450)}catch{}
+      if(room&&S){
+        const code=room,stNow=S;
+        if(stNow.solo){detach()}
+        else{
+          leaving=true;
+          if(stNow.host===pid)bgDeleteRoom(code);
+          else bgRemoveFromRoom(code,pid);
+          detach()
+        }
+      }
+      // Show sleek farewell screen immediately (visible if browser blocks window.close())
+      let ex=$('#exitOv');
+      if(!ex){
+        ex=document.createElement('div');
+        ex.id='exitOv';
+        ex.setAttribute('role','dialog');
+        ex.setAttribute('aria-modal','true');
+        ex.setAttribute('aria-labelledby','exByeTitle');
+        document.body.appendChild(ex)
+      }
+      ex.classList.remove('out');
+      ex.innerHTML=`<div class="exit-card">
+        <img class="exit-ico" src="card_plus_swjs_icons/icons/icon-96x96.png" alt="Card+" width="64" height="64" draggable="false">
+        <div class="sp-brand" style="font-size:32px" aria-hidden="true"><span>C</span><span>a</span><span>r</span><span>d</span><span class="pl">+</span></div>
+        <h2 id="exByeTitle">Sampai jumpa!</h2>
+        <p>Kamu bisa menutup tab ini sekarang. Akunmu tetap tersimpan dengan aman.</p>
+        <button type="button" class="p big sheen" id="reenterBtn" onclick="A.reenterApp()">${ic('login-variant')} Masuk Lagi</button>
+      </div>`;
+      const rb=ex.querySelector('#reenterBtn');if(rb)rb.focus();
+      try{window.close()}catch{}
+    };
+    document.addEventListener('keydown',kd);
+    const noBtn=d.querySelector('#exitNo');if(noBtn)noBtn.focus()
+  },
+  reenterApp(){
+    const ex=$('#exitOv');
+    if(ex){
+      ex.classList.add('out');
+      setTimeout(()=>{if(ex.isConnected)ex.remove()},320)
+    }
+    try{BGM.setPaused(false);BGM.unlock();syncBgm()}catch{}
+    renderNow()
+  },
   swapSet(k,v){
     if(k==='swapStyle'&&!SWAP_STYLES[v])return;
     if(k==='passStyle'&&!PASS_STYLES[v])return;
