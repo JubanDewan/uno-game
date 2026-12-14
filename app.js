@@ -4,7 +4,7 @@ import { GAMES, GAME_ORDER, normalizeGameId, getGameMeta, gameOfState, maxPlayer
 let CFG=null;
 let initializeApp,getFirestore,doc,setDoc,onSnapshot,runTransaction,deleteDoc,getDoc,getDocs,collection,query,orderBy,limit,increment,addDoc,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInAnonymously,onAuthStateChanged,signOut,linkWithPopup,db,auth;
 
-const APP_VER='94';
+const APP_VER='95';
 let posterModP=null,posterLoaded=false;
 const loadPoster=()=>posterModP||(posterModP=import('./poster.js?v='+APP_VER).then(m=>{posterLoaded=true;syncLoadModeUI();return m}).catch(e=>{posterModP=null;throw e}));
 let guideModP=null,guideMod=null;
@@ -309,7 +309,8 @@ function previewIntroFullscreen(id){
   if(!window.__mountSplash)return;
   splashPrevTimers.forEach(t=>clearTimeout(t));splashPrevTimers=[];
   const sp=$('#splash');if(!sp)return;
-  window.__mountSplash(key,activeGame,'Pratinjau: '+INTRO_STYLES[key].n+'…');
+  const ctx=window.__getSplashCtx?window.__getSplashCtx():{game:activeGame,mode:'',domTheme:''};
+  window.__mountSplash(key,ctx.game,'Pratinjau: '+INTRO_STYLES[key].n+'…',ctx.mode,ctx.domTheme);
   const setP=(p,txt)=>{const f=$('#spFill'),m=$('#spMsg');if(f)f.style.transform=`scaleX(${p})`;if(m&&txt)m.textContent=txt};
   requestAnimationFrame(()=>setP(0.28));
   splashPrevTimers.push(setTimeout(()=>setP(0.72,'Memuat modul…'),360));
@@ -329,21 +330,24 @@ function openIntroPicker(){
   const close=()=>{document.removeEventListener('keydown',kd);d.innerHTML='';if(opener&&opener.isConnected&&opener.focus)opener.focus()};
   const kd=e=>{if(e.key==='Escape')close()};
   const buildStage=window.__buildSplashStage||(()=>'');
+  const ctx=window.__getSplashCtx?window.__getSplashCtx():{game:activeGame,mode:'',domTheme:''};
+  const dk=window.__getSplashDeck?window.__getSplashDeck(ctx.game,ctx.mode,ctx.domTheme):{label:'Card+ UNO',themeCls:'sp-uno-theme'};
   const renderPick=()=>{
     const cards=INTRO_ORDER.map(id=>{
       const m=INTRO_STYLES[id],on=introStyle===id;
       const stageInner=id==='off'
         ?`<span class="ip-off-ic">${ic('motion-pause-outline')}<span>Tanpa Intro</span></span>`
-        :`${buildStage(id,activeGame)}<span class="ip-prog-mini" aria-hidden="true"><i></i></span>`;
+        :`${buildStage(id,ctx.game,ctx.mode,ctx.domTheme)}<span class="ip-prog-mini" aria-hidden="true"><i></i></span>`;
+      const extraCls=id==='adaptive'?' '+dk.themeCls:'';
       return `<button type="button" class="ip-card ${on?'sel':''}" data-iid="${id}" aria-pressed="${on}">
-        <span class="ip-stage sp-${id} is-${id}" aria-hidden="true">${stageInner}</span>
+        <span class="ip-stage sp-${id} is-${id}${extraCls}" aria-hidden="true">${stageInner}</span>
         <span class="ip-meta"><span class="ip-head"><b>${esc(m.n)}</b>${on?'<span class="ip-tag">Aktif</span>':id==='fan'?'<span class="ip-tag" style="background:var(--pn);color:var(--mut)">Default</span>':''}</span><small>${esc(m.s)}</small></span>
       </button>`
     }).join('');
     d.innerHTML=`<div class="dov" role="dialog" aria-modal="true" aria-labelledby="ipt"><div class="dbox ipick">
       <div class="dic" aria-hidden="true">${ic('movie-open-star-outline')}</div>
       <h3 id="ipt">Animasi Pembuka Aplikasi</h3>
-      <p>Pilih gaya intro saat Card+ pertama kali dibuka (Opsi A–H atau Mati).</p>
+      <p>Pilih gaya intro (Opsi A–H atau Mati) · Kartu mengikuti game terakhir: <b>${esc(dk.label)}</b>.</p>
       <div class="ip-grid">${cards}</div>
       <div class="drow">
         <button type="button" class="p" id="ipPrev" ${introStyle==='off'?'disabled':''}>${ic('play')} Pratinjau Penuh</button>
@@ -811,6 +815,11 @@ function sameGameView(a,b){
 function applyRoomState(prev,next,{optimistic=false,skipFx=false}={}){
   S=next;
   if(S.status!=='playing'){dealState=0;clearSwapAnim()}
+  else{
+    const lg=gameOfState(S),lm=S.mode||(lg==='domino'?'gaple':'classic');
+    st.set('cardplus_last_played',lg);
+    st.set('cardplus_last_mode',lm);
+  }
   if(isDomino(S)){
     if(domMod)domMod.ui.preloadDominoAssets(domMod.ui.getDomTileTheme(st));
     if(S.status!=='playing'||(prev&&((prev.tSeq||0)!==(S.tSeq||0)||prev.turn!==S.turn)))domSelIdx=null
