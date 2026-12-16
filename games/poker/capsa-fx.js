@@ -1,7 +1,7 @@
 // Card+ Poker (Capsa Banting) — 4-Tier 3D Luxury Throw Choreography & Single-Canvas 2D Particle Engine
 // Zero external URLs. Pure GPU transforms/opacity + capped DPR Canvas 2D with zero idle CPU/GPU usage.
-import { cardRank, cardLabel, cardSvgUrl } from './engine.js?v=101';
-import { capsaAudio } from './capsa-sfx-local.js?v=101';
+import { cardRank, cardLabel, cardSvgUrl, getPokerBackUrl, consumeLocalPokerThrowRects } from './shared.js?v=102';
+import { capsaAudio } from './capsa-sfx-local.js?v=102';
 
 // ===== 1. Tier Detection (normal | fan | heavy | legendary) =====
 export function detectCapsaTier({ cards = [], comboType = '', cat = 0, isWin = false, finishedRank = 0 } = {}) {
@@ -728,3 +728,78 @@ export function cleanupCapsaFX() {
     if (bg) bg.classList.remove('shake-heavy', 'shake-legendary');
   }
 }
+
+export function playPokerThrowAnim({
+  byId,
+  byName = '',
+  cards = [],
+  comboType = '',
+  cat = 0,
+  isWin = false,
+  finishedRank = 0,
+  pid = '',
+  animOn = true,
+  fxAct = true,
+  audioMuted,
+  audioVolume
+} = {}) {
+  const { rects, center } = consumeLocalPokerThrowRects();
+  return playCapsaThrowFX({
+    byId,
+    byName,
+    cards,
+    comboType,
+    cat,
+    isWin,
+    finishedRank,
+    pid,
+    localRects: byId === pid ? rects : null,
+    localFallback: byId === pid ? center : null,
+    animOn,
+    fxAct,
+    audioMuted,
+    audioVolume
+  });
+}
+
+export function playPokerSweepAnim(prevHistory = [], animOn = true) {
+  if (!animOn || !Array.isArray(prevHistory) || !prevHistory.length) return;
+  const tbl = document.querySelector('#pkTable');
+  if (!tbl) return;
+  const r = tbl.getBoundingClientRect();
+  if (!r.width) return;
+
+  const ghost = document.createElement('div');
+  ghost.className = 'pk-sweep-ghost';
+  ghost.style.left = `${(r.left + r.width / 2).toFixed(1)}px`;
+  ghost.style.top = `${(r.top + r.height * 0.42).toFixed(1)}px`;
+  ghost.style.transform = 'translate(-50%,-50%)';
+  const topRec = prevHistory[prevHistory.length - 1];
+  const cards = (topRec && topRec.cards) || [];
+  ghost.innerHTML = `<div style="display:flex;align-items:center;justify-content:center">${cards.map((c, idx) => `<div class="pk-tcard" style="margin-left:${idx ? -20 : 0}px"><img src="${cardSvgUrl(c)}" alt="" draggable="false"></div>`).join('')}</div>`;
+  document.body.appendChild(ghost);
+  const anim = ghost.animate([
+    { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 0.95 },
+    { transform: 'translate(-50%,-50%) translate3d(-110px,-68px,0) scale(0.68) rotate(-22deg)', opacity: 0 }
+  ], { duration: 340, easing: 'cubic-bezier(0.32, 0, 0.67, 0)', fill: 'forwards' });
+  anim.finished.then(() => ghost.remove()).catch(() => ghost.remove());
+}
+
+export function showPokerFx(fx, gfxAct = true) {
+  if (!gfxAct || !fx || !fx.label) return;
+  showCapsaStatusBanner(fx, gfxAct);
+}
+
+const CK_HI_RANK = { K: 13, A: 14 };
+export function playCangkulanThrow({ byId, card, pid = '', isWin = false, finishedRank = 0, animOn = true, fxAct = true, audioMuted, audioVolume } = {}) {
+  const { rects } = consumeLocalPokerThrowRects();
+  const localRect = byId === pid && rects ? rects.get(card) : null;
+  const isHighCard = Boolean(CK_HI_RANK[cardRank(card)]);
+  return playCangkulanPlayAnim({ byId, card, pid, isWin, finishedRank, isHighCard, animOn, fxAct, audioMuted, audioVolume, localRect });
+}
+
+export function playCangkulanDraw({ byId, pid = '', st, animOn = true } = {}) {
+  return playCangkulanDrawAnim({ byId, pid, backUrl: getPokerBackUrl(st), animOn });
+}
+
+export { capsaAudio };

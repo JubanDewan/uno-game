@@ -1,31 +1,15 @@
-// Card+ Poker — Capsa Banting Singleplayer Bot AI & Realistic Thinking Runner
+// Card+ Poker — Lazy Singleplayer Bot AI & Realistic Thinking Runner (Zero static engine imports!)
 import {
   POKER_MODES,
   DEFAULT_POKER_RULES,
   normalizePokerRules,
-  cardVal,
-  rankIdx,
-  activeActor,
-  isActive,
-  generateLegalMoves,
-  createPokerRoom,
-  playCards,
-  passTurn
-} from './engine.js?v=101';
-import {
   DEFAULT_CANGKULAN_CONFIG,
   normalizeCangkulanConfig,
-  createCangkulanRoom,
-  activeActor as cangkulanActiveActor,
-  executeCangkulanBotMove
-} from './cangkulan.js?v=101';
+  BOT_DIFFS,
+  BOT_DIFF_ORDER
+} from './shared.js?v=102';
 
-export const BOT_DIFFS = {
-  easy: { n: 'Santai', d: 'Bermain kasual, cocok untuk latihan membaca kartu.' },
-  normal: { n: 'Normal', d: 'Menjaga tempo bermain, memilih kartu hemat dan efisien.' },
-  smart: { n: 'Pintar', d: 'Mengatur kontrol meja, membaca simbol kosong lawan, dan menghemat kartu besar.' }
-};
-export const BOT_DIFF_ORDER = ['easy', 'normal', 'smart'];
+export { BOT_DIFFS, BOT_DIFF_ORDER };
 
 const POKER_BOTS = [
   { name: 'Bos Hendra', c: '#dc2626', av: 'avatar_fox_teal' },
@@ -51,13 +35,15 @@ export function createPokerSoloRoom({
   pokerRules = DEFAULT_POKER_RULES,
   cangkulanConfig = DEFAULT_CANGKULAN_CONFIG,
   botCount = null,
-  diff = 'normal'
+  diff = 'normal',
+  engineMod = null,
+  cangkulanMod = null
 }) {
   const safeMode = POKER_MODES[mode] ? mode : 'capsa';
   const safeDiff = BOT_DIFFS[diff] ? diff : 'normal';
   if (safeMode === 'cangkulan') {
     const cnt = Math.max(1, Math.min(5, botCount == null ? 3 : (Number(botCount) || 3)));
-    const base = createCangkulanRoom({
+    const base = cangkulanMod.createCangkulanRoom({
       hostId,
       hostName,
       hostColor,
@@ -76,7 +62,7 @@ export function createPokerSoloRoom({
   }
 
   const normRules = normalizePokerRules(pokerRules);
-  const base = createPokerRoom({
+  const base = engineMod.createPokerRoom({
     hostId,
     hostName,
     hostColor,
@@ -137,17 +123,15 @@ export function trimBotsForPokerMode(s, mode) {
   return trimmed;
 }
 
-function chooseBotMove(s, p) {
+function chooseBotMove(s, p, eng) {
   const diff = (s && s.diff) || 'normal';
-  const legal = generateLegalMoves(s, p.hand);
+  const legal = eng.generateLegalMoves(s, p.hand);
   const canPass = !!(s.table && !s.must3D);
   if (!legal.length) return { action: 'pass' };
 
-  // Immediate winning play!
   const winMove = legal.find((m) => m.cards.length === p.hand.length);
   if (winMove) return { action: 'play', cards: winMove.cards };
 
-  // Easy: mostly pick low legal moves, occasional pass on high tables
   if (diff === 'easy') {
     if (canPass && s.table.combo.size === 1 && s.table.combo.cmp[0] >= 11 && Math.random() < 0.35) {
       return { action: 'pass' };
@@ -157,14 +141,12 @@ function chooseBotMove(s, p) {
   }
 
   const freeLead = !s.table;
-  const activeOpps = s.players.filter((x) => x.id !== p.id && isActive(x));
+  const activeOpps = s.players.filter((x) => x.id !== p.id && eng.isActive(x));
   const minOppCards = activeOpps.length ? Math.min(...activeOpps.map((x) => x.hand.length)) : 13;
 
-  // Leading a free table (or opening with lowest card): prefer 5-card combos, then Threes, then Pairs, then Singles!
   if (freeLead) {
     const fives = legal.filter((m) => m.size === 5);
     if (fives.length) {
-      // Save Four of a Kind / Straight Flush when hand is still large unless it's opening or smart exit
       const nonBombs = fives.filter((m) => m.cat <= 3);
       if (nonBombs.length) return { action: 'play', cards: nonBombs[0].cards };
       if (p.hand.length <= 7 || minOppCards <= 3) return { action: 'play', cards: fives[0].cards };
@@ -178,15 +160,11 @@ function chooseBotMove(s, p) {
     return { action: 'play', cards: legal[0].cards };
   }
 
-  // Responding to an active table combination
-  const best = legal[0]; // weakest beating combo
-
-  // Smart bot conserves 2s / high pairs early unless an opponent is close to winning
+  const best = legal[0];
   if (diff === 'smart' && canPass && minOppCards >= 5 && p.hand.length >= 6) {
-    const burnsTwo = best.cards.some((c) => rankIdx(c) === 12);
+    const burnsTwo = best.cards.some((c) => eng.rankIdx(c) === 12);
     if (burnsTwo && s.table.combo.size <= 2 && s.table.combo.cmp[0] < 10) {
-      // If we have a non-2 beating option, use it; otherwise strategically pass
-      const nonTwo = legal.find((m) => !m.cards.some((c) => rankIdx(c) === 12));
+      const nonTwo = legal.find((m) => !m.cards.some((c) => eng.rankIdx(c) === 12));
       if (nonTwo) return { action: 'play', cards: nonTwo.cards };
       if (Math.random() < 0.55) return { action: 'pass' };
     }
@@ -198,23 +176,30 @@ function chooseBotMove(s, p) {
   return { action: 'play', cards: best.cards };
 }
 
-export function executePokerBotMove(s) {
+export function executePokerBotMove(s, { engineMod = null, cangkulanMod = null } = {}) {
   if (!s || s.status !== 'playing') return false;
-  if (s.mode === 'cangkulan') return executeCangkulanBotMove(s);
-  const actor = activeActor(s);
+  if (s.mode === 'cangkulan') return cangkulanMod ? cangkulanMod.executeCangkulanBotMove(s) : false;
+  if (!engineMod) return false;
+  const actor = engineMod.activeActor(s);
   if (!actor || !actor.bot) return false;
-  const move = chooseBotMove(s, actor);
+  const move = chooseBotMove(s, actor, engineMod);
   if (move.action === 'play' && move.cards) {
-    return playCards(s, move.cards, actor.id);
+    return engineMod.playCards(s, move.cards, actor.id);
   }
-  return passTurn(s, actor.id);
+  return engineMod.passTurn(s, actor.id);
 }
 
 export function createPokerBotRunner({ getState, isBlocked, runBotStep }) {
   let timer = null;
   let lastSeq = -1;
   const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
-  const actorOf = (s) => (s && s.mode === 'cangkulan' ? cangkulanActiveActor(s) : activeActor(s));
+  const actorOf = (s) => {
+    if (!s || s.status !== 'playing' || !Array.isArray(s.players)) return null;
+    if (s.mode === 'cangkulan' && s.currentTurnPlayerId) {
+      return s.players.find((p) => p.id === s.currentTurnPlayerId) || null;
+    }
+    return s.players[s.turn] || null;
+  };
   const delayFor = (s) => {
     const human = s && s.players && s.players.find((p) => !p.bot);
     if (!human || !human.hand || !human.hand.length || human.rank > 0) return 380;

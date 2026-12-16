@@ -4,19 +4,17 @@
 // - ASSET_V: persistent static media cache (cards, tables, themes, avatars, icons, audio)
 //   preserved across code updates so images render instantly without re-downloading.
 
-const APP_V = 'uno-app-v101';
+const APP_V = 'uno-app-v102';
 const ASSET_V = 'uno-assets-v1';
 
 const APP_PRECACHE = [
   './',
   './index.html',
   './styles.css',
+  './styles/splash.css',
   './boot.js',
   './app.js',
   './games/registry.js',
-  './singleplayer.js',
-  './guide.js',
-  './poster.js',
   './manifest.webmanifest'
 ];
 

@@ -1,6 +1,5 @@
 // Card+ Poker — Tabbed Visual Rulebook & Guide (Capsa Banting + Cangkulan)
-import { POKER_MODES, POKER_MODE_ORDER, normalizePokerRules, cardSvgUrl } from './engine.js?v=101';
-import { normalizeCangkulanConfig } from './cangkulan.js?v=101';
+import { POKER_MODES, POKER_MODE_ORDER, normalizePokerRules, normalizeCangkulanConfig, cardSvgUrl } from './shared.js?v=102';
 
 function fanStrip(cards) {
   return `<div class="pk-gfan">${cards.map((c) => `<img src="${cardSvgUrl(c)}" alt="${c}" draggable="false">`).join('')}</div>`;
